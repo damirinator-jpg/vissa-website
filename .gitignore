@@ -1,0 +1,22 @@
+# Сборка — создаётся build.sh и GitHub Actions, в репозитории не нужна
+dist/
+preview.html
+
+# Локальные настройки редактора и Claude Code
+.claude/
+.vscode/
+.idea/
+
+# Секреты — сюда ничего из этого попадать не должно
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+credentials.json
+
+# Мусор macOS и логи
+.DS_Store
+._*
+*.log
+node_modules/

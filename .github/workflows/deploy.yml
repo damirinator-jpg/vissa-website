@@ -1,0 +1,56 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Нужно для публикации через GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Одновременно идёт только одна публикация; начатую не обрываем
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Должен идти до сборки: отсюда берётся адрес сайта
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build dist/
+        env:
+          # Адрес сайта: подставляется в canonical и og:url
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # Адрес Apps Script для приёма заявок.
+          # Settings → Secrets and variables → Actions → New repository secret,
+          # имя SITE_ENDPOINT. Если секрета нет, форма работает в запасном
+          # режиме: показывает готовый текст заявки с кнопкой «Копировать».
+          SITE_ENDPOINT: ${{ secrets.SITE_ENDPOINT }}
+        run: ./build.sh
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
