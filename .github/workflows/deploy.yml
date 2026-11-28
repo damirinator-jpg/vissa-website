@@ -24,12 +24,12 @@ jobs:
         uses: actions/checkout@v4
 
       # Должен идти до сборки: отсюда берётся адрес сайта
+      # Pages уже включён (Settings → Pages → Source: GitHub Actions).
+      # enablement здесь не ставим: токену Actions не хватает прав создать
+      # сайт, и шаг падает с "Resource not accessible by integration".
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
-        with:
-          # Включает Pages сам, чтобы не заходить в Settings руками
-          enablement: true
 
       - name: Build dist/
         env:
