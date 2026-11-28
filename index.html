@@ -204,6 +204,20 @@ img{max-width:100%}
   flex:0 0 auto;padding-top:.28rem;font-variant-numeric:tabular-nums;letter-spacing:.08em
 }
 
+/* сводная оценка с карточки в Google */
+.rating{
+  display:flex;align-items:center;gap:clamp(1rem,2.6vw,2rem);flex-wrap:wrap;
+  border:1px solid var(--line-2);border-radius:14px;padding:1.1rem clamp(1.1rem,2.4vw,1.7rem);
+  margin-bottom:1.6rem;background:rgba(11,11,14,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+.rating .score{font-family:var(--display);font-size:clamp(2rem,4vw,2.7rem);font-weight:800;color:var(--amber);line-height:1;font-variant-numeric:tabular-nums}
+.rating .meta{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.rating .meta small{font-size:.84rem;color:var(--muted)}
+.rating .go{margin-left:auto}
+.stars-big{position:relative;display:inline-block;font-size:1rem;letter-spacing:.14em;line-height:1;color:rgba(255,243,226,.22);white-space:nowrap}
+.stars-big b{position:absolute;left:0;top:0;overflow:hidden;color:var(--amber);width:var(--fill,100%)}
+@media (max-width:700px){ .rating .go{margin-left:0;width:100%} }
+
 .reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
 .review{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:1.6rem;display:flex;flex-direction:column;gap:1rem}
 .section.alt .review{background:var(--ink-3)}
@@ -562,6 +576,7 @@ body.sheet-open{overflow:hidden}
     <div class="wrap">
       <div class="sec-label"><p class="eyebrow" data-i18n="revEyebrow"></p></div>
       <div class="sec-head"><h2 data-i18n="revTitle"></h2><p data-i18n="revLead"></p></div>
+      <div class="rating" id="rating"></div>
       <div class="reviews" id="revList"></div>
     </div>
   </section>
@@ -817,6 +832,9 @@ lv:{
   revEyebrow:"Par autoservisa centru",
   revTitle:"Klientu atsauksmes",
   revLead:"Atsauksmes, ko klienti atstājuši par darbu Gaujas ielā 9c.",
+  revRating:"Vērtējums Google",
+  revCount:"atsauksmes Google kartēs",
+  revAll:"Visas atsauksmes Google",
   conEyebrow:"Sazinieties ar mums",
   conTitle:"Pieteikt servisu",
   conLead:"Aizpildiet pieteikumu vai vienkārši piezvaniet — darba dienās atbildam uzreiz.",
@@ -885,6 +903,9 @@ ru:{
   revEyebrow:"О сервисном центре",
   revTitle:"Отзывы клиентов",
   revLead:"Отзывы, которые клиенты оставили о работе на Gaujas iela 9c.",
+  revRating:"Оценка в Google",
+  revCount:"отзывов на Google Картах",
+  revAll:"Все отзывы в Google",
   conEyebrow:"Свяжитесь с нами",
   conTitle:"Записаться на сервис",
   conLead:"Заполните заявку или просто позвоните — в будни отвечаем сразу.",
@@ -953,6 +974,9 @@ en:{
   revEyebrow:"About the service centre",
   revTitle:"Client reviews",
   revLead:"Reviews clients have left about the workshop on Gaujas iela 9c.",
+  revRating:"Google rating",
+  revCount:"reviews on Google Maps",
+  revAll:"All reviews on Google",
   conEyebrow:"Get in touch",
   conTitle:"Book a service",
   conLead:"Fill in the form or simply call — on weekdays we answer right away.",
@@ -988,10 +1012,37 @@ var PARTNERS = [
   ["ban.svg","BAN"]
 ];
 
+/* Отзывы перенесены с vissa.lv как есть, переведены на остальные два языка.
+   Оценка и их число взяты с карточки заведения в Google Maps. */
+var GOOGLE_URL = "https://maps.google.com/?cid=3434933897876587262";
+var GOOGLE_RATING = 4.4;
+var GOOGLE_COUNT = 80;
+
 var REVIEWS = [
-  { n:"Valery Scherbakov", lv:"Lielisks serviss ar caurspīdīgu diagnostiku un adekvātu cenu par darbu. Meistari ir topā.", ru:"Отличный сервис с прозрачной диагностикой и адекватной ценой за работу. Мастера топ.", en:"Great service with transparent diagnostics and a fair price for the work. Top mechanics." },
-  { n:"Eric Bistrov", lv:"Laba vieta, kur salabot motociklu vai auto — saprātīgas cenas, lieliska atrašanās vieta un personāls.", ru:"Хорошее место, чтобы починить мотоцикл или машину: разумные цены, удобное расположение, отличный персонал.", en:"Nice place to fix your motorcycle or car — reasonable prices, great location, excellent staff." },
-  { n:"Ольга Балло", lv:"Mašīnu izdarīja tieši laikā, laba apkalpošana.", ru:"Машину сделали точно в срок, хорошее обслуживание.", en:"The car was ready exactly on time, good service." }
+  { n:"Valery Scherbakov",
+    lv:"Lielisks serviss ar caurspīdīgu diagnostiku un adekvātu cenu par darbu. Meistari ir topā. Jāpiesakās iepriekš, bet pat lielās rindās atrod brīdi, lai apskatītu auto pirms remonta.",
+    ru:"Отличный сервис с прозрачной диагностикой и адекватной ценой за работу. Мастера топ. Записываться надо заранее, но даже при больших очередях находят окошко, чтобы посмотреть машину перед ремонтом.",
+    en:"Great service with transparent diagnostics and a fair price for the work. Top mechanics. You need to book ahead, but even when they are busy they find a slot to look at the car before the repair." },
+  { n:"Eric Bistrov",
+    lv:"Laba vieta, kur salabot motociklu vai auto — saprātīgas cenas, laba atrašanās vieta, lielisks personāls, ir uzgaidāmā telpa un kafija.",
+    ru:"Хорошее место, чтобы починить мотоцикл или машину: разумные цены, удобное расположение, отличный персонал, есть зона ожидания и кофе.",
+    en:"Nice place to fix your motorcycle or car — reasonable prices, great location, excellent staff, with a waiting lounge and coffee." },
+  { n:"Никита Скибин",
+    lv:"Labs serviss — ātri, uzticami un nemaz nav dārgi.",
+    ru:"Хороший сервис: быстро, надёжно и не так уж дорого.",
+    en:"Good service — fast, reliable and not that expensive." },
+  { n:"Перс Силяков",
+    lv:"Atdevu mašīnu — izdarīja visu, kā nākas, pat salā tagad strādā labāk.",
+    ru:"Отдал машину — сделали всё как надо, даже в морозы стала работать лучше.",
+    en:"Dropped the car off and they did everything right — it even runs better in the cold now." },
+  { n:"Robert Oginskis",
+    lv:"Ļoti iesaku — personāls ir atbildīgi cilvēki, kas tiešām cenšas izdarīt vislabāko.",
+    ru:"Очень рекомендую: персонал ответственный и действительно старается сделать всё как надо.",
+    en:"Highly recommended — the staff are very responsible people who really try their best." },
+  { n:"Ольга Балло",
+    lv:"Mašīnu izdarīja tieši laikā, laba apkalpošana.",
+    ru:"Машину сделали точно в срок, хорошее обслуживание.",
+    en:"The car was ready exactly on time, good service." }
 ];
 
 /* ============================= state ============================= */
@@ -1576,10 +1627,26 @@ function renderChrome(){
 
   $("#stats").innerHTML = T.stats.map(function(s){ return "<div><b>"+esc(s[0])+"</b><small>"+esc(s[1])+"</small></div>"; }).join("");
 
+  // Звёзды у каждой карточки не рисуем: оценки конкретного отзыва мы не знаем,
+  // показываем только настоящую сводную с карточки в Google.
   $("#revList").innerHTML = REVIEWS.map(function(r){
-    return '<article class="review"><div class="stars">★★★★★</div><p>“'+esc(r[lang])+'”</p>'+
+    return '<article class="review"><p>“'+esc(r[lang])+'”</p>'+
       '<footer><span class="av">'+esc(r.n.trim().charAt(0))+"</span>"+esc(r.n)+"</footer></article>";
   }).join("");
+
+  var score = lang === "en" ? GOOGLE_RATING.toFixed(1)
+                            : GOOGLE_RATING.toFixed(1).replace(".", ",");
+  $("#rating").innerHTML =
+    '<span class="score">' + score + '</span>' +
+    '<div class="meta">' +
+      '<span class="stars-big" style="--fill:' + (GOOGLE_RATING / 5 * 100).toFixed(1) + '%">' +
+        '★★★★★<b>★★★★★</b></span>' +
+      '<small>' + GOOGLE_COUNT + ' ' + esc(T.revCount) + '</small>' +
+    '</div>' +
+    '<span class="go">' +
+      mbHTML(T.revAll, "steel", 'href="' + GOOGLE_URL + '" target="_blank" rel="noopener"') +
+    '</span>';
+  wireMB($("#rating"));
 
   // the row is rendered twice so the -50% marquee loop meets itself seamlessly
   var row = $("#marqueeRow");
@@ -2495,6 +2562,7 @@ wireMB(document);
 layout();
 watchSlot("#whyCtaSlot");
 watchSlot("#formSubmitSlot");
+watchSlot("#rating");
 var bootTab = location.hash.slice(1);
 if (TAB_IDS.indexOf(bootTab) >= 0) showTab(bootTab, true, { instant: true });
 else showTab("about", false, { silent: true });
