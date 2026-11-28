@@ -1029,7 +1029,19 @@ var beatsEl = $("#beats"), railEl = $("#rail"), navEl = $("#nav"), mnavEl = $("#
 
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function tr(key){ return String(I18N[lang][key] == null ? "" : I18N[lang][key]).replace("{mail}", CONTACT_EMAIL); }
-function frameSrc(i){ return "frames/f" + String(i).padStart(4,"0") + ".webp"; }
+/* На телефоне кадр показывается во весь экран «по высоте», и из широкого
+   кадра в экран попадает лишь узкая полоса — её приходится растягивать почти
+   втрое. Поэтому для узких экранов лежит отдельный набор, обрезанный по
+   вертикали: те же кадры, но без выброшенных боков, зато втрое меньше весом
+   и заметно резче. */
+var NARROW = (typeof window !== "undefined") && window.innerWidth < 760;
+var FRAMEDIR = NARROW ? "frames-m" : "frames";
+
+function framePad(i){ return String(i).padStart(4,"0"); }
+function frameSrc(i){ return FRAMEDIR + "/f" + framePad(i) + ".webp"; }
+/* Для картинок в вёрстке (превью услуги, панель записи) всегда широкий кадр:
+   они стоят в блоке 16:9, вертикальная обрезка там смотрелась бы обрубком. */
+function frameSrcWide(i){ return "frames/f" + framePad(i) + ".webp"; }
 function frameAt(t){ var i = Math.round(t*(FRAMES-1)/VDUR)+1; return i<1?1:(i>FRAMES?FRAMES:i); }
 
 /* ===================== metallic button (ported WebGL2 shader) ===================== */
@@ -1507,7 +1519,7 @@ function mbOff(scope){
 function renderBeats(){
   var T = I18N[lang], html = "";
   for (var i=0;i<BEATS.length;i++){
-    var b = BEATS[i], still = frameSrc(frameAt(b.t0 + (b.t1-b.t0)*0.78));
+    var b = BEATS[i], still = frameSrcWide(frameAt(b.t0 + (b.t1-b.t0)*0.78));
     var inner = "";
     if (b.kind === "intro"){
       inner =
@@ -2059,7 +2071,7 @@ function openSheet(svcIdx){
     $("#sheetTitle").textContent = s.h;
     $("#sheetLead").textContent = s.l;
     var img = $("#sheetImg");
-    img.src = frameSrc(frameAt(b.t0 + (b.t1 - b.t0) * 0.78));
+    img.src = frameSrcWide(frameAt(b.t0 + (b.t1 - b.t0) * 0.78));
     img.alt = s.h;
     img.hidden = false;
     $("#sheetIncl").innerHTML = T.details[svcIdx].map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("");

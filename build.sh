@@ -88,6 +88,7 @@ page.write_text(html, encoding="utf-8")
 PY
 
 cp -R frames dist/frames
+[ -d frames-m ] && cp -R frames-m dist/frames-m   # вертикальный набор для телефонов
 cp -R assets dist/assets
 touch dist/.nojekyll
 
