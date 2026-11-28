@@ -27,6 +27,9 @@ jobs:
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
+        with:
+          # Включает Pages сам, чтобы не заходить в Settings руками
+          enablement: true
 
       - name: Build dist/
         env:
