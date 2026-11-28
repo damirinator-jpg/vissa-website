@@ -108,12 +108,6 @@ img{max-width:100%}
 
 /* ---------- scroll stage ---------- */
 .stage{position:relative}
-/* прокрутка прилипает к остановкам внутри ролика; ниже по странице точек нет,
-   поэтому proximity оставляет остальную страницу свободной */
-html{scroll-snap-type:y proximity}
-.snap{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
-.rm .snap{display:none}
-@media (prefers-reduced-motion:reduce){ html{scroll-snap-type:none} }
 .sticky{
   position:sticky;top:var(--sat);height:var(--vph);
   display:flex;flex-direction:column;overflow:hidden
@@ -747,7 +741,7 @@ body.sheet-open{overflow:hidden}
 
 <script>
 /* ============================= content ============================= */
-var FRAMES = 500, VDUR = 30.16;
+var FRAMES = 754, VDUR = 30.16;   // все кадры исходника, 25 в секунду
 
 var SERVICES = [
   { t0:1.9,  t1:4.8  },
@@ -768,7 +762,7 @@ var OUTRO = { t0:26.8, t1:30.16 };
    Чем больше, тем плавнее — кадры не проскакивают пачками за один щелчок
    колеса. HOLD_PX — сколько кадр стоит неподвижно, пока читают текст;
    в начале этого участка стоит точка прилипания прокрутки. */
-var PX_PER_FRAME = 15;
+var PX_PER_FRAME = 10;
 var HOLD_PX = 480;
 
 var I18N = {
@@ -1009,7 +1003,7 @@ function buildBeats(){
 
   // На узком экране прокрутка пальцем мелкая и непрерывная, поэтому плотность
   // можно снизить — иначе страница выходит непомерно длинной.
-  var dens = (typeof window !== "undefined" && window.innerWidth < 760) ? 11 : PX_PER_FRAME;
+  var dens = (typeof window !== "undefined" && window.innerWidth < 760) ? 8 : PX_PER_FRAME;
   var hold = (typeof window !== "undefined" && window.innerWidth < 760) ? 380 : HOLD_PX;
 
   var acc = 0;
@@ -2464,20 +2458,89 @@ function initGlow(){
 }
 
 /* ============================= boot ============================= */
-/* Невидимые точки прилипания в начале каждой остановки. scroll-snap-stop:
-   always не даёт прокрутке пролететь мимо: даже сильный рывок останавливается
-   на следующей услуге. */
-function buildSnapAnchors(){
-  var old = stage.querySelectorAll(".snap"), i;
-  for (i = 0; i < old.length; i++) old[i].remove();
-  var frag = document.createDocumentFragment();
-  for (i = 0; i < BEATS.length; i++){
-    var d = document.createElement("div");
-    d.className = "snap";
-    d.style.top = beatRest(i) + "px";
-    frag.appendChild(d);
+/* ---- один жест = одна услуга ----------------------------------------------
+   CSS scroll-snap для этого не годится: mandatory отщёлкивает назад всё, что
+   ниже ролика, а proximity слишком слабый и сильный рывок пролетает мимо.
+   Поэтому внутри ролика колесо и свайп перехватываются, и прокрутка сама
+   доезжает до следующей остановки. Клавиатура и полоса прокрутки работают
+   как обычно. Заодно проигрывание становится привязано ко времени, а не к
+   скорости ввода: кадры идут ровно, сколько бы ни крутили. */
+var snapBusy = false, snapIdle = 0, snapRaf = 0;
+
+function restIndexNear(y){
+  var best = 0, bd = Infinity;
+  for (var i = 0; i < BEATS.length; i++){
+    var d = Math.abs(beatRest(i) - y);
+    if (d < bd){ bd = d; best = i; }
   }
-  stage.appendChild(frag);
+  return best;
+}
+
+function animateScrollTo(target, dur, done){
+  if (snapRaf) cancelAnimationFrame(snapRaf);
+  var from = window.pageYOffset, delta = target - from, t0 = performance.now();
+  function step(now){
+    var k = Math.min(1, (now - t0) / dur);
+    var e = k < 0.5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;   // ease-in-out
+    window.scrollTo(0, from + delta * e);
+    if (k < 1) snapRaf = requestAnimationFrame(step);
+    else { snapRaf = 0; if (done) done(); }
+  }
+  snapRaf = requestAnimationFrame(step);
+}
+
+function goToRest(i, dur){
+  if (i < 0 || i > BEATS.length - 1) return false;
+  var m = stageMetrics();
+  // Длительность по числу кадров: ~18 мс на кадр даёт около 55 кадров в
+  // секунду проигрывания независимо от того, насколько длинный отрезок.
+  if (!dur) dur = Math.max(520, Math.min(1700, BEATS[i].n * 18));
+  snapBusy = true;
+  animateScrollTo(m.top + beatRest(i) - m.stickTop, dur, function(){
+    snapBusy = false;
+    snapIdle = performance.now() + 140;   // переждать инерцию трекпада
+  });
+  return true;
+}
+
+/* Внутри ролика? Чуть-чуть не доходя до краёв, чтобы можно было выйти. */
+function insideStage(){
+  var m = stageMetrics();
+  var y = window.pageYOffset - m.top + m.stickTop;
+  return y > -2 && y < m.span - 2;
+}
+
+function onGesture(dir){
+  if (snapBusy || performance.now() < snapIdle) return true;
+  var m = stageMetrics();
+  var y = window.pageYOffset - m.top + m.stickTop;
+  var cur = restIndexNear(y);
+  // если стоим не на остановке, сначала доезжаем до ближайшей по ходу движения
+  var off = Math.abs(beatRest(cur) - y) > 6 ? 0 : dir;
+  var next = cur + off;
+  if (off === 0 && ((dir > 0 && beatRest(cur) < y) || (dir < 0 && beatRest(cur) > y))) next = cur + dir;
+  if (next < 0){ animateScrollTo(0, 700); return true; }
+  if (next > BEATS.length - 1) return false;     // выпускаем к вкладкам
+  goToRest(next);
+  return true;
+}
+
+function bindGestures(){
+  window.addEventListener("wheel", function(e){
+    if (reduced || !insideStage()) return;
+    if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;        // горизонталь не трогаем
+    if (onGesture(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+  }, { passive:false });
+
+  var ty = 0;
+  window.addEventListener("touchstart", function(e){ ty = e.touches[0].clientY; }, { passive:true });
+  window.addEventListener("touchmove", function(e){
+    if (reduced || !insideStage()) return;
+    var dy = ty - e.touches[0].clientY;
+    if (Math.abs(dy) < 28) return;
+    if (onGesture(dy > 0 ? 1 : -1) && e.cancelable) e.preventDefault();
+    ty = e.touches[0].clientY;
+  }, { passive:false });
 }
 
 function layout(){
@@ -2488,7 +2551,6 @@ function layout(){
   }
   buildBeats();
   stage.style.height = (TOTAL_PX + sticky.offsetHeight) + "px";
-  buildSnapAnchors();
   sizeCanvas();
   onScroll(true);
 }
@@ -2499,6 +2561,7 @@ renderBeats();
 cacheBeats();
 wireMB(document);
 layout();
+if (!reduced) bindGestures();
 watchSlot("#whyCtaSlot");
 watchSlot("#formSubmitSlot");
 var bootTab = location.hash.slice(1);
