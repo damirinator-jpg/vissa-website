@@ -108,6 +108,12 @@ img{max-width:100%}
 
 /* ---------- scroll stage ---------- */
 .stage{position:relative}
+/* прокрутка прилипает к остановкам внутри ролика; ниже по странице точек нет,
+   поэтому proximity оставляет остальную страницу свободной */
+html{scroll-snap-type:y proximity}
+.snap{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
+.rm .snap{display:none}
+@media (prefers-reduced-motion:reduce){ html{scroll-snap-type:none} }
 .sticky{
   position:sticky;top:var(--sat);height:var(--vph);
   display:flex;flex-direction:column;overflow:hidden
@@ -744,18 +750,26 @@ body.sheet-open{overflow:hidden}
 var FRAMES = 500, VDUR = 30.16;
 
 var SERVICES = [
-  { t0:1.9,  t1:4.8,  vh:88 },
-  { t0:4.8,  t1:6.9,  vh:82 },
-  { t0:6.9,  t1:8.8,  vh:82 },
-  { t0:8.8,  t1:12.2, vh:88 },
-  { t0:12.2, t1:14.9, vh:88 },
-  { t0:14.9, t1:17.3, vh:82 },
-  { t0:17.3, t1:20.6, vh:88 },
-  { t0:20.6, t1:23.6, vh:85 },
-  { t0:23.6, t1:26.8, vh:88 }
+  { t0:1.9,  t1:4.8  },
+  { t0:4.8,  t1:6.9  },
+  { t0:6.9,  t1:8.8  },
+  { t0:8.8,  t1:12.2 },
+  { t0:12.2, t1:14.9 },
+  { t0:14.9, t1:17.3 },
+  { t0:17.3, t1:20.6 },
+  { t0:20.6, t1:23.6 },
+  { t0:23.6, t1:26.8 }
 ];
-var INTRO = { t0:0, t1:1.9, vh:125 };
-var OUTRO = { t0:26.8, t1:30.16, vh:135 };
+var INTRO = { t0:0, t1:1.9 };
+var OUTRO = { t0:26.8, t1:30.16 };
+
+/* Каждый блок = проматка + остановка.
+   PX_PER_FRAME задаёт плотность: сколько прокрутки приходится на один кадр.
+   Чем больше, тем плавнее — кадры не проскакивают пачками за один щелчок
+   колеса. HOLD_PX — сколько кадр стоит неподвижно, пока читают текст;
+   в начале этого участка стоит точка прилипания прокрутки. */
+var PX_PER_FRAME = 15;
+var HOLD_PX = 480;
 
 var I18N = {
 lv:{
@@ -985,18 +999,32 @@ var REVIEWS = [
 var lang = "lv";
 try { var st = localStorage.getItem("vissa.lang"); if (st && I18N[st]) lang = st; else { var n = (navigator.language||"").slice(0,2).toLowerCase(); if (n==="ru") lang="ru"; else if (n==="en") lang="en"; } } catch(e){}
 
-var BEATS = [];
+var BEATS = [], TOTAL_PX = 0;
 function buildBeats(){
-  BEATS = [{kind:"intro", t0:INTRO.t0, t1:INTRO.t1, vh:INTRO.vh}];
-  for (var i=0;i<SERVICES.length;i++) BEATS.push({kind:"svc", idx:i, t0:SERVICES[i].t0, t1:SERVICES[i].t1, vh:SERVICES[i].vh});
-  BEATS.push({kind:"outro", t0:OUTRO.t0, t1:OUTRO.t1, vh:OUTRO.vh});
-  var total = 0, j;
-  for (j=0;j<BEATS.length;j++) total += BEATS[j].vh;
+  BEATS = [{ kind:"intro", t0:INTRO.t0, t1:INTRO.t1 }];
+  for (var i=0;i<SERVICES.length;i++){
+    BEATS.push({ kind:"svc", idx:i, t0:SERVICES[i].t0, t1:SERVICES[i].t1 });
+  }
+  BEATS.push({ kind:"outro", t0:OUTRO.t0, t1:OUTRO.t1 });
+
+  // На узком экране прокрутка пальцем мелкая и непрерывная, поэтому плотность
+  // можно снизить — иначе страница выходит непомерно длинной.
+  var dens = (typeof window !== "undefined" && window.innerWidth < 760) ? 11 : PX_PER_FRAME;
+  var hold = (typeof window !== "undefined" && window.innerWidth < 760) ? 380 : HOLD_PX;
+
   var acc = 0;
-  for (j=0;j<BEATS.length;j++){ BEATS[j].w = BEATS[j].vh/total; BEATS[j].s = acc; acc += BEATS[j].w; }
-  return total;
+  for (var j=0;j<BEATS.length;j++){
+    var b = BEATS[j];
+    b.n = Math.max(1, Math.round((b.t1 - b.t0) * (FRAMES - 1) / VDUR));
+    b.trans = b.n * dens;
+    b.hold = hold;
+    b.px = b.trans + b.hold;
+    b.start = acc;
+    acc += b.px;
+  }
+  TOTAL_PX = acc;
+  return acc;
 }
-var TOTAL_VH = buildBeats();
 
 /* ============================= render ============================= */
 var $ = function(s){ return document.querySelector(s); };
@@ -1704,27 +1732,52 @@ function stageMetrics(){
   return { top: top, span: Math.max(1, stage.offsetHeight - vp), stickTop: parseFloat(getComputedStyle(sticky).top) || 0 };
 }
 
+/* Точка покоя блока — начало его остановки: кадр уже доехал, текст виден. */
+function beatRest(i){ return BEATS[i].start + BEATS[i].trans; }
+
 function scrollToBeat(i){
   var m = stageMetrics();
-  var target = m.top + (BEATS[i].s + BEATS[i].w * 0.55) * m.span - m.stickTop;
-  window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
+  window.scrollTo({ top: m.top + beatRest(i) - m.stickTop, behavior: reduced ? "auto" : "smooth" });
 }
 
-function easeOut(x){ return 1 - Math.pow(1 - x, 3.2); }
 function clamp01(x){ return x < 0 ? 0 : (x > 1 ? 1 : x); }
+function clampPx(x, hi){ return x < 0 ? 0 : (x > hi ? hi : x); }
+
+/* Прогрев: декодируем кадры по ходу движения, чтобы drawImage не упирался
+   в синхронное декодирование уже выгруженной браузером картинки. */
+var lastWarm = -999;
+function warmAhead(i, forward){
+  if (Math.abs(i - lastWarm) < 4) return;
+  lastWarm = i;
+  var step = forward ? 1 : -1;
+  for (var k = 1; k <= 14; k++){
+    var n = i + step * k;
+    if (n < 1 || n > FRAMES) break;
+    var im = imgs[n];
+    if (im && im.decode) { try { im.decode().catch(function(){}); } catch(e){} }
+  }
+}
 
 function paintNow(){ sizeCanvas(); paint(curFrame); }
 
-var pTarget = 0, pCur = 0, loopId = 0;
+var yTarget = 0, yCur = 0, yPrev = 0, loopId = 0;
 
-/* The scrub eases toward the scroll position instead of snapping to it, so one
-   wheel notch reads as a glide rather than a jump between two frames. */
+/* Прокрутка догоняется плавно, а не прыгает: один щелчок колеса проигрывается
+   за несколько кадров анимации, а не скачком. */
 function frameLoop(){
   loopId = 0;
-  var d = pTarget - pCur;
-  if (Math.abs(d) < 0.00004){ pCur = pTarget; applyProgress(pCur, false); return; }
-  pCur += d * 0.25;
-  applyProgress(pCur, false);
+  var d = yTarget - yCur;
+  if (Math.abs(d) < 0.4){ yCur = yTarget; applyProgress(yCur, false); return; }
+  yCur += d * 0.25;
+  applyProgress(yCur, false);
+  loopId = requestAnimationFrame(frameLoop);
+}
+
+/* Всегда перевзводим кадр заново. Если просто проверять loopId, то после
+   ухода вкладки в фон остаётся id от колбэка, который браузер так и не
+   вызвал, — и перемотка больше никогда не запускается. */
+function requestLoop(){
+  if (loopId) cancelAnimationFrame(loopId);
   loopId = requestAnimationFrame(frameLoop);
 }
 
@@ -1732,43 +1785,44 @@ function onScroll(force){
   hdr.classList.toggle("solid", window.pageYOffset > 40);
   if (reduced) return;
   var m = stageMetrics();
-  pTarget = clamp01((window.pageYOffset - m.top + m.stickTop) / m.span);
-  if (force){ pCur = pTarget; applyProgress(pCur, true); return; }
-  if (loopId === 0) loopId = requestAnimationFrame(frameLoop);
+  yTarget = clampPx(window.pageYOffset - m.top + m.stickTop, m.span);
+  if (force){ yCur = yTarget; applyProgress(yCur, true); return; }
+  requestLoop();
 }
 
-function applyProgress(p, force){
-  // locate the active beat
+function applyProgress(y, force){
   var bi = 0;
-  for (var i = 0; i < BEATS.length; i++){ if (p >= BEATS[i].s) bi = i; }
+  for (var i = 0; i < BEATS.length; i++){ if (y >= BEATS[i].start) bi = i; }
   var b = BEATS[bi];
-  var s = clamp01((p - b.s) / b.w);
+  var local = y - b.start;
 
-  // frames decelerate through each beat, so the shot settles while the text holds
-  var t = b.t0 + (b.t1 - b.t0) * easeOut(s);
+  // Проматка идёт линейно, затем кадр стоит неподвижно до конца блока.
+  var u = b.trans > 0 ? clamp01(local / b.trans) : 1;
+  var t = b.t0 + (b.t1 - b.t0) * u;
   curFrame = frameAt(t);
   paint(curFrame);
+  warmAhead(curFrame, y >= yPrev);
+  yPrev = y;
 
-  // text in / hold / out
   for (var k = 0; k < beatEls.length; k++){
-    var el = beatEls[k], o = 0, y = 0;
+    var el = beatEls[k], o = 0, yOff = 0;
     if (k === bi){
+      var outAt = b.px - b.hold * 0.22;              // текст уходит в конце остановки
+      var out = clamp01((local - outAt) / (b.px - outAt));
       if (BEATS[k].kind === "intro"){
-        o = s < 0.58 ? 1 : 1 - clamp01((s - 0.58) / 0.26);
-        y = -12 * (1 - o);
+        o = 1 - out; yOff = -12 * out;
       } else if (BEATS[k].kind === "outro"){
-        var fi = clamp01((s - 0.06) / 0.2);
-        o = fi; y = 22 * (1 - fi);
+        var fi = clamp01((local - b.trans * 0.45) / (b.trans * 0.5 + 1));
+        o = fi; yOff = 22 * (1 - fi);
       } else {
-        var inP = clamp01((s - 0.08) / 0.2);
-        var outP = clamp01((s - 0.8) / 0.17);
-        o = inP * (1 - outP);
-        y = 22 * (1 - inP) - 14 * outP;
+        var inP = clamp01((local - b.trans * 0.45) / (b.trans * 0.5 + 1));
+        o = inP * (1 - out);
+        yOff = 22 * (1 - inP) - 14 * out;
       }
     }
     if (el._o !== o || force){
       el.style.opacity = o;
-      el.style.setProperty("--by", y.toFixed(1) + "px");
+      el.style.setProperty("--by", yOff.toFixed(1) + "px");
       var live = o > 0.5;
       if (el._live !== live){
         el._live = live;
@@ -1785,7 +1839,7 @@ function applyProgress(p, force){
       railBtns[r].setAttribute("aria-current", String(parseInt(railBtns[r].dataset.b, 10) === bi));
     }
   }
-  hint.style.opacity = p > 0.02 ? 0 : 1;
+  hint.style.opacity = y > 24 ? 0 : 1;
 }
 
 var ticking = false;
@@ -2410,13 +2464,36 @@ function initGlow(){
 }
 
 /* ============================= boot ============================= */
+/* Невидимые точки прилипания в начале каждой остановки. scroll-snap-stop:
+   always не даёт прокрутке пролететь мимо: даже сильный рывок останавливается
+   на следующей услуге. */
+function buildSnapAnchors(){
+  var old = stage.querySelectorAll(".snap"), i;
+  for (i = 0; i < old.length; i++) old[i].remove();
+  var frag = document.createDocumentFragment();
+  for (i = 0; i < BEATS.length; i++){
+    var d = document.createElement("div");
+    d.className = "snap";
+    d.style.top = beatRest(i) + "px";
+    frag.appendChild(d);
+  }
+  stage.appendChild(frag);
+}
+
 function layout(){
-  if (reduced){ document.body.classList.add("rm"); stage.style.height = "auto"; return; }
-  stage.style.height = TOTAL_VH + "svh";
+  if (reduced){
+    document.body.classList.add("rm");
+    stage.style.height = "auto";
+    return;
+  }
+  buildBeats();
+  stage.style.height = (TOTAL_PX + sticky.offsetHeight) + "px";
+  buildSnapAnchors();
   sizeCanvas();
   onScroll(true);
 }
 
+buildBeats();          // renderBeats читает BEATS, поэтому считаем их первыми
 renderChrome();
 renderBeats();
 cacheBeats();
@@ -2431,6 +2508,10 @@ initGlow();
 
 if (!reduced){
   window.addEventListener("scroll", tick, { passive:true });
+  // Возврат на вкладку: пересобираем состояние, кадры в фоне не рисовались.
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") onScroll(true);
+  });
   window.addEventListener("resize", function(){ layout(); lastDrawn = -1; paint(curFrame); });
   if (window.ResizeObserver) new ResizeObserver(function(){ sizeCanvas(); paint(curFrame); }).observe($("#media"));
   preload();
