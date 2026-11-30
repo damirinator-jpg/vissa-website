@@ -916,6 +916,7 @@ lv:{
   sending:"Sūta…",
   sentOk:"Pieteikums nosūtīts",
   sentOkLead:"Sazināsimies ar Jums darba dienās no 9:00 līdz 18:00.",
+  sentId:"Jūsu pieteikuma numurs: {id}.",
   sentFail:"Neizdevās nosūtīt",
   sentFailLead:"Savienojums neizdevās. Nokopējiet pieteikumu un nosūtiet to uz {mail} vai piezvaniet mums.",
   footBlurb:"Autoserviss Čiekurkalnā. Tehniskā apkope, dzinēja, ritošās daļas un virsbūves remonts, detailings un apdrošināšanas remonts.",
@@ -992,6 +993,7 @@ ru:{
   sending:"Отправляем…",
   sentOk:"Заявка отправлена",
   sentOkLead:"Свяжемся с вами в будни с 9:00 до 18:00.",
+  sentId:"Ваш номер заявки: {id}.",
   sentFail:"Не удалось отправить",
   sentFailLead:"Соединение не прошло. Скопируйте заявку и отправьте на {mail} или позвоните нам.",
   footBlurb:"Автосервис в Чиекуркалнсе. Техобслуживание, ремонт двигателя, ходовой части и кузова, детейлинг и страховой ремонт.",
@@ -1068,6 +1070,7 @@ en:{
   sending:"Sending…",
   sentOk:"Request sent",
   sentOkLead:"We will get back to you on weekdays between 9:00 and 18:00.",
+  sentId:"Your request number: {id}.",
   sentFail:"Could not send",
   sentFailLead:"The connection failed. Copy the request and send it to {mail}, or call us.",
   footBlurb:"Car service in Čiekurkalns. Maintenance, engine, suspension and body repair, detailing and insurance repair.",
@@ -2132,14 +2135,21 @@ function collectPayload(el, source){
 
 function postRequest(payload){
   if (!ENDPOINT) return Promise.reject(new Error("no-endpoint"));
-  // text/plain keeps this a simple request, so no CORS preflight to Apps Script;
-  // the reply is opaque under no-cors, so a resolved promise is our only signal.
+  // text/plain — простой запрос, без CORS-preflight к Apps Script. Ответ читаем
+  // (НЕ no-cors): видим реальное подтверждение сервера и номер заявки, а не «непрозрачный» ответ.
+  var ctl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 12000) : null;
+  var clear = function(){ if (timer){ clearTimeout(timer); timer = null; } };
   return fetch(ENDPOINT, {
     method: "POST",
-    mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  });
+    body: JSON.stringify(payload),
+    signal: ctl ? ctl.signal : undefined
+  }).then(function(r){
+    clear();
+    if (!r.ok) throw new Error("http-" + r.status);
+    return r.json().then(function(j){ return j; }, function(){ return {}; });
+  }, function(err){ clear(); throw err; });
 }
 
 function composeRequest(el, T){
@@ -2162,9 +2172,11 @@ function handleSubmit(form, ids, source){
   var btn = form.querySelector(".mb-hit"), btnText = form.querySelector(".mb-text");
   var label = btnText ? btnText.textContent : "";
 
-  function show(state){
+  function show(state, id){
     titleEl.textContent = tr(state === "ok" ? "sentOk" : (state === "fail" ? "sentFail" : "sentTitle"));
-    leadEl.textContent  = tr(state === "ok" ? "sentOkLead" : (state === "fail" ? "sentFailLead" : "sentLead"));
+    var lead = tr(state === "ok" ? "sentOkLead" : (state === "fail" ? "sentFailLead" : "sentLead"));
+    if (state === "ok" && id) lead += " " + tr("sentId").replace("{id}", id);
+    leadEl.textContent = lead;
     bodyEl.textContent = composeRequest(el, T);
     fallback.hidden = state === "ok";
     panel.hidden = false;
@@ -2177,14 +2189,20 @@ function handleSubmit(form, ids, source){
 
   if (!ENDPOINT){ show("prepared"); return; }
 
+  // Защита от повторной отправки, пока предыдущая в полёте.
+  if (form._busy) return;
+  form._busy = true;
   if (btn) btn.disabled = true;
   if (btnText) btnText.textContent = T.sending;
-  postRequest(collectPayload(el, source)).then(function(){
+  postRequest(collectPayload(el, source)).then(function(res){
+    form._busy = false;
     if (btn) btn.disabled = false;
     if (btnText) btnText.textContent = label;
-    show("ok");
+    if (res && res.ok === false){ show("fail"); return; }
+    show("ok", res && res.id);
     form.reset();
   }, function(){
+    form._busy = false;
     if (btn) btn.disabled = false;
     if (btnText) btnText.textContent = label;
     show("fail");

@@ -69,9 +69,10 @@ function doPost(e) {
     return reply_({ ok: false, error: 'busy' });
   }
 
-  var result = { ok: true, mail: false, xlsx: false };
+  var received = new Date();
+  var id = newId_(received);
+  var result = { ok: true, id: id, mail: false, xlsx: false };
   try {
-    var received = new Date();
     var row = [
       received,
       clean_(data.name),
@@ -81,7 +82,8 @@ function doPost(e) {
       clean_(data.date),
       clean_(data.msg),
       clean_(data.lang),
-      clean_(data.source)
+      clean_(data.source),
+      id
     ];
 
     getSheet_().appendRow(row);
@@ -90,7 +92,7 @@ function doPost(e) {
     try {
       MailApp.sendEmail({
         to: MAIL_TO,
-        subject: 'Jauns pieteikums no vissa.lv — ' + (clean_(data.name) || 'bez vārda'),
+        subject: 'Jauns pieteikums no vissa.lv — ' + (clean_(data.name) || 'bez vārda') + ' [' + id + ']',
         body: plainBody_(row, received),
         htmlBody: htmlBody_(row, received)
       });
