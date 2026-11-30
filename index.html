@@ -202,6 +202,28 @@ img{max-width:100%}
   flex:0 0 auto;padding-top:.28rem;font-variant-numeric:tabular-nums;letter-spacing:.08em
 }
 
+/* FAQ-гармошка на нативных details/summary — доступна с клавиатуры и не ломается
+   при reduced-motion */
+.faq h2{font-family:var(--display);font-size:clamp(1.4rem,3vw,1.9rem)}
+.faq-item{border-top:1px solid var(--line)}
+.faq-item:last-child{border-bottom:1px solid var(--line)}
+.faq-item summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:1.05rem 0;font-size:1.02rem;font-weight:600;color:#EDE8DF;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary i{
+  flex:0 0 auto;width:18px;height:18px;position:relative;transition:transform .25s ease
+}
+.faq-item summary i::before,.faq-item summary i::after{
+  content:"";position:absolute;top:50%;left:50%;width:12px;height:2px;background:var(--amber);
+  transform:translate(-50%,-50%);border-radius:2px
+}
+.faq-item summary i::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq-item[open] summary i{transform:rotate(45deg)}
+.faq-a{padding:0 0 1.15rem;color:#C9C3B9;font-size:.96rem;line-height:1.6;max-width:62ch}
+@media (prefers-reduced-motion:reduce){.faq-item summary i{transition:none}}
+
 /* сводная оценка с карточки в Google */
 .rating{
   display:flex;align-items:center;gap:clamp(1rem,2.6vw,2rem);flex-wrap:wrap;
@@ -611,6 +633,10 @@ body.sheet-open{overflow:hidden}
         <ul class="why-list" id="whyList"></ul>
       </div>
       <div class="stats" id="stats" style="margin-top:clamp(2.5rem,5vw,4rem)"></div>
+      <div class="faq" id="faqWrap" style="margin-top:clamp(2.6rem,5.5vw,4.4rem)">
+        <h2 data-i18n="faqTitle" style="margin-bottom:1.2rem"></h2>
+        <div id="faqList"></div>
+      </div>
     </div>
   </section>
 
@@ -633,6 +659,10 @@ body.sheet-open{overflow:hidden}
             <span data-i18n="labAddr"></span>
             <strong>Gaujas iela 9c, Čiekurkalns</strong>
             <strong style="font-size:.95rem;font-weight:500;color:var(--muted)">Rīga, Latvija, LV&#8209;1026</strong>
+            <div class="route-btns" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
+              <a class="btn btn-ghost btn-sm" href="https://www.google.com/maps/dir/?api=1&amp;destination=Gaujas%20iela%209c%2C%20R%C4%ABga%2C%20Latvija" target="_blank" rel="noopener"><span data-i18n="labRoute"></span> · Google Maps</a>
+              <a class="btn btn-ghost btn-sm" href="https://waze.com/ul?q=Gaujas%20iela%209c%2C%20R%C4%ABga&amp;navigate=yes" target="_blank" rel="noopener"><span data-i18n="labRoute"></span> · Waze</a>
+            </div>
           </div>
           <div class="info-row">
             <span data-i18n="labPhone"></span>
@@ -843,6 +873,27 @@ var SERVICES = [
 var INTRO = { t0:0, t1:1.9 };
 var OUTRO = { t0:26.8, t1:30.16 };
 
+/* Полный каталог услуг (13) для выпадающего списка формы и предвыбора
+   услуги при переходе со страницы услуги (?service=<slug>). Первые 9 совпадают
+   по порядку с SERVICES/I18N.services (у них есть кадры-биты и подробности),
+   остальные 4 — отдельные страницы в каталоге. Значения option — локализованные
+   названия (их же читает письмо заявки), data-slug связывает со страницей. */
+var SERVICE_CATALOG = [
+  { slug:"tehniceskoe-obsluzhivanie", lv:"Tehniskā apkope", ru:"Техническое обслуживание", en:"Scheduled maintenance" },
+  { slug:"remont-dvigatelya", lv:"Dzinēja remonts", ru:"Ремонт двигателя", en:"Engine repair" },
+  { slug:"remont-khodovoi-chasti", lv:"Ritošās daļas remonts", ru:"Ремонт ходовой части", en:"Suspension repair" },
+  { slug:"remont-tormoznoi-sistemy", lv:"Bremžu sistēmas remonts", ru:"Ремонт тормозной системы", en:"Brake system repair" },
+  { slug:"kuzovnoi-remont", lv:"Virsbūves remontdarbi", ru:"Кузовной ремонт", en:"Body repair" },
+  { slug:"remont-konditsionera", lv:"Kondicionēšanas sistēmas remonts", ru:"Ремонт кондиционеров", en:"Air conditioning repair" },
+  { slug:"polirovka-kuzova", lv:"Virsbūves pulēšana", ru:"Полировка кузова", en:"Paint polishing" },
+  { slug:"khimchistka-salona", lv:"Salona ķīmiskā tīrīšana", ru:"Химчистка салона", en:"Interior deep clean" },
+  { slug:"strakhovoi-remont", lv:"Apdrošināšanas remonts", ru:"Страховой ремонт", en:"Insurance repair" },
+  { slug:"shinomontazh-balansirovka", lv:"Riepu montāža un disku balansēšana", ru:"Шиномонтаж и балансировка", en:"Tyre fitting and balancing" },
+  { slug:"diagnostika", lv:"Profesionāla diagnostika", ru:"Профессиональная диагностика", en:"Professional diagnostics" },
+  { slug:"chistka-vpuska", lv:"Ieplūdes sistēmas tīrīšana", ru:"Чистка впуска", en:"Intake cleaning" },
+  { slug:"chiptuning", lv:"Chiptuning", ru:"Чип-тюнинг", en:"Chip tuning" }
+];
+
 /* Кадры идут равномерно через весь блок, без замираний и прилипаний.
    PX_PER_FRAME задаёт и плавность, и время на чтение текста: чем больше,
    тем медленнее едет ролик и тем дольше текст на экране. */
@@ -850,12 +901,13 @@ var PX_PER_FRAME = 18;
 
 var I18N = {
 lv:{
-  nav:[["#about","Par mums"],["#services","Pakalpojumi"],["#reviews","Atsauksmes"],["#contact","Kontakti"]],
+  nav:[["#about","Par mums"],["services/","Pakalpojumi"],["works/","Mūsu darbi"],["#reviews","Atsauksmes"],["#contact","Kontakti"]],
   scrollHint:"Ritiniet",
   heroEyebrow:"Gaujas iela 9c · Rīga · Čiekurkalns",
   heroTitle:"Uzticams autoserviss",
   heroLead:"Vairāk nekā 20 gadus remontējam automašīnas Rīgā. Ritiniet uz leju un apskatiet, ar ko mēs strādājam — no eļļas maiņas līdz virsbūves atjaunošanai.",
   ctaBook:"Pieteikt servisu",
+  ctaAll:"Visi pakalpojumi",
   ctaCall:"Zvanīt",
   svcWord:"Pakalpojums",
   services:[
@@ -891,6 +943,14 @@ lv:{
   whyTitle:"Kāpēc klienti izvēlas mūs",
   whyLead:"Mēs neesam vienkārši autoserviss. Mēs esam profesionāļu komanda, kas aizraujas ar auto industriju un strādā ar jebkuras markas automašīnām.",
   why:["Ar automobiļu remontdarbiem nodarbojamies jau vairāk nekā 20 gadus","Ietaupīsim Jūsu laiku un naudas līdzekļus","Sniegsim rezultātu ar garantiju","Mūsu komandā ir tikai profesionāli meistari","Sadarbojamies ar apdrošināšanas kompānijām","Vienmēr uzcienāsim ar kafijas tasi"],
+  faqTitle:"Biežāk uzdotie jautājumi",
+  faq:[
+    ["Ar kādu marku automašīnām jūs strādājat?","Strādājam ar jebkuras markas automašīnām — gan ikdienas, gan premium klases."],
+    ["Kur jūs atrodaties?","Gaujas iela 9c, Čiekurkalns, Rīga, LV-1026. Maršrutu var izveidot Google Maps vai Waze — pogas sadaļā «Kontakti»."],
+    ["Kāds ir jūsu darba laiks?","Pirmdiena–piektdiena, 9:00–18:00. Sestdiena un svētdiena — brīvdienas."],
+    ["Vai jūs sadarbojaties ar apdrošināšanas kompānijām?","Jā. Sagatavojam tāmi un fotofiksāciju, saskaņojam darbu apjomu ar apdrošinātāju un veicam remontu."],
+    ["Kā pieteikties servisam?","Zvaniet pa tālruni +371 20 444 844 vai atstājiet pieteikumu formā mājaslapā — mēs atzvanīsim un saskaņosim ērtu laiku."]
+  ],
   stats:[["20+","Gadi pieredzes"],["2200+","Remontētas automašīnas"],["8","Tehniskie speciālisti"],["2500+","Apmierināti klienti"]],
   revEyebrow:"Par autoservisa centru",
   revTitle:"Klientu atsauksmes",
@@ -901,7 +961,7 @@ lv:{
   conEyebrow:"Sazinieties ar mums",
   conTitle:"Pieteikt servisu",
   conLead:"Aizpildiet pieteikumu vai vienkārši piezvaniet — darba dienās atbildam uzreiz.",
-  labAddr:"Adrese", labPhone:"Mob. tālrunis", labMail:"E-pasts", labHours:"Darba laiks",
+  labAddr:"Adrese", labPhone:"Mob. tālrunis", labMail:"E-pasts", labHours:"Darba laiks", labRoute:"Maršruts",
   hoursWeek:"Pirmdiena–Piektdiena 9:00–18:00", hoursEnd:"Sestdiena, Svētdiena — nestrādājam",
   copy:"Kopēt", copied:"Nokopēts",
   fName:"Vārds", fPhone:"Tālrunis", fCar:"Auto marka un gads", fService:"Pakalpojums", fMsg:"Īss apraksts",
@@ -909,6 +969,7 @@ lv:{
   errFields:"Lūdzu, aizpildiet vārdu un tālruni.", errConsent:"Lūdzu, apstipriniet piekrišanu datu apstrādei.",
   fSubmit:"Nosūtīt pieteikumu",
   fChoose:"Izvēlieties pakalpojumu",
+  fConsult:"Nezinu — nepieciešama konsultācija",
   sentTitle:"Pieteikums sagatavots",
   sentLead:"Nokopējiet to un nosūtiet uz {mail} vai piezvaniet mums — atbildam darba dienās no 9:00 līdz 18:00.",
   partEyebrow:"Mūsu partneri",
@@ -927,12 +988,13 @@ lv:{
   privacyHtml:"<p>Šī ir sagatave, kas uzņēmumam jāpārskata un jāapstiprina. Aizpildiet vietas, kas iezīmētas ar <span class='ph'>[...]</span>.</p><h3>Pārzinis</h3><p>SIA LAT TEAM, reģ. Nr. LV45403058328, Gaujas iela 9c, Rīga, LV-1026. Tālrunis: +371 20 444 844.</p><h3>Kādus datus apstrādājam</h3><p>Aizpildot pieteikuma formu, jūs iesniedzat: vārdu, tālruņa numuru un, ja norādāt, automašīnas datus, vēlamo datumu, pakalpojumu un ziņojuma tekstu.</p><h3>Apstrādes mērķis un pamats</h3><p>Datus izmantojam tikai jūsu pieteikuma apstrādei un saziņai ar jums. Tiesiskais pamats — jūsu piekrišana un pasākumi pirms līguma noslēgšanas.</p><h3>Saņēmēji</h3><p>Pieteikums tiek nosūtīts un glabāts, izmantojot Google pakalpojumus (Google Apps Script, Sheets, Drive). Datus trešajām personām mārketingam nenododam.</p><h3>Glabāšanas termiņš</h3><p>Datus glabājam <span class='ph'>[termiņš jānorāda uzņēmumam]</span> un pēc tam dzēšam.</p><h3>Jūsu tiesības</h3><ul><li>piekļūt saviem datiem un tos labot;</li><li>prasīt dzēšanu vai apstrādes ierobežošanu;</li><li>jebkurā laikā atsaukt piekrišanu;</li><li>iesniegt sūdzību Datu valsts inspekcijā (<a href='https://www.dvi.gov.lv' target='_blank' rel='noopener'>www.dvi.gov.lv</a>).</li></ul><p>Jautājumiem par datiem: <span class='ph'>[kontakts jānorāda]</span>.</p>"
 },
 ru:{
-  nav:[["#about","О нас"],["#services","Услуги"],["#reviews","Отзывы"],["#contact","Контакты"]],
+  nav:[["#about","О нас"],["services/","Услуги"],["works/","Наши работы"],["#reviews","Отзывы"],["#contact","Контакты"]],
   scrollHint:"Листайте",
   heroEyebrow:"Gaujas iela 9c · Рига · Чиекуркалнс",
   heroTitle:"Надёжный автосервис",
   heroLead:"Больше 20 лет ремонтируем автомобили в Риге. Листайте вниз — покажем, с чем мы работаем: от замены масла до восстановления кузова.",
   ctaBook:"Записаться",
+  ctaAll:"Все услуги",
   ctaCall:"Позвонить",
   svcWord:"Услуга",
   services:[
@@ -968,6 +1030,14 @@ ru:{
   whyTitle:"Почему клиенты выбирают нас",
   whyLead:"Мы не просто автосервис. Мы команда профессионалов, увлечённых авто­индустрией, и работаем с машинами любых марок.",
   why:["Ремонтом автомобилей занимаемся больше 20 лет","Сэкономим ваше время и деньги","Дадим результат с гарантией","В нашей команде только профессиональные мастера","Сотрудничаем со страховыми компаниями","Всегда угостим чашкой кофе"],
+  faqTitle:"Частые вопросы",
+  faq:[
+    ["С автомобилями каких марок вы работаете?","Работаем с автомобилями любых марок — от повседневных до премиальных."],
+    ["Где вы находитесь?","Gaujas iela 9c, Čiekurkalns, Рига, LV-1026. Маршрут можно проложить через Google Maps или Waze — кнопки в разделе «Контакты»."],
+    ["Какой у вас график работы?","Понедельник–пятница, 9:00–18:00. Суббота и воскресенье — выходные."],
+    ["Работаете ли вы со страховыми компаниями?","Да. Готовим смету и фотофиксацию, согласовываем объём работ со страховой и выполняем ремонт."],
+    ["Как записаться на сервис?","Позвоните по номеру +371 20 444 844 или оставьте заявку через форму на сайте — мы перезвоним и согласуем удобное время."]
+  ],
   stats:[["20+","Лет опыта"],["2200+","Отремонтированных машин"],["8","Технических специалистов"],["2500+","Довольных клиентов"]],
   revEyebrow:"О сервисном центре",
   revTitle:"Отзывы клиентов",
@@ -978,7 +1048,7 @@ ru:{
   conEyebrow:"Свяжитесь с нами",
   conTitle:"Записаться на сервис",
   conLead:"Заполните заявку или просто позвоните — в будни отвечаем сразу.",
-  labAddr:"Адрес", labPhone:"Телефон", labMail:"E-mail", labHours:"Время работы",
+  labAddr:"Адрес", labPhone:"Телефон", labMail:"E-mail", labHours:"Время работы", labRoute:"Маршрут",
   hoursWeek:"Понедельник–Пятница 9:00–18:00", hoursEnd:"Суббота, воскресенье — не работаем",
   copy:"Копировать", copied:"Скопировано",
   fName:"Имя", fPhone:"Телефон", fCar:"Марка и год авто", fService:"Услуга", fMsg:"Коротко о проблеме",
@@ -986,6 +1056,7 @@ ru:{
   errFields:"Пожалуйста, укажите имя и телефон.", errConsent:"Пожалуйста, подтвердите согласие на обработку данных.",
   fSubmit:"Отправить заявку",
   fChoose:"Выберите услугу",
+  fConsult:"Не знаю — нужна консультация",
   sentTitle:"Заявка готова",
   sentLead:"Скопируйте её и отправьте на {mail} или позвоните нам — отвечаем в будни с 9:00 до 18:00.",
   partEyebrow:"Наши партнёры",
@@ -1004,12 +1075,13 @@ ru:{
   privacyHtml:"<p>Это черновик, который компания должна проверить и утвердить. Заполните места, отмеченные <span class='ph'>[...]</span>.</p><h3>Оператор данных</h3><p>SIA LAT TEAM, рег. № LV45403058328, Gaujas iela 9c, Рига, LV-1026. Телефон: +371 20 444 844.</p><h3>Какие данные обрабатываем</h3><p>При заполнении формы вы указываете: имя, номер телефона и, по желанию, данные автомобиля, желаемую дату, услугу и текст сообщения.</p><h3>Цель и основание обработки</h3><p>Данные используются только для обработки вашей заявки и связи с вами. Правовое основание — ваше согласие и действия перед заключением договора.</p><h3>Получатели</h3><p>Заявка отправляется и хранится с использованием сервисов Google (Google Apps Script, Sheets, Drive). Третьим лицам в маркетинговых целях данные не передаются.</p><h3>Срок хранения</h3><p>Данные хранятся <span class='ph'>[срок укажет компания]</span>, затем удаляются.</p><h3>Ваши права</h3><ul><li>доступ к своим данным и их исправление;</li><li>удаление или ограничение обработки;</li><li>отзыв согласия в любой момент;</li><li>жалоба в Инспекцию данных Латвии (<a href='https://www.dvi.gov.lv' target='_blank' rel='noopener'>www.dvi.gov.lv</a>).</li></ul><p>По вопросам о данных: <span class='ph'>[контакт укажет компания]</span>.</p>"
 },
 en:{
-  nav:[["#about","About"],["#services","Services"],["#reviews","Reviews"],["#contact","Contact"]],
+  nav:[["#about","About"],["services/","Services"],["works/","Our work"],["#reviews","Reviews"],["#contact","Contact"]],
   scrollHint:"Scroll",
   heroEyebrow:"Gaujas iela 9c · Riga · Čiekurkalns",
   heroTitle:"A car service you can trust",
   heroLead:"We have been repairing cars in Riga for over 20 years. Scroll down to see what we work on — from an oil change to full body restoration.",
   ctaBook:"Book a slot",
+  ctaAll:"All services",
   ctaCall:"Call us",
   svcWord:"Service",
   services:[
@@ -1045,6 +1117,14 @@ en:{
   whyTitle:"Why clients choose us",
   whyLead:"We are not just a garage. We are a team of professionals who care about the car industry, and we work on every make.",
   why:["We have been repairing cars for more than 20 years","We will save you time and money","We deliver results under warranty","Our team is made up of professional mechanics only","We cooperate with insurance companies","There is always a cup of coffee waiting"],
+  faqTitle:"Frequently asked questions",
+  faq:[
+    ["Which car makes do you work with?","We work with cars of any make — from everyday to premium."],
+    ["Where are you located?","Gaujas iela 9c, Čiekurkalns, Riga, LV-1026. You can get directions via Google Maps or Waze — the buttons are in the «Contacts» section."],
+    ["What are your opening hours?","Monday to Friday, 9:00–18:00. Saturday and Sunday are closed."],
+    ["Do you work with insurance companies?","Yes. We prepare the estimate and photo documentation, agree the scope of work with the insurer and carry out the repair."],
+    ["How do I book a service?","Call +371 20 444 844 or leave a request via the form on the site — we will call you back and agree a convenient time."]
+  ],
   stats:[["20+","Years of experience"],["2200+","Cars repaired"],["8","Technical specialists"],["2500+","Happy clients"]],
   revEyebrow:"About the service centre",
   revTitle:"Client reviews",
@@ -1055,7 +1135,7 @@ en:{
   conEyebrow:"Get in touch",
   conTitle:"Book a service",
   conLead:"Fill in the form or simply call — on weekdays we answer right away.",
-  labAddr:"Address", labPhone:"Phone", labMail:"Email", labHours:"Opening hours",
+  labAddr:"Address", labPhone:"Phone", labMail:"Email", labHours:"Opening hours", labRoute:"Directions",
   hoursWeek:"Monday–Friday 9:00–18:00", hoursEnd:"Saturday, Sunday — closed",
   copy:"Copy", copied:"Copied",
   fName:"Name", fPhone:"Phone", fCar:"Car make and year", fService:"Service", fMsg:"Short description",
@@ -1063,6 +1143,7 @@ en:{
   errFields:"Please enter your name and phone.", errConsent:"Please confirm your consent to data processing.",
   fSubmit:"Send request",
   fChoose:"Choose a service",
+  fConsult:"Not sure — I need advice",
   sentTitle:"Your request is ready",
   sentLead:"Copy it and send it to {mail}, or call us — we answer on weekdays from 9:00 to 18:00.",
   partEyebrow:"Our partners",
@@ -1660,6 +1741,7 @@ function renderBeats(){
         '<p class="lead">'+esc(T.heroLead)+'</p>'+
         '<div class="beat-cta">'+
           mbHTML(T.ctaBook,"gold",'data-act="book"')+
+          mbHTML(T.ctaAll,"steel",'href="services/"')+
           mbHTML(T.ctaCall+" +371 20 444 844","steel",'href="tel:+37120444844"')+
         '</div>';
     } else if (b.kind === "outro"){
@@ -1706,6 +1788,14 @@ function renderChrome(){
   for (i=0;i<T.why.length;i++) ws += "<li><em>"+String(i+1).padStart(2,"0")+"</em><span>"+esc(T.why[i])+"</span></li>";
   $("#whyList").innerHTML = ws;
 
+  var fq = $("#faqList");
+  if (fq && T.faq){
+    fq.innerHTML = T.faq.map(function(qa){
+      return '<details class="faq-item"><summary>'+esc(qa[0])+
+             '<i aria-hidden="true"></i></summary><div class="faq-a">'+esc(qa[1])+'</div></details>';
+    }).join("");
+  }
+
   $("#stats").innerHTML = T.stats.map(function(s){ return "<div><b>"+esc(s[0])+"</b><small>"+esc(s[1])+"</small></div>"; }).join("");
 
   // Звёзды у каждой карточки не рисуем: оценки конкретного отзыва мы не знаем,
@@ -1739,8 +1829,10 @@ function renderChrome(){
   }
 
   var opts = '<option value="">'+esc(T.fChoose)+"</option>" +
-    T.services.map(function(s){ return '<option value="'+esc(s.h)+'">'+esc(s.h)+"</option>"; }).join("");
-  ["#f-service", "#s-service"].forEach(function(sel){ var n = $(sel); if (n) n.innerHTML = opts; });
+    SERVICE_CATALOG.map(function(s){ var nm = s[lang] || s.ru;
+      return '<option value="'+esc(nm)+'" data-slug="'+esc(s.slug)+'">'+esc(nm)+"</option>"; }).join("") +
+    '<option value="'+esc(T.fConsult)+'" data-slug="consult">'+esc(T.fConsult)+"</option>";
+  ["#f-service", "#s-service"].forEach(function(sel){ var n = $(sel); if (n){ var cur = n.value; n.innerHTML = opts; if (cur) n.value = cur; } });
 
   var els = document.querySelectorAll("[data-i18n]");
   for (i=0;i<els.length;i++){ var key = els[i].getAttribute("data-i18n"); if (T[key] != null) els[i].textContent = tr(key); }
@@ -2120,9 +2212,10 @@ var sheet = $("#sheet"), sheetOpenedBy = null;
 var ENDPOINT = "";
 
 /* Адрес, который видят посетители сайта. Это НЕ тот ящик, куда скрипт шлёт
-   уведомления о заявках — тот задан в apps-script/Code.gs и на странице нигде
-   не появляется. */
-var CONTACT_EMAIL = "damirinator@gmail.com";
+   уведомления о заявках — тот задан в apps-script/Code.gs (damirinator@gmail.com)
+   и на странице нигде не появляется. Публичный ящик для писем от людей —
+   info@vissa.lv (нужно подтвердить, что он работает и читается). */
+var CONTACT_EMAIL = "info@vissa.lv";
 
 function collectPayload(el, source){
   var get = function(n){ var f = el.namedItem(n); return f ? String(f.value || "").trim() : ""; };
@@ -2692,6 +2785,22 @@ watchSlot("#rating");
 var bootTab = location.hash.slice(1);
 if (TAB_IDS.indexOf(bootTab) >= 0) showTab(bootTab, true, { instant: true });
 else showTab("about", false, { silent: true });
+
+/* Приход со страницы услуги: ?service=<slug> — открываем вкладку «Контакты»
+   и подставляем услугу в форму (без всплывающего окна). */
+(function(){
+  try {
+    var sv = new URLSearchParams(location.search).get("service");
+    if (!sv) return;
+    sv = sv.replace(/[^a-z0-9-]/gi, "");
+    showTab("contact", true, { instant: true });
+    var sel = $("#f-service");
+    if (sel){
+      var opt = sel.querySelector('option[data-slug="' + sv + '"]');
+      if (opt) sel.value = opt.value;
+    }
+  } catch(e){}
+})();
 initGlow();
 
 /* Мобильная панель быстрых действий: показывается после пролистывания героя. */
