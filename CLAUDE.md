@@ -26,6 +26,8 @@
 
 ## Сборка и публикация
 - Локально: `./build.sh && python3 -m http.server --directory dist`
+- Минификация CSS/JS в `dist` — автоматически (terser + clean-css через npx; на Actions есть Node).
+  Отключить: `MINIFY=0 ./build.sh`. Исходный `index.html` НЕ минифицируется, остаётся читаемым.
 - Деплой: push в `main` → GitHub Actions → Pages. `SITE_URL` берётся из Actions.
 - Откат: `git reset --hard restore-point-2026-11-30`.
 

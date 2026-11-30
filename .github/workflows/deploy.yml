@@ -23,6 +23,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Нужен для минификации CSS/JS в build.sh (terser, clean-css через npx).
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
       # Должен идти до сборки: отсюда берётся адрес сайта
       # Pages уже включён (Settings → Pages → Source: GitHub Actions).
       # enablement здесь не ставим: токену Actions не хватает прав создать

@@ -129,6 +129,38 @@ ld = '<script type="application/ld+json">' + json.dumps(business, ensure_ascii=F
 html = html.replace("</head>", ld + "</head>", 1)
 print("schema.org: AutoRepair + %d услуг" % len(services))
 
+# --- Минификация CSS/JS (исходный index.html остаётся читаемым; минифицируется только dist) ---
+# JSON-LD (<script type=...>) и инлайновые style="" не трогаются: regex ловит только
+# <style>…</style> и <script>…</script> без атрибутов. Если инструментов нет — тихо пропускаем.
+if os.environ.get("MINIFY", "1") != "0":
+    import subprocess, tempfile
+    def _minify(code, tool, ext):
+        path = None
+        try:
+            with tempfile.NamedTemporaryFile("w", suffix=ext, delete=False, encoding="utf-8") as tf:
+                tf.write(code); path = tf.name
+            r = subprocess.run(tool + [path], capture_output=True, text=True, timeout=180)
+            if r.returncode == 0 and r.stdout.strip():
+                return r.stdout.strip()
+        except Exception:
+            pass
+        finally:
+            if path:
+                try: os.unlink(path)
+                except OSError: pass
+        return None
+    before = len(html)
+    html = re.sub(r"<style>(.*?)</style>",
+                  lambda m: "<style>" + (_minify(m.group(1), ["npx","--yes","clean-css-cli"], ".css") or m.group(1)) + "</style>",
+                  html, flags=re.S)
+    html = re.sub(r"<script>(.*?)</script>",
+                  lambda m: "<script>" + (_minify(m.group(1), ["npx","--yes","terser","-c","-m","--"], ".js") or m.group(1)) + "</script>",
+                  html, flags=re.S)
+    if len(html) < before:
+        print("minify: %d -> %d байт (-%d%%)" % (before, len(html), round(100*(before-len(html))/before)))
+    else:
+        print("minify: пропущено (инструменты недоступны)")
+
 page.write_text(html, encoding="utf-8")
 PY
 
