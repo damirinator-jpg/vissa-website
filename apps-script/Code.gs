@@ -36,8 +36,17 @@ var HEADERS = [
   'Vēlamais datums', // желаемая дата
   'Komentārs',       // комментарий
   'Valoda',          // язык сайта
-  'Avots'            // нижняя форма или панель услуги
+  'Avots',           // нижняя форма или панель услуги
+  'Nr.'              // номер заявки (уникальный, его же видит клиент)
 ];
+
+/** Уникальный номер заявки: VISSA-ГГГГММДД-XXXX. Его возвращаем на сайт и пишем в таблицу. */
+function newId_(received) {
+  var tz = Session.getScriptTimeZone() || 'Europe/Riga';
+  var d = Utilities.formatDate(received, tz, 'yyyyMMdd');
+  var rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return 'VISSA-' + d + '-' + rnd;
+}
 
 function doPost(e) {
   var data = {};
