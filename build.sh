@@ -58,8 +58,9 @@ RESET
 } > dist/index.html
 
 # Подстановки, которых нет в исходнике: адрес сайта и адрес приёма заявок.
-SITE_URL="$SITE_URL" SITE_ENDPOINT="$SITE_ENDPOINT" python3 - <<'PY'
+SITE_URL="$SITE_URL" SITE_ENDPOINT="$SITE_ENDPOINT" DESC_LV="$DESC_LV" python3 - <<'PY'
 import os, re, pathlib
+DESC_LV_PY = os.environ.get("DESC_LV", "").strip()
 
 page = pathlib.Path("dist/index.html")
 html = page.read_text(encoding="utf-8")
@@ -84,6 +85,47 @@ if endpoint:
         raise SystemExit("не нашёл строку var ENDPOINT в index.html")
     print("endpoint: подставлен")
 
+# --- Структурированные данные Schema.org (только подтверждённые факты с vissa.lv) ---
+# Без aggregateRating: политика Google против самостоятельной разметки рейтинга.
+import json
+base = (site + "/") if (site and not site.endswith("/")) else site  # с завершающим /
+def _abs(p): return (base + p) if base else p
+services = ["Tehniskā apkope", "Dzinēja remonts", "Ritošās daļas remonts",
+           "Bremžu sistēmas remonts", "Virsbūves remontdarbi",
+           "Kondicionēšanas sistēmas remonts", "Virsbūves pulēšana",
+           "Salona ķīmiskā tīrīšana", "Apdrošināšanas remonts"]
+business = {
+  "@context": "https://schema.org",
+  "@type": "AutoRepair",
+  "@id": (base + "#business") if base else "#business",
+  "name": "VISSA Autoserviss",
+  "legalName": "SIA LAT TEAM",
+  "vatID": "LV45403058328",
+  "description": DESC_LV_PY,
+  "telephone": "+37120444844",
+  "address": {"@type": "PostalAddress", "streetAddress": "Gaujas iela 9c",
+              "addressLocality": "Rīga", "postalCode": "LV-1026", "addressCountry": "LV"},
+  "areaServed": {"@type": "City", "name": "Rīga"},
+  "openingHoursSpecification": [{"@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "09:00", "closes": "18:00"}],
+  "sameAs": ["https://vissa.lv/", "https://www.facebook.com/VISSAautoserviss/",
+             "https://www.instagram.com/vissa_autoserviss/",
+             "https://maps.google.com/?cid=3434933897876587262"],
+  "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Pakalpojumi",
+     "itemListElement": [{"@type": "Offer",
+         "itemOffered": {"@type": "Service", "name": s, "serviceType": s,
+                         "provider": {"@id": (base + "#business") if base else "#business"}}}
+        for s in services]}
+}
+if base:
+    business["url"] = base
+    business["logo"] = _abs("assets/logo-vissa.webp")
+    business["image"] = _abs("assets/og.jpg")
+ld = '<script type="application/ld+json">' + json.dumps(business, ensure_ascii=False) + '</script>\n'
+html = html.replace("</head>", ld + "</head>", 1)
+print("schema.org: AutoRepair + %d услуг" % len(services))
+
 page.write_text(html, encoding="utf-8")
 PY
 
@@ -92,9 +134,26 @@ cp -R frames dist/frames
 cp -R assets dist/assets
 touch dist/.nojekyll
 
-cat > dist/robots.txt <<'ROBOTS'
-User-agent: *
-Allow: /
-ROBOTS
+# robots.txt — со ссылкой на sitemap, когда известен адрес сайта
+{
+  echo "User-agent: *"
+  echo "Allow: /"
+  [ -n "$SITE_URL" ] && echo "Sitemap: ${SITE_URL%/}/sitemap.xml"
+} > dist/robots.txt
+
+# sitemap.xml — одна страница (сайт одностраничный). Пишется при известном адресе.
+if [ -n "$SITE_URL" ]; then
+  cat > dist/sitemap.xml <<SITEMAP
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${SITE_URL%/}/</loc>
+    <lastmod>$(date -u +%Y-%m-%d)</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+SITEMAP
+fi
 
 echo "dist/ собран: $(find dist -type f | wc -l | tr -d ' ') файлов, $(du -sh dist | cut -f1)"

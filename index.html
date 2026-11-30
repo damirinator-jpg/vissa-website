@@ -508,6 +508,50 @@ body.sheet-open{overflow:hidden}
 .rm .beat{position:static;opacity:1!important;transform:none!important;max-width:var(--maxw);margin:0 auto;padding-block:clamp(2.5rem,6vw,4.5rem);pointer-events:auto;left:auto;right:auto}
 .rm .still{display:block}
 .rm .beat-inner{gap:1.1rem}
+
+/* ---------- privacy policy panel ---------- */
+.privacy{max-width:860px}
+.privacy .draft-note{display:inline-block;margin:0 0 1.4rem;padding:.5rem .9rem;border:1px solid var(--amber);border-radius:6px;color:var(--amber);font-family:var(--display);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.privacy h2{margin:0 0 1.4rem}
+.privacy-body{color:#CFC9BE;font-size:.95rem;line-height:1.75}
+.privacy-body h3{font-family:var(--display);color:var(--fg);font-size:1.02rem;margin:1.8rem 0 .6rem}
+.privacy-body p{margin:.6rem 0}
+.privacy-body ul{margin:.5rem 0 .6rem 1.15rem;padding:0}
+.privacy-body li{margin:.3rem 0}
+.privacy-body a{color:var(--amber)}
+.privacy-body .ph{color:var(--amber);background:var(--amber-soft);padding:0 .3rem;border-radius:3px;font-style:normal}
+.privacy-back{margin-top:2rem}
+.privacy-back a{color:var(--amber);font-family:var(--display);font-size:.82rem;letter-spacing:.04em}
+.consent-link{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
+.form-err{color:#E0533E;font-size:.85rem;margin:.1rem 0 .5rem;font-weight:500}
+.foot-privacy{color:var(--muted);text-decoration:none}
+.foot-privacy:hover{color:var(--fg)}
+
+/* ---------- mobile quick-action bar ---------- */
+.mobabar{display:none}
+@media (max-width:760px){
+  .mobabar{
+    display:grid;grid-template-columns:1fr 1fr;gap:.6rem;
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    padding:.6rem max(14px,env(safe-area-inset-left,0px)) calc(.6rem + var(--sab)) max(14px,env(safe-area-inset-right,0px));
+    background:linear-gradient(to top,rgba(8,8,10,.98),rgba(8,8,10,.84));
+    border-top:1px solid var(--line-2);backdrop-filter:blur(10px);
+    transform:translateY(130%);transition:transform .3s cubic-bezier(.22,1,.36,1)
+  }
+  .mobabar.show{transform:translateY(0)}
+  .mobabar-btn{
+    display:flex;align-items:center;justify-content:center;gap:.5rem;
+    min-height:48px;border-radius:10px;border:1px solid var(--line-2);
+    background:var(--ink-3);color:var(--fg);
+    font-family:var(--display);font-size:.9rem;font-weight:600;letter-spacing:.02em;
+    text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent
+  }
+  .mobabar-btn svg{width:19px;height:19px;flex:0 0 auto}
+  .mobabar-primary{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+  .foot{padding-bottom:calc(74px + var(--sab))}
+}
+@media (prefers-reduced-motion:reduce){ .mobabar{transition:none} }
+@media (prefers-reduced-transparency:reduce){ .mobabar{backdrop-filter:none;background:rgba(8,8,10,.99)} }
 </style>
 
 <div class="loader" id="loader">
@@ -539,7 +583,7 @@ body.sheet-open{overflow:hidden}
   <section class="stage" id="stage">
     <div class="sticky" id="sticky">
       <div class="media" id="media">
-        <canvas id="cv"></canvas>
+        <canvas id="cv" aria-hidden="true"></canvas>
         <div class="scrim"></div>
       </div>
       <div class="beats" id="beats"></div>
@@ -639,7 +683,7 @@ body.sheet-open{overflow:hidden}
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label class="consent" for="f-consent">
             <input id="f-consent" name="consent" type="checkbox" required>
-            <span data-i18n="fConsent"></span>
+            <span><span data-i18n="fConsent"></span> <a href="#privacy" data-tab="privacy" class="consent-link" data-i18n="pvLink"></a></span>
           </label>
           <span id="formSubmitSlot"></span>
           <div id="sent" hidden class="sent">
@@ -655,6 +699,15 @@ body.sheet-open{overflow:hidden}
           </div>
         </form>
       </div>
+    </div>
+  </section>
+
+  <section class="section tabpanel" id="privacy" role="tabpanel" aria-labelledby="privacy-h" hidden>
+    <div class="wrap privacy">
+      <p class="draft-note" data-i18n="pvDraft"></p>
+      <h2 id="privacy-h" data-i18n="pvTitle"></h2>
+      <div class="privacy-body" id="privacyBody"></div>
+      <p class="privacy-back"><a href="#contact" data-tab="contact" data-i18n="pvBack"></a></p>
     </div>
   </section>
   </div>
@@ -717,7 +770,7 @@ body.sheet-open{overflow:hidden}
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="consent" for="s-consent">
         <input id="s-consent" name="consent" type="checkbox" required>
-        <span data-i18n="fConsent"></span>
+        <span><span data-i18n="fConsent"></span> <a href="#privacy" data-tab="privacy" class="consent-link" data-i18n="pvLink"></a></span>
       </label>
       <span id="sheetSubmitSlot"></span>
       <div id="sheetSent" hidden class="sent">
@@ -757,10 +810,22 @@ body.sheet-open{overflow:hidden}
     </div>
     <div class="foot-bottom">
       <span>© 2023–2026 VISSA Autoserviss</span>
+      <a href="#privacy" data-tab="privacy" class="foot-privacy" data-i18n="pvTitle"></a>
       <span data-i18n="footRights"></span>
     </div>
   </div>
 </footer>
+
+<nav class="mobabar" id="mobabar" aria-label="VISSA">
+  <a class="mobabar-btn" href="tel:+37120444844">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z"/></svg>
+    <span data-i18n="mbaCall"></span>
+  </a>
+  <button class="mobabar-btn mobabar-primary" type="button" data-act="book">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+    <span data-i18n="mbaBook"></span>
+  </button>
+</nav>
 
 <script>
 /* ============================= content ============================= */
@@ -843,6 +908,7 @@ lv:{
   copy:"Kopēt", copied:"Nokopēts",
   fName:"Vārds", fPhone:"Tālrunis", fCar:"Auto marka un gads", fService:"Pakalpojums", fMsg:"Īss apraksts",
   fConsent:"Es piekrītu savu personas datu apstrādei",
+  errFields:"Lūdzu, aizpildiet vārdu un tālruni.", errConsent:"Lūdzu, apstipriniet piekrišanu datu apstrādei.",
   fSubmit:"Nosūtīt pieteikumu",
   fChoose:"Izvēlieties pakalpojumu",
   sentTitle:"Pieteikums sagatavots",
@@ -855,7 +921,11 @@ lv:{
   sentFail:"Neizdevās nosūtīt",
   sentFailLead:"Savienojums neizdevās. Nokopējiet pieteikumu un nosūtiet to uz {mail} vai piezvaniet mums.",
   footBlurb:"Autoserviss Čiekurkalnā. Tehniskā apkope, dzinēja, ritošās daļas un virsbūves remonts, detailings un apdrošināšanas remonts.",
-  footNav:"Navigācija", footReq:"Rekvizīti", footRights:"Visas tiesības aizsargātas"
+  footNav:"Navigācija", footReq:"Rekvizīti", footRights:"Visas tiesības aizsargātas",
+  mbaCall:"Zvanīt", mbaBook:"Pieteikties",
+  pvLink:"Privātuma politika", pvTitle:"Privātuma politika", pvBack:"← Atpakaļ uz kontaktiem",
+  pvDraft:"Melnraksts — jāapstiprina uzņēmumam",
+  privacyHtml:"<p>Šī ir sagatave, kas uzņēmumam jāpārskata un jāapstiprina. Aizpildiet vietas, kas iezīmētas ar <span class='ph'>[...]</span>.</p><h3>Pārzinis</h3><p>SIA LAT TEAM, reģ. Nr. LV45403058328, Gaujas iela 9c, Rīga, LV-1026. Tālrunis: +371 20 444 844.</p><h3>Kādus datus apstrādājam</h3><p>Aizpildot pieteikuma formu, jūs iesniedzat: vārdu, tālruņa numuru un, ja norādāt, automašīnas datus, vēlamo datumu, pakalpojumu un ziņojuma tekstu.</p><h3>Apstrādes mērķis un pamats</h3><p>Datus izmantojam tikai jūsu pieteikuma apstrādei un saziņai ar jums. Tiesiskais pamats — jūsu piekrišana un pasākumi pirms līguma noslēgšanas.</p><h3>Saņēmēji</h3><p>Pieteikums tiek nosūtīts un glabāts, izmantojot Google pakalpojumus (Google Apps Script, Sheets, Drive). Datus trešajām personām mārketingam nenododam.</p><h3>Glabāšanas termiņš</h3><p>Datus glabājam <span class='ph'>[termiņš jānorāda uzņēmumam]</span> un pēc tam dzēšam.</p><h3>Jūsu tiesības</h3><ul><li>piekļūt saviem datiem un tos labot;</li><li>prasīt dzēšanu vai apstrādes ierobežošanu;</li><li>jebkurā laikā atsaukt piekrišanu;</li><li>iesniegt sūdzību Datu valsts inspekcijā (<a href='https://www.dvi.gov.lv' target='_blank' rel='noopener'>www.dvi.gov.lv</a>).</li></ul><p>Jautājumiem par datiem: <span class='ph'>[kontakts jānorāda]</span>.</p>"
 },
 ru:{
   nav:[["#about","О нас"],["#services","Услуги"],["#reviews","Отзывы"],["#contact","Контакты"]],
@@ -914,6 +984,7 @@ ru:{
   copy:"Копировать", copied:"Скопировано",
   fName:"Имя", fPhone:"Телефон", fCar:"Марка и год авто", fService:"Услуга", fMsg:"Коротко о проблеме",
   fConsent:"Я согласен на обработку моих персональных данных",
+  errFields:"Пожалуйста, укажите имя и телефон.", errConsent:"Пожалуйста, подтвердите согласие на обработку данных.",
   fSubmit:"Отправить заявку",
   fChoose:"Выберите услугу",
   sentTitle:"Заявка готова",
@@ -926,7 +997,11 @@ ru:{
   sentFail:"Не удалось отправить",
   sentFailLead:"Соединение не прошло. Скопируйте заявку и отправьте на {mail} или позвоните нам.",
   footBlurb:"Автосервис в Чиекуркалнсе. Техобслуживание, ремонт двигателя, ходовой части и кузова, детейлинг и страховой ремонт.",
-  footNav:"Навигация", footReq:"Реквизиты", footRights:"Все права защищены"
+  footNav:"Навигация", footReq:"Реквизиты", footRights:"Все права защищены",
+  mbaCall:"Позвонить", mbaBook:"Записаться",
+  pvLink:"Политика конфиденциальности", pvTitle:"Политика конфиденциальности", pvBack:"← Назад к контактам",
+  pvDraft:"Черновик — требует утверждения компанией",
+  privacyHtml:"<p>Это черновик, который компания должна проверить и утвердить. Заполните места, отмеченные <span class='ph'>[...]</span>.</p><h3>Оператор данных</h3><p>SIA LAT TEAM, рег. № LV45403058328, Gaujas iela 9c, Рига, LV-1026. Телефон: +371 20 444 844.</p><h3>Какие данные обрабатываем</h3><p>При заполнении формы вы указываете: имя, номер телефона и, по желанию, данные автомобиля, желаемую дату, услугу и текст сообщения.</p><h3>Цель и основание обработки</h3><p>Данные используются только для обработки вашей заявки и связи с вами. Правовое основание — ваше согласие и действия перед заключением договора.</p><h3>Получатели</h3><p>Заявка отправляется и хранится с использованием сервисов Google (Google Apps Script, Sheets, Drive). Третьим лицам в маркетинговых целях данные не передаются.</p><h3>Срок хранения</h3><p>Данные хранятся <span class='ph'>[срок укажет компания]</span>, затем удаляются.</p><h3>Ваши права</h3><ul><li>доступ к своим данным и их исправление;</li><li>удаление или ограничение обработки;</li><li>отзыв согласия в любой момент;</li><li>жалоба в Инспекцию данных Латвии (<a href='https://www.dvi.gov.lv' target='_blank' rel='noopener'>www.dvi.gov.lv</a>).</li></ul><p>По вопросам о данных: <span class='ph'>[контакт укажет компания]</span>.</p>"
 },
 en:{
   nav:[["#about","About"],["#services","Services"],["#reviews","Reviews"],["#contact","Contact"]],
@@ -985,6 +1060,7 @@ en:{
   copy:"Copy", copied:"Copied",
   fName:"Name", fPhone:"Phone", fCar:"Car make and year", fService:"Service", fMsg:"Short description",
   fConsent:"I agree to the processing of my personal data",
+  errFields:"Please enter your name and phone.", errConsent:"Please confirm your consent to data processing.",
   fSubmit:"Send request",
   fChoose:"Choose a service",
   sentTitle:"Your request is ready",
@@ -997,7 +1073,11 @@ en:{
   sentFail:"Could not send",
   sentFailLead:"The connection failed. Copy the request and send it to {mail}, or call us.",
   footBlurb:"Car service in Čiekurkalns. Maintenance, engine, suspension and body repair, detailing and insurance repair.",
-  footNav:"Navigation", footReq:"Company details", footRights:"All rights reserved"
+  footNav:"Navigation", footReq:"Company details", footRights:"All rights reserved",
+  mbaCall:"Call", mbaBook:"Book",
+  pvLink:"Privacy policy", pvTitle:"Privacy policy", pvBack:"← Back to contacts",
+  pvDraft:"Draft — to be approved by the company",
+  privacyHtml:"<p>This is a draft for the company to review and approve. Fill in the spots marked <span class='ph'>[...]</span>.</p><h3>Data controller</h3><p>SIA LAT TEAM, reg. No. LV45403058328, Gaujas iela 9c, Riga, LV-1026. Phone: +371 20 444 844.</p><h3>What we process</h3><p>When you submit the form you provide: your name, phone number and, optionally, car details, preferred date, service and a message.</p><h3>Purpose and legal basis</h3><p>We use the data only to handle your request and contact you. Legal basis — your consent and steps taken prior to a contract.</p><h3>Recipients</h3><p>The request is sent and stored using Google services (Google Apps Script, Sheets, Drive). We do not share data with third parties for marketing.</p><h3>Retention</h3><p>We keep the data for <span class='ph'>[period to be set by the company]</span> and then delete it.</p><h3>Your rights</h3><ul><li>access and correct your data;</li><li>request erasure or restriction;</li><li>withdraw consent at any time;</li><li>lodge a complaint with the Latvian Data State Inspectorate (<a href='https://www.dvi.gov.lv' target='_blank' rel='noopener'>www.dvi.gov.lv</a>).</li></ul><p>For data requests: <span class='ph'>[contact to be provided]</span>.</p>"
 }
 };
 
@@ -1664,6 +1744,9 @@ function renderChrome(){
   var els = document.querySelectorAll("[data-i18n]");
   for (i=0;i<els.length;i++){ var key = els[i].getAttribute("data-i18n"); if (T[key] != null) els[i].textContent = tr(key); }
 
+  var pv = $("#privacyBody");
+  if (pv && T.privacyHtml) pv.innerHTML = T.privacyHtml;
+
   renderTabs();
 
   var ml = $("#mailLink");
@@ -1970,7 +2053,8 @@ document.addEventListener("click", function(e){
 });
 
 /* ============================= tabbed closing sections ============================= */
-var TAB_IDS = ["about", "reviews", "contact"];
+var TAB_IDS = ["about", "reviews", "contact", "privacy"];   // панели, которыми управляет showTab
+var NAV_TAB_IDS = ["about", "reviews", "contact"];          // кнопки в премиум-навигации (privacy — только из футера/согласия)
 var activeTab = "about";
 
 function renderTabs(){
@@ -1978,7 +2062,7 @@ function renderTabs(){
   if (!host) return;
   var labels = {};
   for (var i = 0; i < T.nav.length; i++) labels[T.nav[i][0].slice(1)] = T.nav[i][1];
-  host.innerHTML = TAB_IDS.map(function(id){
+  host.innerHTML = NAV_TAB_IDS.map(function(id){
     var label = labels[id] || id;
     return '<button type="button" role="tab" id="tab-' + id + '" data-tab="' + id + '"' +
            ' data-label="' + esc(label) + '" aria-controls="' + id + '"' +
@@ -2073,7 +2157,7 @@ function composeRequest(el, T){
 /* One submit path for both the page form and the drawer form. */
 function handleSubmit(form, ids, source){
   var T = I18N[lang], el = form.elements;
-  if (!requireFields(el)) return;
+  if (!requireFields(el, T)) return;
 
   var panel = $(ids.panel), titleEl = $(ids.title), leadEl = $(ids.lead);
   var fallback = $(ids.fallback), bodyEl = $(ids.body);
@@ -2109,15 +2193,41 @@ function handleSubmit(form, ids, source){
   });
 }
 
-function requireFields(el){
+function requireFields(el, T){
   var name = el.namedItem("name"), phone = el.namedItem("phone"), consent = el.namedItem("consent");
-  var ok = true;
+  var form = name.form;
+  // Один раз создаём живую область сообщения об ошибке (её читает скринридер).
+  var errEl = form.querySelector(".form-err");
+  if (!errEl){
+    errEl = document.createElement("p");
+    errEl.className = "form-err";
+    errEl.setAttribute("role", "alert");
+    errEl.hidden = true;
+    var anchor = form.querySelector(".consent") || form;
+    anchor.insertAdjacentElement("beforebegin", errEl);
+  }
+  var missing = [];
   [name, phone].forEach(function(x){
-    if (!x.value.trim()){ x.style.borderColor = "#E0533E"; ok = false; }
-    else x.style.borderColor = "";
+    var bad = !x.value.trim();
+    x.setAttribute("aria-invalid", bad ? "true" : "false");
+    x.style.borderColor = bad ? "#E0533E" : "";
+    if (bad) missing.push(x);
   });
-  if (!ok){ (!name.value.trim() ? name : phone).focus(); return false; }
-  if (!consent.checked){ consent.focus(); return false; }
+  var consentBad = !consent.checked;
+  consent.setAttribute("aria-invalid", consentBad ? "true" : "false");
+  if (missing.length){
+    errEl.textContent = (T && T.errFields) || "Aizpildiet obligātos laukus.";
+    errEl.hidden = false;
+    missing[0].focus();
+    return false;
+  }
+  if (consentBad){
+    errEl.textContent = (T && T.errConsent) || "Lūdzu, apstipriniet piekrišanu.";
+    errEl.hidden = false;
+    consent.focus();
+    return false;
+  }
+  errEl.hidden = true;
   return true;
 }
 
@@ -2568,6 +2678,14 @@ if (TAB_IDS.indexOf(bootTab) >= 0) showTab(bootTab, true, { instant: true });
 else showTab("about", false, { silent: true });
 initGlow();
 
+/* Мобильная панель быстрых действий: показывается после пролистывания героя. */
+var mobabar = $("#mobabar");
+if (mobabar){
+  var toggleBar = function(){ mobabar.classList.toggle("show", window.pageYOffset > window.innerHeight * 0.55); };
+  window.addEventListener("scroll", toggleBar, { passive:true });
+  toggleBar();
+}
+
 if (!reduced){
   window.addEventListener("scroll", tick, { passive:true });
   // Возврат на вкладку: пересобираем состояние, кадры в фоне не рисовались.
@@ -2577,6 +2695,8 @@ if (!reduced){
   window.addEventListener("resize", function(){ layout(); lastDrawn = -1; paint(curFrame); });
   if (window.ResizeObserver) new ResizeObserver(function(){ sizeCanvas(); paint(curFrame); }).observe($("#media"));
   preload();
+  // Страховка: не держим экран загрузки вечно, если сеть зависла на кадре.
+  setTimeout(function(){ try { paintNow(); } catch(e){} hideLoader(); }, 10000);
 } else {
   hideLoader();
 }
