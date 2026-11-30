@@ -38,6 +38,9 @@ DESC_LV="Uzticams autoserviss Rīgā, Čiekurkalnā. Tehniskā apkope, dzinēja,
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="manifest" href="assets/site.webmanifest">
+<link rel="preload" as="image" href="frames/f0001.webp" media="(min-width:760px)" fetchpriority="high">
+<link rel="preload" as="image" href="frames-m/f0001.webp" media="(max-width:759px)" fetchpriority="high">
 HEAD
 
   # Те же базовые стили, что Claude Artifacts подставляет сам. Страница на них
@@ -155,5 +158,38 @@ if [ -n "$SITE_URL" ]; then
 </urlset>
 SITEMAP
 fi
+
+# 404 — GitHub Pages отдаёт этот файл на неизвестных путях. Отдельный документ,
+# лёгкий (без ролика). Пути к логотипу/дому абсолютные, когда известен SITE_URL.
+HOME_URL="${SITE_URL:-/}"
+cat > dist/404.html <<HTML404
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>404 — VISSA Autoserviss</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08080A">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3rem;background:#08080A;color:#F3F1ED;font-family:"Inter",system-ui,-apple-system,Arial,sans-serif;text-align:center;padding:2rem}
+img{height:34px;width:auto}
+.code{font-family:"Exo 2",system-ui,Arial,sans-serif;font-size:clamp(4rem,18vw,9rem);font-weight:800;line-height:1;color:#F6A429;margin:.3rem 0}
+p{margin:0;color:#9D968B;letter-spacing:.02em;max-width:34ch}
+a.home{margin-top:.5rem;display:inline-block;padding:.75rem 1.6rem;border-radius:10px;background:#F6A429;color:#1A1206;font-family:"Exo 2",Arial,sans-serif;font-weight:600;text-decoration:none}
+a.tel{color:#F6A429;text-decoration:none;font-size:.9rem}
+</style>
+</head>
+<body>
+  <img src="${HOME_URL%/}/assets/logo-vissa.webp" alt="VISSA Autoserviss">
+  <div class="code">404</div>
+  <p>Lapa nav atrasta · Страница не найдена · Page not found</p>
+  <a class="home" href="${HOME_URL}">Sākums · На главную · Home</a>
+  <a class="tel" href="tel:+37120444844">+371 20 444 844</a>
+</body>
+</html>
+HTML404
 
 echo "dist/ собран: $(find dist -type f | wc -l | tr -d ' ') файлов, $(du -sh dist | cut -f1)"

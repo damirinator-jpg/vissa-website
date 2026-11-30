@@ -26,3 +26,10 @@
 - 🧱 Цены и гарантии (по согласованию)
 - 🧱 GA4 / Search Console / Google Business (по аккаунтам)
 - 🧱 Админка / CRM / онлайн-запись / калькулятор (нужен бэкенд)
+
+## Заход 2 (этот) — перф + шрифты + 404
+- ✅ Локальные шрифты Exo 2 + Inter (latin/latin-ext/cyrillic), убран внешний Google Fonts (перф + GDPR)
+- ✅ `preload` первого кадра (desktop/mobile, media-conditional, fetchpriority=high)
+- ✅ `dist/404.html` — брендированная, 3 языка, noindex (GitHub Pages отдаёт на неизвестных путях)
+- ✅ `web manifest` (assets/site.webmanifest) + ссылка в head
+- ✅ Проверено: шрифты грузятся локально (0 запросов к Google), консоль чистая, 404 рендерится, нет overflow

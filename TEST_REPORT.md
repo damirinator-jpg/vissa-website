@@ -34,3 +34,15 @@
 ./build.sh && python3 -m http.server 8799 --directory dist
 # открыть http://localhost:8799, DevTools → Lighthouse (Mobile)
 ```
+
+## Заход 2 — перф + шрифты + 404 (2026-11-30)
+| Проверка | Результат |
+|---|---|
+| Сборка | ✅ 1532 файла |
+| Внешние ссылки на Google Fonts в dist | ✅ 0 (убраны) |
+| Шрифты грузятся локально | ✅ все woff2 с localhost, 0 запросов к fonts.gstatic |
+| `document.fonts.check` Exo 2 / Inter | ✅ true / true |
+| Ошибки консоли | ✅ нет |
+| `preload` первого кадра (desktop+mobile) | ✅ 2 ссылки |
+| web manifest валиден + подключён | ✅ |
+| 404.html: код, 3 языка, ссылка домой, логотип, noindex, без overflow | ✅ |

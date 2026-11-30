@@ -1,0 +1,14 @@
+{
+  "name": "VISSA Autoserviss",
+  "short_name": "VISSA",
+  "description": "Uzticams autoserviss Rīgā, Čiekurkalnā.",
+  "lang": "lv",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#08080A",
+  "theme_color": "#08080A",
+  "icons": [
+    { "src": "favicon.png", "sizes": "128x128", "type": "image/png", "purpose": "any" }
+  ]
+}

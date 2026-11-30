@@ -8,6 +8,8 @@
   Так же страница живёт как Claude Artifact (там обёртку даёт рантайм).
 - Кадры ролика: `frames/` (desktop, 1440px), `frames-m/` (phone, портрет). Константы `FRAMES`, `VDUR`.
 - Весь текст/услуги/переводы — в объекте `I18N` внутри `index.html`.
+- Шрифты **локальные** (`assets/fonts/`, Exo 2 + Inter, SIL OFL). Внешний Google Fonts НЕ подключать
+  (перф + GDPR). `web manifest` — `assets/site.webmanifest`. `build.sh` генерирует `dist/404.html`.
 - Вкладки: `TAB_IDS` (панели, которыми управляет `showTab`) и `NAV_TAB_IDS` (кнопки в навигации).
   `#privacy` — панель без кнопки в меню (открывается из футера и согласия формы).
 
