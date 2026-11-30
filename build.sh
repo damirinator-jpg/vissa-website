@@ -169,6 +169,15 @@ cp -R frames dist/frames
 cp -R assets dist/assets
 touch dist/.nojekyll
 
+# Статические страницы «Услуги» и «Наши работы» из content/catalog.json.
+# Каждая — самостоятельный документ со своим <title>/description/canonical.
+# Возвращает список путей подстраниц (для sitemap).
+SUBPAGES=""
+if [ -f content/catalog.json ]; then
+  SUBPAGES=$(SITE_URL="$SITE_URL" python3 tools/genpages.py)
+  echo "pages: $(printf '%s\n' "$SUBPAGES" | grep -c .) подстраниц"
+fi
+
 # robots.txt — со ссылкой на sitemap, когда известен адрес сайта
 {
   echo "User-agent: *"
@@ -176,19 +185,21 @@ touch dist/.nojekyll
   [ -n "$SITE_URL" ] && echo "Sitemap: ${SITE_URL%/}/sitemap.xml"
 } > dist/robots.txt
 
-# sitemap.xml — одна страница (сайт одностраничный). Пишется при известном адресе.
+# sitemap.xml — главная + готовые подстраницы услуг и работ. При известном адресе.
 if [ -n "$SITE_URL" ]; then
-  cat > dist/sitemap.xml <<SITEMAP
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${SITE_URL%/}/</loc>
-    <lastmod>$(date -u +%Y-%m-%d)</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>
-SITEMAP
+  LASTMOD=$(date -u +%Y-%m-%d)
+  {
+    echo '<?xml version="1.0" encoding="UTF-8"?>'
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    printf '  <url><loc>%s/</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>\n' "${SITE_URL%/}" "$LASTMOD"
+    if [ -n "$SUBPAGES" ]; then
+      printf '%s\n' "$SUBPAGES" | while IFS= read -r u; do
+        [ -n "$u" ] || continue
+        printf '  <url><loc>%s/%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n' "${SITE_URL%/}" "$u" "$LASTMOD"
+      done
+    fi
+    echo '</urlset>'
+  } > dist/sitemap.xml
 fi
 
 # 404 — GitHub Pages отдаёт этот файл на неизвестных путях. Отдельный документ,

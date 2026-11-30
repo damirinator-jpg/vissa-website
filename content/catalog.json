@@ -1,0 +1,139 @@
+{
+  "_note": "Единый источник данных для каталога услуг, страниц услуг/работ и выпадающего списка в форме. LV/RU/EN. Только подтверждённые данные (vissa.lv). Правки контента услуг и работ — здесь. build.sh генерирует из этого статические страницы; index.html берёт отсюда список услуг для формы.",
+  "services": [
+    {
+      "slug": "tehniceskoe-obsluzhivanie", "oldUrl": "/services/tehnicheskoe-obsluzhivanie", "cat": "service",
+      "lv": {"name": "Tehniskā apkope", "lead": "Plānotā apkope pēc ražotāja grafika: motoreļļa un filtri, transmisijas eļļa, dzesēšanas šķidrums. Pārbaudām arī to, kas vēl nav sācis traucēt.", "works": ["Motoreļļas un eļļas filtra maiņa dzinējam", "Gaisa, salona un degvielas filtru maiņa", "Eļļas maiņa transmisijā", "Dzesēšanas šķidruma maiņa", "Aizdedzes sveču maiņa", "Vizuālā pārbaude uz pacēlāja"]},
+      "ru": {"name": "Техническое обслуживание", "lead": "Плановое ТО по регламенту производителя: моторное масло и фильтры, масло в трансмиссии, охлаждающая жидкость. Проверяем и то, что ещё не начало мешать.", "works": ["Замена моторного масла и масляного фильтра", "Замена воздушного, салонного и топливного фильтров", "Замена масла в трансмиссии", "Замена охлаждающей жидкости", "Замена свечей зажигания", "Осмотр автомобиля на подъёмнике"]},
+      "en": {"name": "Scheduled maintenance", "lead": "Servicing to the manufacturer's schedule: engine oil and filters, transmission fluid, coolant. We also check what has not started bothering you yet.", "works": ["Engine oil and oil filter change", "Air, cabin and fuel filter change", "Transmission oil change", "Coolant change", "Spark plug replacement", "Visual inspection on the lift"]}
+    },
+    {
+      "slug": "remont-dvigatelya", "oldUrl": "/services/remont-dvigatelya", "cat": "engine",
+      "lv": {"name": "Dzinēja remonts", "lead": "Degvielas sistēmas diagnostika un remonts, siksnu un ķēžu maiņa, startera un ģeneratora atjaunošana. Strādājam ar jebkuras sarežģītības pakāpi.", "works": ["Degvielas sistēmas diagnostika un remonts", "Sprauslu pārbaude un tīrīšana", "Kloķvārpstas siksnas vai ķēdes maiņa", "Startera un ģeneratora remonts", "Ieplūdes kolektora tīrīšana ar ultraskaņu", "Cilindru galvas ieplūdes kanālu tīrīšana ar valriekstiem"]},
+      "ru": {"name": "Ремонт двигателя", "lead": "Диагностика и ремонт топливной системы, замена ремней и цепей, восстановление стартера и генератора. Беремся за работы любой сложности.", "works": ["Диагностика и ремонт топливной системы", "Проверка и чистка форсунок", "Замена ремня или цепи ГРМ", "Ремонт стартера и генератора", "Чистка впускного коллектора ультразвуком", "Чистка впускных каналов ГБЦ ореховой крошкой"]},
+      "en": {"name": "Engine repair", "lead": "Fuel system diagnostics and repair, belt and chain replacement, starter and alternator rebuilds. We take on any level of complexity.", "works": ["Fuel system diagnostics and repair", "Injector testing and cleaning", "Timing belt or chain replacement", "Starter and alternator repair", "Ultrasonic intake manifold cleaning", "Walnut blasting of cylinder head intake ports"]}
+    },
+    {
+      "slug": "remont-khodovoi-chasti", "oldUrl": "/services/remont-khodovoi-chasti", "cat": "suspension",
+      "lv": {"name": "Ritošās daļas remonts", "lead": "Balstiekārtas diagnostika uz pacēlāja un remonts: amortizatori, atsperes, sviras un klusinātāji. Lai gaita atkal būtu klusa un paredzama.", "works": ["Balstiekārtas diagnostika uz pacēlāja", "Amortizatoru un atsperu maiņa", "Sviru un šarnīru maiņa", "Klusinātāju un stabilizatora atsaišu maiņa", "Riteņu gultņu maiņa", "Jebkuras sarežģītības pakāpes remontdarbi"]},
+      "ru": {"name": "Ремонт ходовой части", "lead": "Диагностика подвески на подъёмнике и ремонт: амортизаторы, пружины, рычаги и сайлентблоки. Чтобы машина снова шла тихо и предсказуемо.", "works": ["Диагностика подвески на подъёмнике", "Замена амортизаторов и пружин", "Замена рычагов и шаровых опор", "Замена сайлентблоков и стоек стабилизатора", "Замена ступичных подшипников", "Ремонт любой степени сложности"]},
+      "en": {"name": "Suspension repair", "lead": "Suspension diagnostics on the lift and repair: dampers, springs, arms and bushings. So the car rides quietly and predictably again.", "works": ["Suspension diagnostics on the lift", "Damper and spring replacement", "Control arm and ball joint replacement", "Bushings and anti-roll bar links", "Wheel bearing replacement", "Repairs at any level of complexity"]}
+    },
+    {
+      "slug": "remont-tormoznoi-sistemy", "oldUrl": "/services/remont-tormoznoi-sistemy", "cat": "brakes",
+      "lv": {"name": "Bremžu sistēmas remonts", "lead": "Disku un kluču maiņa, stāvbremzes remonts, šļūteņu un šķidruma nomaiņa. Pārbaudām visu sistēmu, ne tikai to, kas čīkst.", "works": ["Bremžu disku un kluču maiņa", "Bremžu suportu remonts", "Stāvbremzes sistēmas remontdarbi", "Bremžu sistēmas šļauku maiņa", "Bremžu šķidruma maiņa", "ABS devēju pārbaude"]},
+      "ru": {"name": "Ремонт тормозной системы", "lead": "Замена дисков и колодок, ремонт стояночного тормоза, замена шлангов и жидкости. Проверяем систему целиком, а не только то, что скрипит.", "works": ["Замена тормозных дисков и колодок", "Ремонт тормозных суппортов", "Ремонт системы стояночного тормоза", "Замена тормозных шлангов", "Замена тормозной жидкости", "Проверка датчиков ABS"]},
+      "en": {"name": "Brake system repair", "lead": "Disc and pad replacement, handbrake repair, hose and fluid changes. We check the whole system, not only the part that squeals.", "works": ["Brake disc and pad replacement", "Brake caliper rebuilds", "Handbrake system repair", "Brake hose replacement", "Brake fluid change", "ABS sensor testing"]}
+    },
+    {
+      "slug": "kuzovnoi-remont", "oldUrl": "/services/strakhovye-remonty", "cat": "body",
+      "review": "Прямой приём кузовных заказов без страховой, а также восстановление геометрии / замена панелей / покраска с подбором — подтвердить у владельца. Пока показываем подтверждённое описание ремонта после ДТП.",
+      "lv": {"name": "Virsbūves remontdarbi", "lead": "Automašīnu atjaunošana pēc ceļu satiksmes negadījuma: ģeometrijas izlīdzināšana, detaļu maiņa, krāsošana ar toņa pieskaņošanu.", "works": ["Bojājumu novērtēšana un fotofiksācija", "Virsbūves ģeometrijas izlīdzināšana", "Detaļu rihtēšana un maiņa", "Krāsošana ar toņa pieskaņošanu", "Plastmasas detaļu remonts", "Pulēšana pēc krāsošanas"]},
+      "ru": {"name": "Кузовной ремонт", "lead": "Восстановление автомобилей после ДТП: правка геометрии, замена элементов, покраска с подбором тона.", "works": ["Оценка повреждений и фотофиксация", "Правка геометрии кузова", "Рихтовка и замена элементов", "Покраска с компьютерным подбором тона", "Ремонт пластиковых деталей", "Полировка после покраски"]},
+      "en": {"name": "Body repair", "lead": "Restoring cars after a collision: straightening the geometry, replacing panels, and respraying with colour matching.", "works": ["Damage assessment and photo record", "Body geometry straightening", "Panel beating and replacement", "Respray with computer colour matching", "Plastic trim repair", "Polishing after respray"]}
+    },
+    {
+      "slug": "remont-konditsionera", "oldUrl": "/services/remont-sistemy-kondicionera", "cat": "service",
+      "lv": {"name": "Kondicionēšanas sistēmas remonts", "lead": "Diagnostika un komponenšu maiņa, sistēmas blīvuma pārbaude un freona uzpildīšana. Vasarā vēss, ziemā sauss salons.", "works": ["Kondicionēšanas sistēmas diagnostika", "Sistēmas blīvuma pārbaude ar kontrastvielu", "Kompresora un radiatora maiņa", "Freona uzpildīšana", "Salona filtra maiņa", "Sistēmas dezinfekcija"]},
+      "ru": {"name": "Ремонт кондиционеров", "lead": "Диагностика и замена компонентов, проверка системы на герметичность и заправка фреоном. Летом прохладно, зимой сухо в салоне.", "works": ["Диагностика системы кондиционирования", "Проверка герметичности с контрастным красителем", "Замена компрессора и радиатора", "Заправка фреоном", "Замена салонного фильтра", "Дезинфекция системы"]},
+      "en": {"name": "Air conditioning repair", "lead": "Diagnostics and component replacement, leak testing and refrigerant recharge. Cool in summer, dry in winter.", "works": ["Air conditioning system diagnostics", "Leak testing with tracer dye", "Compressor and condenser replacement", "Refrigerant recharge", "Cabin filter replacement", "System disinfection"]}
+    },
+    {
+      "slug": "polirovka-kuzova", "oldUrl": "/services/polirovka-kuzova-i-nanesenie-keramicheskogo-pokrytiya", "cat": "detailing",
+      "lv": {"name": "Virsbūves pulēšana", "lead": "Daudzpakāpju pulēšana: noņemam matētās vietas un sīkos skrāpējumus, līdz laka atkal atstaro gaismu, un uzklājam aizsargpārklājumu.", "works": ["Virsbūves mazgāšana un attīrīšana ar mālu", "Lakas biezuma mērīšana", "Daudzpakāpju pulēšana", "Skrāpējumu un matēto vietu noņemšana", "Aizsargpārklājuma uzklāšana", "Lukturu pulēšana"]},
+      "ru": {"name": "Полировка кузова", "lead": "Многоэтапная полировка: убираем матовость и мелкие царапины, пока лак снова не начнёт отражать свет, и наносим защитное покрытие.", "works": ["Мойка кузова и очистка глиной", "Замер толщины лакокрасочного покрытия", "Многоэтапная полировка", "Удаление царапин и матовости", "Нанесение защитного покрытия", "Полировка фар"]},
+      "en": {"name": "Paint polishing", "lead": "Multi-stage polishing: we remove hazing and light scratches until the clear coat reflects properly again, then seal it.", "works": ["Wash and clay bar decontamination", "Paint thickness measurement", "Multi-stage machine polishing", "Scratch and hazing removal", "Protective coating", "Headlight polishing"]}
+    },
+    {
+      "slug": "khimchistka-salona", "oldUrl": "/services/khimchistka-salona", "cat": "detailing",
+      "lv": {"name": "Salona ķīmiskā tīrīšana", "lead": "Sēdekļi, paklāji, apdare un griesti — dziļā tīrīšana ar profesionālo ķīmiju un smaku likvidēšana.", "works": ["Sēdekļu un paklāju ķīmiskā tīrīšana", "Durvju apdares un griestu tīrīšana", "Ādas apdares kopšana", "Stiklu un plastmasas detaļu tīrīšana", "Smaku likvidēšana ar ozonu", "Bagāžnieka tīrīšana"]},
+      "ru": {"name": "Химчистка салона", "lead": "Сиденья, ковры, обшивка и потолок — глубокая чистка профессиональной химией и устранение запахов.", "works": ["Химчистка сидений и ковров", "Чистка обшивки дверей и потолка", "Уход за кожаной отделкой", "Чистка стёкол и пластиковых деталей", "Устранение запахов озоном", "Чистка багажника"]},
+      "en": {"name": "Interior deep clean", "lead": "Seats, carpets, trim and headliner — deep cleaned with professional chemistry, with odours removed.", "works": ["Deep cleaning of seats and carpets", "Door trim and headliner cleaning", "Leather trim care", "Glass and plastic trim cleaning", "Ozone odour removal", "Boot cleaning"]}
+    },
+    {
+      "slug": "strakhovoi-remont", "oldUrl": "/services/strakhovye-remonty", "cat": "body",
+      "lv": {"name": "Apdrošināšanas remonts", "lead": "Sadarbojamies ar apdrošināšanas kompānijām: sagatavojam tāmi un fotofiksāciju, saskaņojam darbus un veicam remontu ar garantiju.", "works": ["Konsultācija par apdrošināšanas gadījumu", "Bojājumu fotofiksācija un apraksts", "Tāmes sagatavošana apdrošinātājam", "Darbu saskaņošana ar apdrošinātāju", "Remonts ar oriģinālām vai analogām detaļām", "Garantija uz veiktajiem darbiem"]},
+      "ru": {"name": "Страховой ремонт", "lead": "Сотрудничаем со страховыми компаниями: готовим смету и фотофиксацию, согласовываем работы и выполняем ремонт с гарантией.", "works": ["Консультация по страховому случаю", "Фотофиксация и описание повреждений", "Подготовка сметы для страховой компании", "Согласование работ со страховщиком", "Ремонт с оригинальными или аналоговыми деталями", "Гарантия на выполненные работы"]},
+      "en": {"name": "Insurance repair", "lead": "We work with insurance companies: we prepare the estimate and photo record, agree the scope and carry out the repair under warranty.", "works": ["Advice on your insurance claim", "Photo record and damage report", "Estimate prepared for the insurer", "Scope agreed with the insurer", "Repair with original or equivalent parts", "Warranty on the work carried out"]}
+    },
+    {
+      "slug": "shinomontazh-balansirovka", "oldUrl": "/services/shinomontazh-i-balansirovka", "cat": "service", "new": true,
+      "lv": {"name": "Riepu montāža un disku balansēšana", "lead": "Riepu montāža un disku balansēšana (R14–R20), riepu un disku remonts.", "works": ["Riepu montāža un disku balansēšana (R14–R20)", "Riepu remonts", "Disku remonts"]},
+      "ru": {"name": "Шиномонтаж и балансировка", "lead": "Монтаж и балансировка колёс R14–R20, ремонт шин и дисков.", "works": ["Монтаж и балансировка колёс (R14–R20)", "Ремонт шин", "Ремонт дисков"]},
+      "en": {"name": "Tyre fitting and balancing", "lead": "Tyre fitting and wheel balancing (R14–R20), tyre and wheel repair.", "works": ["Tyre fitting and balancing (R14–R20)", "Tyre repair", "Wheel (rim) repair"]}
+    },
+    {
+      "slug": "diagnostika", "oldUrl": "/services/professionalnaya-diagnostika", "cat": "engine", "new": true,
+      "lv": {"name": "Profesionāla diagnostika", "lead": "Kļūdu nolasīšana un analīze, darbs ar reāliem datiem, sistēmu adaptācija.", "works": ["Nolasīšana, analīze un kļūdu dzēšana", "Rādījumu analīze reālajos datos (REAL DATA)", "Sistēmu adaptācija"]},
+      "ru": {"name": "Профессиональная диагностика", "lead": "Считывание и анализ ошибок, работа с реальными данными, адаптация систем.", "works": ["Считывание, анализ и сброс ошибок", "Анализ показаний в реальных данных (REAL DATA)", "Адаптация систем"]},
+      "en": {"name": "Professional diagnostics", "lead": "Reading and analysing fault codes, working with live data, system adaptation.", "works": ["Reading, analysing and clearing fault codes", "Live data (REAL DATA) analysis", "System adaptation"]}
+    },
+    {
+      "slug": "chistka-vpuska", "oldUrl": "/services/chistka-vpusknoi-sistemy", "cat": "engine", "new": true,
+      "lv": {"name": "Ieplūdes sistēmas tīrīšana", "lead": "Ieplūdes kolektora tīrīšana ar ultraskaņu un cilindru galvas kanālu tīrīšana ar valriekstiem.", "works": ["Ieplūdes kolektora tīrīšana ar ultraskaņu", "Cilindru galvas ieplūdes kanālu tīrīšana ar valriekstiem"]},
+      "ru": {"name": "Чистка впуска", "lead": "Чистка впускного коллектора ультразвуком и впускных каналов ГБЦ ореховой крошкой.", "works": ["Чистка впускного коллектора ультразвуком", "Чистка впускных каналов ГБЦ ореховой крошкой"]},
+      "en": {"name": "Intake cleaning", "lead": "Ultrasonic intake manifold cleaning and walnut blasting of cylinder head intake ports.", "works": ["Ultrasonic intake manifold cleaning", "Walnut blasting of cylinder head intake ports"]}
+    },
+    {
+      "slug": "chiptuning", "oldUrl": "/services/chiptuning", "cat": "engine", "new": true,
+      "review": "На старом сайте указан прирост мощности: Stage 1 до 20%, Stage 2 20–35%, Stage 3 выше 35%. По требованию проценты НЕ публикуются без согласования владельца.",
+      "lv": {"name": "Chiptuning", "lead": "Chiptuning Stage 1, Stage 2 un Stage 3 — jaudas un atsaucības uzlabošana.", "works": ["Stage 1", "Stage 2", "Stage 3"]},
+      "ru": {"name": "Чип-тюнинг", "lead": "Чип-тюнинг Stage 1, Stage 2 и Stage 3 — прирост мощности и отклика.", "works": ["Stage 1", "Stage 2", "Stage 3"]},
+      "en": {"name": "Chip tuning", "lead": "Chip tuning — Stage 1, Stage 2 and Stage 3 for more power and response.", "works": ["Stage 1", "Stage 2", "Stage 3"]}
+    }
+  ],
+  "cases": [
+    {
+      "slug": "land-rover-khimchistka-salona", "oldUrl": "/cases/land-rover-khimchistka-salona", "service": "khimchistka-salona", "cat": "detailing",
+      "photos": [
+        {"src": "assets/works/land-rover-salon-1.jpg", "lv": "Procesā", "ru": "В процессе", "en": "In progress"},
+        {"src": "assets/works/land-rover-salon-2.jpg", "lv": "Procesā", "ru": "В процессе", "en": "In progress"}
+      ],
+      "lv": {"car": "Land Rover", "title": "Land Rover — salona ķīmiskā tīrīšana", "works": ["Salona ķīmiskā tīrīšana", "Slikto smaku likvidēšana", "Virsbūves mazgāšana"]},
+      "ru": {"car": "Land Rover", "title": "Land Rover — химчистка салона", "works": ["Химчистка салона", "Устранение неприятных запахов", "Мойка кузова"]},
+      "en": {"car": "Land Rover", "title": "Land Rover — interior deep clean", "works": ["Interior deep clean", "Odour removal", "Body wash"]}
+    },
+    {
+      "slug": "mercedes-benz-posle-avarii", "oldUrl": "/cases/mercedes-benz-posle-avarii", "service": "kuzovnoi-remont", "cat": "body",
+      "photos": [{"src": "assets/works/mercedes-dtp.jpg", "lv": "Pēc negadījuma", "ru": "После ДТП", "en": "After a collision"}],
+      "lv": {"car": "Mercedes-Benz", "title": "Mercedes-Benz — pēc negadījuma", "works": ["Virsbūves remonts pēc negadījuma"]},
+      "ru": {"car": "Mercedes-Benz", "title": "Mercedes-Benz — после ДТП", "works": ["Кузовной ремонт после ДТП"]},
+      "en": {"car": "Mercedes-Benz", "title": "Mercedes-Benz — after a collision", "works": ["Body repair after a collision"]}
+    },
+    {
+      "slug": "nissan-qashqai-zamena-cepi", "oldUrl": "/cases/nissan-qashqai-zamena-cepi", "service": "remont-dvigatelya", "cat": "engine",
+      "photos": [{"src": "assets/works/nissan-qashqai-cep.jpg", "lv": "Ķēdes maiņa", "ru": "Замена цепи", "en": "Chain replacement"}],
+      "lv": {"car": "Nissan Qashqai", "title": "Nissan Qashqai — ķēdes maiņa", "works": ["Gāzu sadales ķēdes maiņa"]},
+      "ru": {"car": "Nissan Qashqai", "title": "Nissan Qashqai — замена цепи", "works": ["Замена цепи ГРМ"]},
+      "en": {"car": "Nissan Qashqai", "title": "Nissan Qashqai — timing chain replacement", "works": ["Timing chain replacement"]}
+    },
+    {
+      "slug": "porsche-cayenne-polirovka", "oldUrl": "/cases/porsche-cayenne-polirovka", "service": "polirovka-kuzova", "cat": "detailing",
+      "photos": [{"src": "assets/works/porsche-cayenne-polish.jpg", "lv": "Pēc pulēšanas", "ru": "После полировки", "en": "After polishing"}],
+      "lv": {"car": "Porsche Cayenne", "title": "Porsche Cayenne — pulēšana", "works": ["Virsbūves pulēšana"]},
+      "ru": {"car": "Porsche Cayenne", "title": "Porsche Cayenne — полировка", "works": ["Полировка кузова"]},
+      "en": {"car": "Porsche Cayenne", "title": "Porsche Cayenne — paint polishing", "works": ["Paint polishing"]}
+    },
+    {
+      "slug": "peugeot-308-tormoza", "oldUrl": "/cases/peugeot-308-tormoza", "service": "remont-tormoznoi-sistemy", "cat": "brakes",
+      "photos": [{"src": "assets/works/peugeot-308-brakes.jpg", "lv": "Pēc remonta", "ru": "После ремонта", "en": "After the repair"}],
+      "lv": {"car": "Peugeot 308", "title": "Peugeot 308 — bremžu sistēma", "works": ["Bremžu sistēmas remonts"]},
+      "ru": {"car": "Peugeot 308", "title": "Peugeot 308 — ремонт тормозов", "works": ["Ремонт тормозной системы"]},
+      "en": {"car": "Peugeot 308", "title": "Peugeot 308 — brake repair", "works": ["Brake system repair"]}
+    },
+    {
+      "slug": "bmw-f01-chistka-kollektora", "oldUrl": "/cases/bmw-f01-chistka-kollektora", "service": "chistka-vpuska", "cat": "engine",
+      "photos": [{"src": "assets/works/bmw-f01-intake.jpg", "lv": "Kolektora tīrīšana", "ru": "Чистка коллектора", "en": "Manifold cleaning"}],
+      "lv": {"car": "BMW F01", "title": "BMW F01 — kolektora tīrīšana", "works": ["Ieplūdes kolektora tīrīšana"]},
+      "ru": {"car": "BMW F01", "title": "BMW F01 — чистка коллектора", "works": ["Чистка впускного коллектора"]},
+      "en": {"car": "BMW F01", "title": "BMW F01 — manifold cleaning", "works": ["Intake manifold cleaning"]}
+    }
+  ],
+  "filters": [
+    {"key": "all",       "lv": "Visi",       "ru": "Все",        "en": "All"},
+    {"key": "body",      "lv": "Virsbūve",   "ru": "Кузов",      "en": "Body"},
+    {"key": "engine",    "lv": "Dzinējs",    "ru": "Двигатель",  "en": "Engine"},
+    {"key": "brakes",    "lv": "Bremzes",    "ru": "Тормоза",    "en": "Brakes"},
+    {"key": "detailing", "lv": "Detailings", "ru": "Детейлинг",  "en": "Detailing"}
+  ]
+}
