@@ -714,7 +714,7 @@ body.sheet-open{overflow:hidden}
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label class="consent" for="f-consent">
             <input id="f-consent" name="consent" type="checkbox" required>
-            <span><span data-i18n="fConsent"></span> <a href="#privacy" data-tab="privacy" class="consent-link" data-i18n="pvLink"></a></span>
+            <span><span data-i18n="fConsent"></span> <a href="privacy/" target="_blank" rel="noopener" class="consent-link pv-ext" data-i18n="pvLink"></a></span>
           </label>
           <span id="formSubmitSlot"></span>
           <div id="sent" hidden class="sent">
@@ -801,7 +801,7 @@ body.sheet-open{overflow:hidden}
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="consent" for="s-consent">
         <input id="s-consent" name="consent" type="checkbox" required>
-        <span><span data-i18n="fConsent"></span> <a href="#privacy" data-tab="privacy" class="consent-link" data-i18n="pvLink"></a></span>
+        <span><span data-i18n="fConsent"></span> <a href="privacy/" target="_blank" rel="noopener" class="consent-link pv-ext" data-i18n="pvLink"></a></span>
       </label>
       <span id="sheetSubmitSlot"></span>
       <div id="sheetSent" hidden class="sent">
@@ -841,7 +841,7 @@ body.sheet-open{overflow:hidden}
     </div>
     <div class="foot-bottom">
       <span>© 2023–2026 VISSA Autoserviss</span>
-      <a href="#privacy" data-tab="privacy" class="foot-privacy" data-i18n="pvTitle"></a>
+      <a href="privacy/" target="_blank" rel="noopener" class="foot-privacy pv-ext" data-i18n="pvTitle"></a>
       <span data-i18n="footRights"></span>
     </div>
   </div>
@@ -1895,6 +1895,7 @@ function setLang(l){
   lang = l;
   try { localStorage.setItem("vissa.lang", l); } catch(e){}
   renderChrome(); renderBeats(); cacheBeats(); onScroll(true); refreshSlots();
+  syncPrivacyLinks();
   if (sheet && sheet.open) closeSheet();
 }
 
@@ -2224,6 +2225,19 @@ document.addEventListener("click", function(e){
 window.addEventListener("hashchange", function(){
   var id = location.hash.slice(1);
   if (TAB_IDS.indexOf(id) >= 0 && id !== activeTab) showTab(id, true);
+});
+
+/* Политика конфиденциальности открывается отдельной страницей /privacy/ в новой
+   вкладке на текущем языке — так её видно поверх формы, а введённые в форму
+   данные остаются нетронутыми. Ссылка лежит внутри <label> согласия, поэтому
+   гасим всплытие, чтобы клик по ней не переключал чекбокс и не трогал вкладки. */
+function syncPrivacyLinks(){
+  var a = document.querySelectorAll("a.pv-ext"), i;
+  for (i = 0; i < a.length; i++) a[i].setAttribute("href", "privacy/?lang=" + lang);
+}
+document.addEventListener("click", function(e){
+  var a = e.target.closest ? e.target.closest("a.pv-ext") : null;
+  if (a) e.stopPropagation();
 });
 
 /* ============================= details + booking drawer ============================= */
@@ -2809,6 +2823,7 @@ watchSlot("#rating");
 var bootTab = location.hash.slice(1);
 if (TAB_IDS.indexOf(bootTab) >= 0) showTab(bootTab, true, { instant: true });
 else showTab("about", false, { silent: true });
+syncPrivacyLinks();
 
 /* Приход со страницы услуги: ?service=<slug> — открываем вкладку «Контакты»
    и подставляем услугу в форму (без всплывающего окна). */

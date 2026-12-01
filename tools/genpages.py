@@ -10,11 +10,28 @@
 ENV: SITE_URL (для canonical/hreflang/og), опционально.
 Печатает в stdout по одному URL (путь от корня) на строку — build.sh берёт их в sitemap.
 """
-import os, json, html, pathlib
+import os, json, html, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 DATA = json.loads((ROOT / "content" / "catalog.json").read_text(encoding="utf-8"))
+
+def _extract_privacy():
+    """Единый источник текста политики — I18N в index.html. Достаём pvTitle,
+    pvDraft и privacyHtml по трём языкам (порядок в файле: lv, ru, en), чтобы
+    отдельная страница /privacy/ и панель #privacy никогда не расходились."""
+    txt = (ROOT / "index.html").read_text(encoding="utf-8")
+    def grab(key):
+        return re.findall(key + r':"((?:[^"\\]|\\.)*)"', txt)
+    titles, drafts, bodies = grab("pvTitle"), grab("pvDraft"), grab("privacyHtml")
+    if not (len(titles) >= 3 and len(drafts) >= 3 and len(bodies) >= 3):
+        raise SystemExit("genpages: не нашёл pvTitle/pvDraft/privacyHtml (3 языка) в index.html")
+    L = ("lv", "ru", "en")
+    return ({l: titles[i] for i, l in enumerate(L)},
+            {l: drafts[i] for i, l in enumerate(L)},
+            {l: bodies[i] for i, l in enumerate(L)})
+
+PRIV_TITLE, PRIV_DRAFT, PRIV_BODY = _extract_privacy()
 SITE = os.environ.get("SITE_URL", "").strip()
 BASE = (SITE + "/") if (SITE and not SITE.endswith("/")) else SITE   # с завершающим / или ""
 
@@ -227,6 +244,18 @@ ul.works li:before{content:"";position:absolute;left:0;top:1.05rem;width:7px;hei
 .wblock ul{list-style:none;padding:0;margin:0}
 .wblock li{padding:.33rem 0 .33rem 1.3rem;position:relative;color:#DED9D0;font-size:.92rem;line-height:1.45}
 .wblock li:before{content:"";position:absolute;left:0;top:.72rem;width:6px;height:6px;background:var(--amber);border-radius:2px;transform:rotate(45deg)}
+/* privacy policy page */
+.privacy-wrap{max-width:820px}
+.draft-note{display:inline-block;margin:1rem 0 1.4rem;padding:.5rem .9rem;border:1px solid var(--amber);border-radius:6px;color:var(--amber);font-family:"Exo 2",Arial,sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.privacy-body{color:#CFC9BE;font-size:.95rem;line-height:1.75}
+.privacy-body h3{font-family:"Exo 2",Arial,sans-serif;color:var(--fg);font-size:1.02rem;margin:1.8rem 0 .6rem}
+.privacy-body p{margin:.6rem 0}
+.privacy-body ul{margin:.5rem 0 .6rem 1.15rem;padding:0}
+.privacy-body li{margin:.3rem 0}
+.privacy-body a{color:var(--amber)}
+.privacy-body .ph{color:var(--amber);background:rgba(246,164,41,.14);padding:0 .3rem;border-radius:3px;font-style:normal}
+.privacy-back{margin-top:2rem}
+.privacy-back a{color:var(--amber);font-family:"Exo 2",Arial,sans-serif;font-size:.85rem;text-decoration:none}
 /* works gallery */
 .filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.6rem 0 0}
 .filters button{background:transparent;border:1px solid var(--line);color:#D8D3CA;font:600 .82rem/1 "Exo 2",Arial,sans-serif;padding:.55rem .95rem;border-radius:9px;cursor:pointer;letter-spacing:.04em}
@@ -266,6 +295,8 @@ JS = """
   var saved='lv';
   try{var s=localStorage.getItem('vissa.lang'); if(s==='lv'||s==='ru'||s==='en') saved=s;}catch(e){}
   if(saved==='lv'){try{var n=(navigator.language||'').slice(0,2).toLowerCase(); if(n==='ru'||n==='en') saved=n;}catch(e){}}
+  // ?lang= имеет приоритет (приход со страницы/формы на выбранном языке)
+  try{var qp=new URLSearchParams(location.search).get('lang'); if(qp==='lv'||qp==='ru'||qp==='en') saved=qp;}catch(e){}
   setLang(saved);
   document.querySelectorAll('.langs button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.set)})});
   var bg=document.querySelector('.burger'), mn=document.querySelector('.mnav');
@@ -480,6 +511,28 @@ def write_shared_assets():
     (assets / "pages.css").write_text(css, encoding="utf-8")
     (assets / "pages.js").write_text(js, encoding="utf-8")
 
+def privacy_page():
+    """Отдельная читаемая страница политики /privacy/ (LV/RU/EN на клиенте).
+    Текст — тот же, что в панели #privacy (извлечён из index.html)."""
+    prefix = "../"
+    desc = {"lv": "VISSA Autoserviss (SIA LAT TEAM) privātuma politika.",
+            "ru": "Политика конфиденциальности VISSA Autoserviss (SIA LAT TEAM).",
+            "en": "VISSA Autoserviss (SIA LAT TEAM) privacy policy."}
+    back = {"lv": "← Uz sākumu", "ru": "← На главную", "en": "← Home"}
+    body_html = "".join('<div class="privacy-body i18n %s">%s</div>' % (l, PRIV_BODY[l]) for l in LANGS)
+    out = head(PRIV_TITLE, desc, "privacy/", prefix)
+    out += header(prefix, "")
+    out += f"""<main><div class="wrap privacy-wrap">
+  <nav class="crumbs"><a href="{prefix}">{tri(UI['home'])}</a> · {tri(PRIV_TITLE)}</nav>
+  <p class="draft-note">{tri(PRIV_DRAFT)}</p>
+  <h1 class="page">{tri(PRIV_TITLE)}</h1>
+  {body_html}
+  <p class="privacy-back"><a href="{prefix}">{tri(back)}</a></p>
+</div></main>"""
+    out += footer(prefix)
+    write(["privacy"], out)
+    urls.append("privacy/")
+
 def main():
     write_shared_assets()
     services_index()
@@ -488,6 +541,7 @@ def main():
     works_index()
     for c in CASES:
         case_page(c)
+    privacy_page()
     for u in urls:
         print(u)
 
