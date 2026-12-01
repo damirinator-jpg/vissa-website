@@ -2315,12 +2315,21 @@ function renderTabs(){
   if (!host) return;
   var labels = {};
   for (var i = 0; i < T.nav.length; i++) labels[T.nav[i][0].slice(1)] = T.nav[i][1];
-  host.innerHTML = NAV_TAB_IDS.map(function(id){
+  // ярлык «Услуги» берём из nav-пункта со ссылкой на страницу услуг
+  var svcItem = null;
+  for (var j = 0; j < T.nav.length; j++){ if (T.nav[j][0].indexOf("services") >= 0){ svcItem = T.nav[j]; break; } }
+  var svcLabel = svcItem ? svcItem[1] : "Services";
+  // «Услуги» — не вкладка-панель, а кнопка-переход к секции услуг (ролик выше)
+  var svcBtn = '<button type="button" class="tab-goto" data-goto="services"' +
+               ' data-label="' + esc(svcLabel) + '">' + esc(svcLabel) + '</button>';
+  var btns = NAV_TAB_IDS.map(function(id){
     var label = labels[id] || id;
     return '<button type="button" role="tab" id="tab-' + id + '" data-tab="' + id + '"' +
            ' data-label="' + esc(label) + '" aria-controls="' + id + '"' +
            ' aria-selected="' + (id === activeTab) + '">' + esc(label) + '</button>';
-  }).join("");
+  });
+  btns.splice(1, 0, svcBtn);   // порядок как в меню: О нас · Услуги · Отзывы · Контакты
+  host.innerHTML = btns.join("");
 }
 
 /* opts.silent — не писать вкладку в адрес (иначе перезагрузка откроет страницу
@@ -2351,6 +2360,8 @@ function showTab(id, scroll, opts){
 }
 
 document.addEventListener("click", function(e){
+  var g = e.target.closest ? e.target.closest("[data-goto]") : null;
+  if (g){ e.preventDefault(); if (g.dataset.goto === "services") scrollToBeat(1); return; }
   var b = e.target.closest ? e.target.closest("[data-tab]") : null;
   if (!b) return;
   e.preventDefault();
