@@ -99,7 +99,7 @@ img{max-width:100%}
 .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
 .btn-sm{padding:.5rem 1rem;font-size:.72rem}
 .menu-btn{display:none;appearance:none;background:none;border:1px solid var(--line-2);border-radius:999px;width:38px;height:38px;cursor:pointer;color:var(--fg);align-items:center;justify-content:center}
-.menu-btn svg{width:17px;height:17px}
+.menu-btn svg{width:19px;height:19px}
 .mobile-nav{display:none;position:fixed;inset:calc(var(--sat) + var(--hdr)) 0 auto 0;z-index:49;background:rgba(8,8,10,.98);border-bottom:1px solid var(--line);padding:.6rem 0 1.1rem}
 .mobile-nav.open{display:block}
 .mobile-nav a{display:block;padding:.8rem var(--gut-l);text-decoration:none;font-family:var(--display);font-weight:600;letter-spacing:.09em;text-transform:uppercase;font-size:.84rem;border-bottom:1px solid var(--line)}
@@ -503,6 +503,7 @@ body.sheet-open{overflow:hidden}
 /* ---------- responsive ---------- */
 @media (max-width:1100px){
   .nav{display:none}
+  .nav + .hdr-right{margin-left:auto}  /* меню скрыто — прижимаем язык+кнопку к правому краю */
   .menu-btn{display:flex}
   .why{grid-template-columns:1fr}
   .contact{grid-template-columns:1fr}
@@ -619,7 +620,7 @@ body.sheet-open{overflow:hidden}
       </div>
       <a class="btn btn-amber btn-sm btn-phone" href="tel:+37120444844">+371 20444844</a>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke-dasharray="28"><path d="M9.5 5c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="28;0"/></path><path stroke-dashoffset="28" d="M9.5 12c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.4s" to="0"/></path><path stroke-dashoffset="28" d="M9.5 19c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1s" dur="0.4s" to="0"/></path></g><g stroke-dasharray="12" stroke-dashoffset="12"><path d="M3.5 5c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.3s" dur="0.2s" to="0"/></path><path d="M3.5 12c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.2s" to="0"/></path><path d="M3.5 19c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1.3s" dur="0.2s" to="0"/></path></g></svg>
       </button>
     </div>
   </div>
