@@ -495,6 +495,10 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 .sheet .sent{margin-top:.2rem}
 @media (max-width:640px){
   .sheet{inset:auto 0 0 0;width:100%;height:auto;max-height:92svh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}
+  /* шторка снизу: высота по контенту (auto), поэтому height:100% на внутреннем
+     слое схлопывался и форма не прокручивалась — задаём ему max-height, чтобы
+     именно он стал областью прокрутки и нижние поля были доступны */
+  .sheet-in{height:auto;max-height:92svh}
   .sheet[open]{animation:sheetUp .4s cubic-bezier(.22,1,.36,1)}
   @keyframes sheetUp{from{transform:translateY(44px);opacity:0}to{transform:none;opacity:1}}
 }
