@@ -67,6 +67,22 @@ def tri_ul(works_by_lang, cls="works"):
         out += '<ul class="%s i18n %s">%s</ul>' % (cls, l, items)
     return out
 
+def detail_blocks(c):
+    """Блоки работ кейса по группам (заголовок + подпункты), три языка.
+    Группа без подпунктов выводится как самостоятельный пункт-заголовок."""
+    out = ""
+    for l in LANGS:
+        groups = c[l].get("detail")
+        if not groups:  # запасной вариант, пока у кейса нет групп-блоков
+            groups = [{"h": x, "items": []} for x in c[l].get("works", [])]
+        inner = ""
+        for g in groups:
+            items = "".join("<li>%s</li>" % e(x) for x in g.get("items", []))
+            ul = ("<ul>%s</ul>" % items) if items else ""
+            inner += '<div class="wblock"><h3>%s</h3>%s</div>' % (e(g["h"]), ul)
+        out += '<div class="wblocks i18n %s">%s</div>' % (l, inner)
+    return out
+
 def head(title_by_lang, desc_by_lang, canon_path, prefix):
     """<head> для подстраницы. canon_path — путь от корня сайта (с ведущим /…/ или относительный)."""
     tlv = "%s — VISSA Autoserviss" % title_by_lang["lv"]
@@ -204,6 +220,13 @@ ul.works{list-style:none;padding:0;margin:0}
 ul.works li{padding:.6rem 0 .6rem 1.5rem;border-top:1px solid var(--line);position:relative;color:#DED9D0;font-size:.95rem}
 ul.works li:before{content:"";position:absolute;left:0;top:1.05rem;width:7px;height:7px;background:var(--amber);border-radius:2px;transform:rotate(45deg)}
 .rev-note{margin-top:1rem;font-size:.82rem;color:var(--mut);border-left:2px solid rgba(246,164,41,.5);padding-left:.8rem}
+/* case work blocks */
+.wblock{margin-top:.2rem}
+.wblock+.wblock{border-top:1px solid var(--line);margin-top:.9rem;padding-top:.9rem}
+.wblock h3{font-size:.92rem;margin:0 0 .5rem;color:var(--amber-lite);font-family:"Exo 2",Arial,sans-serif;letter-spacing:.01em}
+.wblock ul{list-style:none;padding:0;margin:0}
+.wblock li{padding:.33rem 0 .33rem 1.3rem;position:relative;color:#DED9D0;font-size:.92rem;line-height:1.45}
+.wblock li:before{content:"";position:absolute;left:0;top:.72rem;width:6px;height:6px;background:var(--amber);border-radius:2px;transform:rotate(45deg)}
 /* works gallery */
 .filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.6rem 0 0}
 .filters button{background:transparent;border:1px solid var(--line);color:#D8D3CA;font:600 .82rem/1 "Exo 2",Arial,sans-serif;padding:.55rem .95rem;border-radius:9px;cursor:pointer;letter-spacing:.04em}
@@ -312,7 +335,7 @@ def service_page(s):
             ph = c["photos"][0]["src"]
             cards += f"""<a class="wcard" href="{prefix}works/{c['slug']}/">
   <div class="ph"><img src="{prefix}{ph}" alt="{e(c['lv']['title'])}" loading="lazy"></div>
-  <div class="meta"><div class="car">{e(c['lv']['car'])}</div><div class="kind">{tri({l:c[l]['works'][0] for l in LANGS})}</div></div>
+  <div class="meta"><div class="car">{e(c['lv']['car'])}</div><div class="kind">{tri({l:(c[l].get('kind') or (c[l]['works'][0] if c[l].get('works') else '')) for l in LANGS})}</div></div>
 </a>"""
         rel_html = f"""<section style="margin-top:2.4rem">
   <h2 style="font-size:1.2rem;color:var(--amber-lite)">{tri(UI['related'])}</h2>
@@ -364,7 +387,7 @@ def works_index():
         ph = c["photos"][0]["src"]
         cards += f"""<a class="wcard" data-cat="{c['cat']}" href="{prefix}works/{c['slug']}/">
   <div class="ph"><img src="{prefix}{ph}" alt="{e(c['lv']['title'])}" loading="lazy"></div>
-  <div class="meta"><div class="car">{e(c['lv']['car'])}</div><div class="kind">{tri({l:c[l]['works'][0] for l in LANGS})}</div></div>
+  <div class="meta"><div class="car">{e(c['lv']['car'])}</div><div class="kind">{tri({l:(c[l].get('kind') or (c[l]['works'][0] if c[l].get('works') else '')) for l in LANGS})}</div></div>
 </a>"""
     body = head(UI["metaTitleWorks"],
                 {'lv':'Reāli VISSA servisa darbi: virsbūve, dzinējs, bremzes, detailings.',
@@ -397,12 +420,11 @@ def case_page(c):
         # несколько фото одной работы, а не читал один и тот же заголовок
         alt = e(c["lv"]["title"] + " — " + cap["lv"])
         gal += f'<figure><img src="{prefix}{p["src"]}" alt="{alt}" loading="lazy"><figcaption>{tri(cap)}</figcaption></figure>'
-    works = {l: c[l]["works"] for l in LANGS}
     svc_link = ""
     if svc:
         svc_link = f'<a class="btn" href="{prefix}services/{svc["slug"]}/">{tri({l:svc[l]["name"] for l in LANGS})}</a>'
     body = head(titles,
-                {l: (c[l]["car"] + " — " + c[l]["works"][0] + ". VISSA Autoserviss.") for l in LANGS},
+                {l: (c[l]["car"] + " — " + (c[l].get("kind") or (c[l]["works"][0] if c[l].get("works") else "")) + ". VISSA Autoserviss, Rīga.") for l in LANGS},
                 f"works/{slug}/", prefix)
     body += header(prefix, "works")
     body += f"""<main><div class="wrap">
@@ -414,7 +436,7 @@ def case_page(c):
     </div>
     <div class="panel">
       <h2>{tri(UI['whatIncl'])}</h2>
-      {tri_ul(works)}
+      {detail_blocks(c)}
       <div class="btns" style="flex-direction:column;align-items:stretch">
         <a class="btn btn-primary" href="{book_href(prefix, c['service'])}">{tri(UI['book'])}</a>
         {svc_link}

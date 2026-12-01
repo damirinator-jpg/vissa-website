@@ -201,6 +201,9 @@ img{max-width:100%}
   font-style:normal;font-family:var(--display);font-size:.7rem;font-weight:700;color:var(--amber);
   flex:0 0 auto;padding-top:.28rem;font-variant-numeric:tabular-nums;letter-spacing:.08em
 }
+.why-list span{display:flex;flex-direction:column;gap:.3rem}
+.why-list span strong{font-family:var(--display);font-weight:700;color:#F3F1ED;font-size:1.04rem;letter-spacing:.01em}
+.why-list span small{color:var(--mut);font-size:.9rem;line-height:1.5}
 
 /* FAQ-гармошка на нативных details/summary — доступна с клавиатуры и не ломается
    при reduced-motion */
@@ -942,7 +945,14 @@ lv:{
   whyEyebrow:"Uzticams autoserviss",
   whyTitle:"Kāpēc klienti izvēlas mūs",
   whyLead:"Mēs neesam vienkārši autoserviss. Mēs esam profesionāļu komanda, kas aizraujas ar auto industriju un strādā ar jebkuras markas automašīnām.",
-  why:["Ar automobiļu remontdarbiem nodarbojamies jau vairāk nekā 20 gadus","Ietaupīsim Jūsu laiku un naudas līdzekļus","Sniegsim rezultātu ar garantiju","Mūsu komandā ir tikai profesionāli meistari","Sadarbojamies ar apdrošināšanas kompānijām","Vienmēr uzcienāsim ar kafijas tasi"],
+  why:[
+    {t:"20+ gadu zem viena jumta",d:"Automobiļus remontējam jau vairāk nekā divas desmitgades — šajā laikā caur mūsu rokām izgājis daudz mašīnu, un gandrīz katra kļūme mums jau pazīstama."},
+    {t:"Taupām Jūsu laiku un budžetu",d:"Vispirms atrodam cēloni, nevis mainām detaļu pēc detaļas — Jūs maksājat par problēmas atrisināšanu, nevis par minējumiem."},
+    {t:"Rezultāts — ar garantiju",d:"Paveiktajiem darbiem un uzstādītajām rezerves daļām dodam garantiju: ja kaut kas noiet greizi, atrisinām to bez liekiem jautājumiem."},
+    {t:"Tikai profesionāli meistari",d:"Komandā strādā pieredzējuši speciālisti, kuri strādā ar jebkuras markas automašīnām — gan ikdienišķām, gan premium klases."},
+    {t:"Sadarbojamies ar apdrošinātājiem",d:"Noformējam remontu pēc apdrošināšanas un tieši sadarbojamies ar BTA, BALTA, ERGO, Gjensedige, BAN, Compensa un BALCIA."},
+    {t:"Un kafijas tase no mums",d:"Kamēr Jūsu auto ir darbā, pie mums vienmēr atradīsies karstas kafijas tase — sīkums, bet patīkami."}
+  ],
   faqTitle:"Biežāk uzdotie jautājumi",
   faq:[
     ["Ar kādu marku automašīnām jūs strādājat?","Strādājam ar jebkuras markas automašīnām — gan ikdienas, gan premium klases."],
@@ -1029,7 +1039,14 @@ ru:{
   whyEyebrow:"Надёжный автосервис",
   whyTitle:"Почему клиенты выбирают нас",
   whyLead:"Мы не просто автосервис. Мы команда профессионалов, увлечённых авто­индустрией, и работаем с машинами любых марок.",
-  why:["Ремонтом автомобилей занимаемся больше 20 лет","Сэкономим ваше время и деньги","Дадим результат с гарантией","В нашей команде только профессиональные мастера","Сотрудничаем со страховыми компаниями","Всегда угостим чашкой кофе"],
+  why:[
+    {t:"20+ лет под одной крышей",d:"Ремонтируем автомобили больше двух десятков лет — за это время через наши руки прошло множество машин, и почти любая поломка нам уже знакома."},
+    {t:"Бережём ваше время и бюджет",d:"Сначала находим причину, а не меняем деталь за деталью — вы платите за решение проблемы, а не за догадки."},
+    {t:"Результат — с гарантией",d:"На выполненные работы и установленные запчасти даём гарантию: если что-то пойдёт не так, возвращайтесь — разберёмся без лишних вопросов."},
+    {t:"Только профессиональные мастера",d:"В команде — опытные специалисты, которые работают с автомобилями любых марок, от рядовых до премиальных."},
+    {t:"Работаем со страховыми",d:"Оформляем ремонт по страховке и напрямую сотрудничаем с BTA, BALTA, ERGO, Gjensedige, BAN, Compensa и BALCIA."},
+    {t:"И чашка кофе за счёт заведения",d:"Пока ваш автомобиль в работе, у нас всегда найдётся чашка горячего кофе — мелочь, а приятно."}
+  ],
   faqTitle:"Частые вопросы",
   faq:[
     ["С автомобилями каких марок вы работаете?","Работаем с автомобилями любых марок — от повседневных до премиальных."],
@@ -1116,7 +1133,14 @@ en:{
   whyEyebrow:"A car service you can trust",
   whyTitle:"Why clients choose us",
   whyLead:"We are not just a garage. We are a team of professionals who care about the car industry, and we work on every make.",
-  why:["We have been repairing cars for more than 20 years","We will save you time and money","We deliver results under warranty","Our team is made up of professional mechanics only","We cooperate with insurance companies","There is always a cup of coffee waiting"],
+  why:[
+    {t:"20+ years under one roof",d:"We have been repairing cars for more than two decades — plenty of vehicles have passed through our hands, and almost every fault is one we have seen before."},
+    {t:"We protect your time and budget",d:"We find the cause first instead of swapping part after part — you pay to solve the problem, not to guess at it."},
+    {t:"Results, backed by warranty",d:"We guarantee the work we do and the parts we fit: if something goes wrong, bring it back and we will sort it out."},
+    {t:"Professional mechanics only",d:"Our team are experienced specialists who work on every make — from everyday cars to premium models."},
+    {t:"We work with insurers",d:"We handle insurance repairs and work directly with BTA, BALTA, ERGO, Gjensedige, BAN, Compensa and BALCIA."},
+    {t:"And the coffee is on us",d:"While your car is in the workshop there is always a hot cup of coffee waiting — a small thing, but a nice one."}
+  ],
   faqTitle:"Frequently asked questions",
   faq:[
     ["Which car makes do you work with?","We work with cars of any make — from everyday to premium."],
@@ -1785,7 +1809,7 @@ function renderChrome(){
   footNavEl.innerHTML = T.nav.map(function(n){ return '<li><a href="'+n[0]+'">'+esc(n[1])+"</a></li>"; }).join("");
 
   var ws = "";
-  for (i=0;i<T.why.length;i++) ws += "<li><em>"+String(i+1).padStart(2,"0")+"</em><span>"+esc(T.why[i])+"</span></li>";
+  for (i=0;i<T.why.length;i++){var _w=T.why[i]; ws += "<li><em>"+String(i+1).padStart(2,"0")+"</em><span><strong>"+esc(_w.t)+"</strong><small>"+esc(_w.d)+"</small></span></li>";}
   $("#whyList").innerHTML = ws;
 
   var fq = $("#faqList");
