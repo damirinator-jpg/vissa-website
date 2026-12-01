@@ -281,6 +281,30 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 .sent h4{font-size:1.05rem}
 .sent pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--body);font-size:.88rem;color:#DBD6CD;line-height:1.55}
 
+/* ---------- photo upload ---------- */
+.field-hint{margin:.4rem 0 0;font-size:.78rem;color:var(--muted);line-height:1.45}
+.photo-field input[type=file]{font:inherit;font-size:.85rem;color:#C8C3BA;max-width:100%}
+.photo-heic{margin:.5rem 0 0;font-size:.78rem;color:#FFD9A0;background:var(--amber-soft);border:1px solid rgba(246,164,41,.4);border-radius:8px;padding:.5rem .7rem;line-height:1.45}
+.photo-list{list-style:none;display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 0;padding:0}
+.photo-list li{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--ink-3)}
+.photo-list img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-list .photo-remove{position:absolute;top:2px;right:2px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:22px;cursor:pointer;padding:0}
+.photo-list .photo-remove:hover{background:#000}
+/* ---------- how to find us ---------- */
+.locate-shots{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem;margin:.7rem 0 0;padding:0}
+.locate-shots:empty{display:none}
+.locate-card{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--ink-3);cursor:zoom-in;text-align:left;padding:0;color:inherit;font:inherit}
+.locate-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.locate-card figcaption,.locate-card .cap{display:block;padding:.4rem .55rem;font-size:.75rem;color:var(--muted)}
+/* ---------- lightbox ---------- */
+.lightbox{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:4vw}
+.lightbox[hidden]{display:none}
+.lightbox .lb-fig{margin:0;max-width:92vw;max-height:88vh;display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.lightbox img{max-width:92vw;max-height:80vh;object-fit:contain;border-radius:8px}
+.lightbox figcaption{color:#EDE8DF;font-size:.9rem}
+.lb-close{position:absolute;top:14px;right:16px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:40px;cursor:pointer}
+.lb-close:hover{background:rgba(255,255,255,.22)}
+
 /* ---------- partners ---------- */
 .partners{position:relative;z-index:2;background:var(--ink);border-top:1px solid var(--line);padding-block:clamp(3rem,6vw,4.5rem)}
 .marquee{
@@ -667,6 +691,13 @@ body.sheet-open{overflow:hidden}
               <a class="btn btn-ghost btn-sm" href="https://waze.com/ul?q=Gaujas%20iela%209c%2C%20R%C4%ABga&amp;navigate=yes" target="_blank" rel="noopener"><span data-i18n="labRoute"></span> · Waze</a>
             </div>
           </div>
+          <div class="info-row locate">
+            <span data-i18n="locTitle"></span>
+            <div class="route-btns" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
+              <a class="btn btn-ghost btn-sm" id="facadeWaze" href="https://www.waze.com/lv/live-map/directions/vissa-autoserviss-gaujas-iela-9c-riga?to=place.w.15794746.158275138.4837468" target="_blank" rel="noopener"><span data-i18n="locFacadeBtn"></span></a>
+            </div>
+            <ul class="locate-shots" id="locateShots"></ul>
+          </div>
           <div class="info-row">
             <span data-i18n="labPhone"></span>
             <div class="copyrow">
@@ -711,6 +742,13 @@ body.sheet-open{overflow:hidden}
             <label for="f-msg" data-i18n="fMsg"></label>
             <textarea id="f-msg" name="msg"></textarea>
           </div>
+          <div class="field photo-field" id="f-photo-field" hidden>
+            <label for="f-photos" data-i18n="fPhoto"></label>
+            <input id="f-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+            <p class="field-hint" data-i18n="fPhotoHint"></p>
+            <p class="photo-heic" data-i18n="fPhotoHeic" hidden></p>
+            <ul class="photo-list" id="f-photo-list" aria-live="polite"></ul>
+          </div>
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label class="consent" for="f-consent">
             <input id="f-consent" name="consent" type="checkbox" required>
@@ -726,6 +764,10 @@ body.sheet-open{overflow:hidden}
                 <button class="btn btn-ghost btn-sm" type="button" id="copyReq" data-i18n="copyReq"></button>
                 <a class="btn btn-ghost btn-sm" href="tel:+37120444844">+371 20 444 844</a>
               </div>
+            </div>
+            <div class="beat-cta" id="sentFailActions" hidden style="margin-top:.4rem">
+              <button class="btn btn-gold btn-sm" type="button" data-retry data-i18n="sentRetry"></button>
+              <a class="btn btn-ghost btn-sm" href="tel:+37120444844" data-i18n="sentCall"></a>
             </div>
           </div>
         </form>
@@ -788,6 +830,7 @@ body.sheet-open{overflow:hidden}
         <div class="field">
           <label for="s-date" data-i18n="fDate"></label>
           <input id="s-date" name="date" type="date">
+          <p class="field-hint" data-i18n="fDateWish"></p>
         </div>
       </div>
       <div class="field" id="sheetSvcField">
@@ -797,6 +840,13 @@ body.sheet-open{overflow:hidden}
       <div class="field">
         <label for="s-msg" data-i18n="fMsg"></label>
         <textarea id="s-msg" name="msg"></textarea>
+      </div>
+      <div class="field photo-field" id="s-photo-field" hidden>
+        <label for="s-photos" data-i18n="fPhoto"></label>
+        <input id="s-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <p class="field-hint" data-i18n="fPhotoHint"></p>
+        <p class="photo-heic" data-i18n="fPhotoHeic" hidden></p>
+        <ul class="photo-list" id="s-photo-list" aria-live="polite"></ul>
       </div>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="consent" for="s-consent">
@@ -813,6 +863,10 @@ body.sheet-open{overflow:hidden}
             <button class="btn btn-ghost btn-sm" type="button" id="sheetCopy" data-i18n="copyReq"></button>
             <a class="btn btn-ghost btn-sm" href="tel:+37120444844">+371 20 444 844</a>
           </div>
+        </div>
+        <div class="beat-cta" id="sheetFailActions" hidden style="margin-top:.4rem">
+          <button class="btn btn-gold btn-sm" type="button" data-retry data-i18n="sentRetry"></button>
+          <a class="btn btn-ghost btn-sm" href="tel:+37120444844" data-i18n="sentCall"></a>
         </div>
       </div>
     </form>
@@ -846,6 +900,11 @@ body.sheet-open{overflow:hidden}
     </div>
   </div>
 </footer>
+
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true">
+  <button class="lb-close" type="button" id="lbClose" aria-label="×">×</button>
+  <figure class="lb-fig"><img id="lbImg" src="" alt=""><figcaption id="lbCap"></figcaption></figure>
+</div>
 
 <nav class="mobabar" id="mobabar" aria-label="VISSA">
   <a class="mobabar-btn" href="tel:+37120444844">
@@ -985,11 +1044,21 @@ lv:{
   partEyebrow:"Mūsu partneri",
   copyReq:"Kopēt pieteikumu",
   sending:"Sūta…",
-  sentOk:"Pieteikums nosūtīts",
-  sentOkLead:"Sazināsimies ar Jums darba dienās no 9:00 līdz 18:00.",
-  sentId:"Jūsu pieteikuma numurs: {id}.",
+  sentOk:"Pieteikums saņemts",
+  sentOkLead:"Mēs piezvanīsim uz norādīto numuru, lai saskaņotu vizītes datumu un laiku.",
+  sentId:"Pieteikuma numurs — {id}.",
   sentFail:"Neizdevās nosūtīt",
-  sentFailLead:"Savienojums neizdevās. Nokopējiet pieteikumu un nosūtiet to uz {mail} vai piezvaniet mums.",
+  sentFailLead:"Serveris neapstiprināja pieteikuma saņemšanu. Mēģiniet vēlreiz vai piezvaniet servisam.",
+  sentRetry:"Mēģināt vēlreiz", sentCall:"Zvanīt servisam",
+  fPhoto:"Auto foto (nav obligāti)",
+  fPhotoHint:"Līdz 3 foto, līdz 5 MB katrs. JPG, PNG vai WebP.",
+  fPhotoHeic:"iPhone noklusēti uzņem HEIC formātā — to nevar pievienot. Iestatījumos «Kamera → Formāti» izvēlieties «Vislabākā savietojamība» vai atsūtiet foto JPG formātā.",
+  fPhotoRemove:"Noņemt", photoCount:"Saņemtie foto: {n}.",
+  errPhotoType:"Atļauts tikai JPG, PNG vai WebP.", errPhotoSize:"Katram foto jābūt līdz 5 MB.",
+  errPhotoCount:"Ne vairāk kā 3 foto.", errPhotoRead:"Neizdevās nolasīt failu. Mēģiniet citu foto.",
+  fDateWish:"Vēlamais datums — tikai Jūsu vēlme; precīzu laiku apstiprinās darbinieks.",
+  locTitle:"Kā mūs atrast", locFacadeBtn:"Apskatīt fasādi Waze",
+  locFacade:"Fasāde un ieeja", locEntrance:"Iebrauktuve", locParking:"Klientu stāvvieta",
   footBlurb:"Autoserviss Čiekurkalnā. Tehniskā apkope, dzinēja, ritošās daļas un virsbūves remonts, detailings un apdrošināšanas remonts.",
   footNav:"Navigācija", footReq:"Rekvizīti", footRights:"Visas tiesības aizsargātas",
   mbaCall:"Zvanīt", mbaBook:"Pieteikties",
@@ -1079,11 +1148,21 @@ ru:{
   partEyebrow:"Наши партнёры",
   copyReq:"Копировать заявку",
   sending:"Отправляем…",
-  sentOk:"Заявка отправлена",
-  sentOkLead:"Свяжемся с вами в будни с 9:00 до 18:00.",
-  sentId:"Ваш номер заявки: {id}.",
+  sentOk:"Заявка получена",
+  sentOkLead:"Мы позвоним по указанному номеру, чтобы согласовать дату и время визита.",
+  sentId:"Номер заявки — {id}.",
   sentFail:"Не удалось отправить",
-  sentFailLead:"Соединение не прошло. Скопируйте заявку и отправьте на {mail} или позвоните нам.",
+  sentFailLead:"Сервер не подтвердил приём заявки. Повторите отправку или позвоните в сервис.",
+  sentRetry:"Повторить отправку", sentCall:"Позвонить в сервис",
+  fPhoto:"Фото автомобиля (необязательно)",
+  fPhotoHint:"До 3 фото, до 5 МБ каждое. JPG, PNG или WebP.",
+  fPhotoHeic:"iPhone по умолчанию снимает в HEIC — его нельзя прикрепить. В «Настройки → Камера → Форматы» выберите «Наиболее совместимый» или отправьте фото в JPG.",
+  fPhotoRemove:"Удалить", photoCount:"Получено фото: {n}.",
+  errPhotoType:"Можно только JPG, PNG или WebP.", errPhotoSize:"Каждое фото — до 5 МБ.",
+  errPhotoCount:"Не более 3 фото.", errPhotoRead:"Не удалось прочитать файл. Попробуйте другое фото.",
+  fDateWish:"Желаемая дата — это ваше пожелание; точное время подтвердит сотрудник.",
+  locTitle:"Как нас найти", locFacadeBtn:"Посмотреть фасад в Waze",
+  locFacade:"Фасад и вход", locEntrance:"Автомобильный въезд", locParking:"Клиентская парковка",
   footBlurb:"Автосервис в Чиекуркалнсе. Техобслуживание, ремонт двигателя, ходовой части и кузова, детейлинг и страховой ремонт.",
   footNav:"Навигация", footReq:"Реквизиты", footRights:"Все права защищены",
   mbaCall:"Позвонить", mbaBook:"Записаться",
@@ -1173,11 +1252,21 @@ en:{
   partEyebrow:"Our partners",
   copyReq:"Copy request",
   sending:"Sending…",
-  sentOk:"Request sent",
-  sentOkLead:"We will get back to you on weekdays between 9:00 and 18:00.",
-  sentId:"Your request number: {id}.",
+  sentOk:"Request received",
+  sentOkLead:"We will call the number you gave to arrange the date and time of your visit.",
+  sentId:"Request number — {id}.",
   sentFail:"Could not send",
-  sentFailLead:"The connection failed. Copy the request and send it to {mail}, or call us.",
+  sentFailLead:"The server did not confirm your request. Please try again or call the service.",
+  sentRetry:"Try again", sentCall:"Call the service",
+  fPhoto:"Car photos (optional)",
+  fPhotoHint:"Up to 3 photos, up to 5 MB each. JPG, PNG or WebP.",
+  fPhotoHeic:"iPhone shoots in HEIC by default — it cannot be attached. In Settings → Camera → Formats choose “Most Compatible”, or send the photo as JPG.",
+  fPhotoRemove:"Remove", photoCount:"Photos received: {n}.",
+  errPhotoType:"Only JPG, PNG or WebP are allowed.", errPhotoSize:"Each photo must be up to 5 MB.",
+  errPhotoCount:"No more than 3 photos.", errPhotoRead:"Could not read the file. Try another photo.",
+  fDateWish:"The preferred date is just your wish; staff will confirm the exact time.",
+  locTitle:"How to find us", locFacadeBtn:"See the facade in Waze",
+  locFacade:"Facade and entrance", locEntrance:"Car entrance", locParking:"Customer parking",
   footBlurb:"Car service in Čiekurkalns. Maintenance, engine, suspension and body repair, detailing and insurance repair.",
   footNav:"Navigation", footReq:"Company details", footRights:"All rights reserved",
   mbaCall:"Call", mbaBook:"Book",
@@ -1896,6 +1985,7 @@ function setLang(l){
   try { localStorage.setItem("vissa.lang", l); } catch(e){}
   renderChrome(); renderBeats(); cacheBeats(); onScroll(true); refreshSlots();
   syncPrivacyLinks();
+  if (typeof renderVenueShots === "function") renderVenueShots();
   if (sheet && sheet.open) closeSheet();
 }
 
@@ -2255,12 +2345,30 @@ var ENDPOINT = "";
    info@vissa.lv (нужно подтвердить, что он работает и читается). */
 var CONTACT_EMAIL = "info@vissa.lv";
 
-function collectPayload(el, source){
+/* Стабильный идентификатор заявки на клиенте: один на попытку записи. Пока
+   заявка не сохранена, при повторной отправке (после тайм-аута/ошибки) шлём
+   тот же id — сервер по нему не создаёт дубль. */
+function genReqId(){
+  try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(e){}
+  return "r-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+var PHOTO_STATE = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+function photoArr(form){
+  if (!PHOTO_STATE){ form._photos = form._photos || []; return form._photos; }
+  var a = PHOTO_STATE.get(form); if (!a){ a = []; PHOTO_STATE.set(form, a); } return a;
+}
+
+function collectPayload(form, source){
+  var el = form.elements;
   var get = function(n){ var f = el.namedItem(n); return f ? String(f.value || "").trim() : ""; };
+  if (!form._reqId) form._reqId = genReqId();
+  var photos = photoArr(form).map(function(p){ return { name: p.name, type: p.type, dataBase64: p.data }; });
   return {
     name: get("name"), phone: get("phone"), car: get("car"), date: get("date"),
     service: get("service"), msg: get("msg"),
-    lang: lang, source: source, page: location.href, ts: new Date().toISOString()
+    lang: lang, source: source, page: location.href, ts: new Date().toISOString(),
+    clientReqId: form._reqId,
+    photos: photos
   };
 }
 
@@ -2300,16 +2408,26 @@ function handleSubmit(form, ids, source){
 
   var panel = $(ids.panel), titleEl = $(ids.title), leadEl = $(ids.lead);
   var fallback = $(ids.fallback), bodyEl = $(ids.body);
+  var failActions = panel.querySelector("#" + panel.id + "FailActions") || panel.querySelector("[id$=FailActions]");
   var btn = form.querySelector(".mb-hit"), btnText = form.querySelector(".mb-text");
   var label = btnText ? btnText.textContent : "";
 
-  function show(state, id){
+  function show(state, id, photos){
     titleEl.textContent = tr(state === "ok" ? "sentOk" : (state === "fail" ? "sentFail" : "sentTitle"));
-    var lead = tr(state === "ok" ? "sentOkLead" : (state === "fail" ? "sentFailLead" : "sentLead"));
-    if (state === "ok" && id) lead += " " + tr("sentId").replace("{id}", id);
+    var lead;
+    if (state === "ok"){
+      // «Заявка получена. Номер заявки — {id}. Мы позвоним…» (+ число фото, если были)
+      lead = (id ? tr("sentId").replace("{id}", id) + " " : "") + tr("sentOkLead");
+      if (photos) lead += " " + tr("photoCount").replace("{n}", photos);
+    } else {
+      lead = tr(state === "fail" ? "sentFailLead" : "sentLead");
+    }
     leadEl.textContent = lead;
     bodyEl.textContent = composeRequest(el, T);
-    fallback.hidden = state === "ok";
+    // «Заявка получена» — без запасного «скопируйте и отправьте»; ошибка — кнопки
+    // «Повторить отправку» и «Позвонить в сервис»; черновик (нет endpoint) — копия письма.
+    if (fallback) fallback.hidden = (state === "ok" || state === "fail");
+    if (failActions) failActions.hidden = (state !== "fail");
     panel.hidden = false;
     panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
   }
@@ -2320,25 +2438,154 @@ function handleSubmit(form, ids, source){
 
   if (!ENDPOINT){ show("prepared"); return; }
 
-  // Защита от повторной отправки, пока предыдущая в полёте.
-  if (form._busy) return;
-  form._busy = true;
-  if (btn) btn.disabled = true;
-  if (btnText) btnText.textContent = T.sending;
-  postRequest(collectPayload(el, source)).then(function(res){
+  function restore(){
     form._busy = false;
     if (btn) btn.disabled = false;
     if (btnText) btnText.textContent = label;
-    if (res && res.ok === false){ show("fail"); return; }
-    show("ok", res && res.id);
-    form.reset();
-  }, function(){
-    form._busy = false;
-    if (btn) btn.disabled = false;
-    if (btnText) btnText.textContent = label;
-    show("fail");
+  }
+
+  function attempt(){
+    if (form._busy) return;                       // пока предыдущая попытка в полёте
+    form._busy = true;
+    if (btn) btn.disabled = true;
+    if (btnText) btnText.textContent = T.sending;
+    postRequest(collectPayload(form, source)).then(function(res){
+      restore();
+      // Успех — ТОЛЬКО по явному подтверждению сохранения на сервере.
+      // Просто HTTP 200 без {saved:true} успехом не считаем (старый скрипт).
+      if (res && res.ok === true && res.saved === true){
+        show("ok", res.id, res.photos || 0);
+        form._reqId = null;                         // следующая отправка — новая заявка
+        clearPhotos(form);                          // фото отправлены — очищаем
+        form.reset();
+      } else {
+        show("fail");                               // поля и выбранные фото остаются
+      }
+    }, function(){
+      restore();
+      show("fail");                                 // тайм-аут/обрыв: id сохраняем, повтор не задвоит
+    });
+  }
+
+  // Кнопка «Повторить отправку» переотправляет ту же заявку (тот же clientReqId).
+  if (failActions){
+    var retry = failActions.querySelector("[data-retry]");
+    if (retry) retry.onclick = function(){ attempt(); };
+  }
+  attempt();
+}
+
+/* ---------- фото в заявке ---------- */
+var PHOTO_ALLOWED = ["image/jpeg", "image/png", "image/webp"];
+var PHOTO_MAX = 3, PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+var photoSupport = false;
+
+function isHeic(file){
+  var t = (file.type || "").toLowerCase(), n = (file.name || "").toLowerCase();
+  return t === "image/heic" || t === "image/heif" || /\.(heic|heif)$/.test(n);
+}
+function formErrEl(form){
+  var errEl = form.querySelector(".form-err");
+  if (!errEl){
+    errEl = document.createElement("p");
+    errEl.className = "form-err"; errEl.setAttribute("role", "alert"); errEl.hidden = true;
+    (form.querySelector(".consent") || form).insertAdjacentElement("beforebegin", errEl);
+  }
+  return errEl;
+}
+function showFormError(form, msg){ var e = formErrEl(form); e.textContent = msg; e.hidden = false; }
+
+function clearPhotos(form){
+  var a = photoArr(form); a.length = 0;
+  if (form._renderPhotos) form._renderPhotos();
+}
+
+function initPhotoField(formSel, fieldSel, inputSel, listSel){
+  var form = $(formSel); if (!form) return;
+  var input = $(inputSel), list = $(listSel), field = $(fieldSel);
+  if (!input || !list || !field) return;
+  var heic = field.querySelector(".photo-heic");
+  var arr = photoArr(form);
+
+  function render(){
+    list.innerHTML = "";
+    arr.forEach(function(p, idx){
+      var li = document.createElement("li");
+      var img = document.createElement("img"); img.src = p.data; img.alt = p.name || "";
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "photo-remove"; rm.textContent = "×";
+      rm.setAttribute("aria-label", tr("fPhotoRemove"));
+      rm.addEventListener("click", function(){ arr.splice(idx, 1); render(); });
+      li.appendChild(img); li.appendChild(rm); list.appendChild(li);
+    });
+  }
+  form._renderPhotos = render;
+
+  input.addEventListener("change", function(){
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = "";                              // позволяем выбрать тот же файл снова / добавить ещё
+    if (heic) heic.hidden = true;
+    (function next(i){
+      if (i >= files.length){ render(); return; }
+      var f = files[i];
+      if (isHeic(f)){ if (heic) heic.hidden = false; return next(i + 1); }
+      if (PHOTO_ALLOWED.indexOf((f.type || "").toLowerCase()) < 0){ showFormError(form, tr("errPhotoType")); return next(i + 1); }
+      if (f.size > PHOTO_MAX_BYTES){ showFormError(form, tr("errPhotoSize")); return next(i + 1); }
+      if (arr.length >= PHOTO_MAX){ showFormError(form, tr("errPhotoCount")); render(); return; }
+      var rd = new FileReader();
+      rd.onload = function(){ arr.push({ name: f.name, type: (f.type || "").toLowerCase(), data: String(rd.result) }); next(i + 1); };
+      rd.onerror = function(){ showFormError(form, tr("errPhotoRead")); next(i + 1); };
+      rd.readAsDataURL(f);
+    })(0);
   });
 }
+
+function revealPhotoFields(){
+  ["#f-photo-field", "#s-photo-field"].forEach(function(s){ var el = $(s); if (el) el.hidden = false; });
+}
+
+/* Поле загрузки показываем ТОЛЬКО после того, как сервер подтвердил поддержку
+   фото (doGet → features.photos). Одного ответа 200 на заявку недостаточно. */
+function probePhotoSupport(){
+  if (!ENDPOINT) return;
+  var ctl = ("AbortController" in window) ? new AbortController() : null;
+  var t = ctl ? setTimeout(function(){ ctl.abort(); }, 8000) : null;
+  fetch(ENDPOINT, { method: "GET", signal: ctl ? ctl.signal : undefined })
+    .then(function(r){ if (t) clearTimeout(t); return r.json(); })
+    .then(function(j){
+      if (j && j.features && j.features.photos === true){ photoSupport = true; revealPhotoFields(); }
+    }, function(){ if (t) clearTimeout(t); });
+}
+
+/* ---------- «Как нас найти»: подписанные снимки + лайтбокс ---------- */
+/* src подтверждённых снимков въезда и парковки появится, когда VISSA пришлёт
+   фото с правом использования. Пока src пустой — карточка скрыта. */
+var VENUE_SHOTS = [
+  { key: "facade",   src: "", capKey: "locFacade" },
+  { key: "entrance", src: "", capKey: "locEntrance" },
+  { key: "parking",  src: "", capKey: "locParking" }
+];
+function renderVenueShots(){
+  var host = $("#locateShots"); if (!host) return;
+  host.innerHTML = "";
+  VENUE_SHOTS.forEach(function(s){
+    if (!s.src) return;                            // пустые карточки скрыты
+    var li = document.createElement("li");
+    var fig = document.createElement("button");
+    fig.type = "button"; fig.className = "locate-card";
+    var img = document.createElement("img"); img.src = s.src; img.alt = tr(s.capKey); img.loading = "lazy";
+    var cap = document.createElement("span"); cap.className = "cap"; cap.textContent = tr(s.capKey);
+    fig.appendChild(img); fig.appendChild(cap);
+    fig.addEventListener("click", function(){ openLightbox(s.src, tr(s.capKey)); });
+    li.appendChild(fig); host.appendChild(li);
+  });
+}
+function openLightbox(src, cap){
+  var lb = $("#lightbox"); if (!lb) return;
+  $("#lbImg").src = src; $("#lbImg").alt = cap || ""; $("#lbCap").textContent = cap || "";
+  lb.hidden = false;
+}
+function closeLightbox(){ var lb = $("#lightbox"); if (lb){ lb.hidden = true; $("#lbImg").src = ""; } }
 
 function requireFields(el, T){
   var name = el.namedItem("name"), phone = el.namedItem("phone"), consent = el.namedItem("consent");
@@ -2824,6 +3071,19 @@ var bootTab = location.hash.slice(1);
 if (TAB_IDS.indexOf(bootTab) >= 0) showTab(bootTab, true, { instant: true });
 else showTab("about", false, { silent: true });
 syncPrivacyLinks();
+
+/* Фото в заявке, блок «Как нас найти», лайтбокс. */
+initPhotoField("#form", "#f-photo-field", "#f-photos", "#f-photo-list");
+initPhotoField("#sheetForm", "#s-photo-field", "#s-photos", "#s-photo-list");
+renderVenueShots();
+probePhotoSupport();
+(function(){
+  var lb = $("#lightbox"); if (!lb) return;
+  var close = $("#lbClose");
+  if (close) close.addEventListener("click", closeLightbox);
+  lb.addEventListener("click", function(e){ if (e.target === lb) closeLightbox(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !lb.hidden) closeLightbox(); });
+})();
 
 /* Приход со страницы услуги: ?service=<slug> — открываем вкладку «Контакты»
    и подставляем услугу в форму (без всплывающего окна). */
