@@ -935,10 +935,10 @@ var SERVICES = [
 var INTRO = { t0:0, t1:1.9 };
 var OUTRO = { t0:26.8, t1:30.16 };
 
-/* Полный каталог услуг (13) для выпадающего списка формы и предвыбора
+/* Полный каталог услуг (14) для выпадающего списка формы и предвыбора
    услуги при переходе со страницы услуги (?service=<slug>). Первые 9 совпадают
    по порядку с SERVICES/I18N.services (у них есть кадры-биты и подробности),
-   остальные 4 — отдельные страницы в каталоге. Значения option — локализованные
+   остальные 5 — отдельные страницы в каталоге. Значения option — локализованные
    названия (их же читает письмо заявки), data-slug связывает со страницей. */
 var SERVICE_CATALOG = [
   { slug:"tehniceskoe-obsluzhivanie", lv:"Tehniskā apkope", ru:"Техническое обслуживание", en:"Scheduled maintenance" },
@@ -953,7 +953,8 @@ var SERVICE_CATALOG = [
   { slug:"shinomontazh-balansirovka", lv:"Riepu montāža un disku balansēšana", ru:"Шиномонтаж и балансировка", en:"Tyre fitting and balancing" },
   { slug:"diagnostika", lv:"Profesionāla diagnostika", ru:"Профессиональная диагностика", en:"Professional diagnostics" },
   { slug:"chistka-vpuska", lv:"Ieplūdes sistēmas tīrīšana", ru:"Чистка впуска", en:"Intake cleaning" },
-  { slug:"chiptuning", lv:"Chiptuning", ru:"Чип-тюнинг", en:"Chip tuning" }
+  { slug:"chiptuning", lv:"Chiptuning", ru:"Чип-тюнинг", en:"Chip tuning" },
+  { slug:"ustanovka-dop-oborudovaniya", lv:"Papildaprīkojuma uzstādīšana", ru:"Установка доп. оборудования", en:"Extra equipment installation" }
 ];
 
 /* Кадры идут равномерно через весь блок, без замираний и прилипаний.
@@ -963,7 +964,7 @@ var PX_PER_FRAME = 18;
 
 var I18N = {
 lv:{
-  nav:[["#about","Par mums"],["services/","Pakalpojumi"],["works/","Mūsu darbi"],["#reviews","Atsauksmes"],["#contact","Kontakti"]],
+  nav:[["#about","Par mums"],["services/","Pakalpojumi"],["#reviews","Atsauksmes"],["#contact","Kontakti"]],
   scrollHint:"Ritiniet",
   heroEyebrow:"Gaujas iela 9c · Rīga · Čiekurkalns",
   heroTitle:"Uzticams autoserviss",
@@ -1067,7 +1068,7 @@ lv:{
   privacyHtml:"<p>Šī ir sagatave, kas uzņēmumam jāpārskata un jāapstiprina. Aizpildiet vietas, kas iezīmētas ar <span class='ph'>[...]</span>.</p><h3>Pārzinis</h3><p>SIA LAT TEAM, reģ. Nr. LV45403058328, Gaujas iela 9c, Rīga, LV-1026. Tālrunis: +371 20 444 844.</p><h3>Kādus datus apstrādājam</h3><p>Aizpildot pieteikuma formu, jūs iesniedzat: vārdu, tālruņa numuru un, ja norādāt, automašīnas datus, vēlamo datumu, pakalpojumu un ziņojuma tekstu.</p><h3>Apstrādes mērķis un pamats</h3><p>Datus izmantojam tikai jūsu pieteikuma apstrādei un saziņai ar jums. Tiesiskais pamats — jūsu piekrišana un pasākumi pirms līguma noslēgšanas.</p><h3>Saņēmēji</h3><p>Pieteikums tiek nosūtīts un glabāts, izmantojot Google pakalpojumus (Google Apps Script, Sheets, Drive). Datus trešajām personām mārketingam nenododam.</p><h3>Glabāšanas termiņš</h3><p>Datus glabājam <span class='ph'>[termiņš jānorāda uzņēmumam]</span> un pēc tam dzēšam.</p><h3>Jūsu tiesības</h3><ul><li>piekļūt saviem datiem un tos labot;</li><li>prasīt dzēšanu vai apstrādes ierobežošanu;</li><li>jebkurā laikā atsaukt piekrišanu;</li><li>iesniegt sūdzību Datu valsts inspekcijā (<a href='https://www.dvi.gov.lv' target='_blank' rel='noopener'>www.dvi.gov.lv</a>).</li></ul><p>Jautājumiem par datiem: <span class='ph'>[kontakts jānorāda]</span>.</p>"
 },
 ru:{
-  nav:[["#about","О нас"],["services/","Услуги"],["works/","Наши работы"],["#reviews","Отзывы"],["#contact","Контакты"]],
+  nav:[["#about","О нас"],["services/","Услуги"],["#reviews","Отзывы"],["#contact","Контакты"]],
   scrollHint:"Листайте",
   heroEyebrow:"Gaujas iela 9c · Рига · Чиекуркалнс",
   heroTitle:"Надёжный автосервис",
@@ -1171,7 +1172,7 @@ ru:{
   privacyHtml:"<p>Это черновик, который компания должна проверить и утвердить. Заполните места, отмеченные <span class='ph'>[...]</span>.</p><h3>Оператор данных</h3><p>SIA LAT TEAM, рег. № LV45403058328, Gaujas iela 9c, Рига, LV-1026. Телефон: +371 20 444 844.</p><h3>Какие данные обрабатываем</h3><p>При заполнении формы вы указываете: имя, номер телефона и, по желанию, данные автомобиля, желаемую дату, услугу и текст сообщения.</p><h3>Цель и основание обработки</h3><p>Данные используются только для обработки вашей заявки и связи с вами. Правовое основание — ваше согласие и действия перед заключением договора.</p><h3>Получатели</h3><p>Заявка отправляется и хранится с использованием сервисов Google (Google Apps Script, Sheets, Drive). Третьим лицам в маркетинговых целях данные не передаются.</p><h3>Срок хранения</h3><p>Данные хранятся <span class='ph'>[срок укажет компания]</span>, затем удаляются.</p><h3>Ваши права</h3><ul><li>доступ к своим данным и их исправление;</li><li>удаление или ограничение обработки;</li><li>отзыв согласия в любой момент;</li><li>жалоба в Инспекцию данных Латвии (<a href='https://www.dvi.gov.lv' target='_blank' rel='noopener'>www.dvi.gov.lv</a>).</li></ul><p>По вопросам о данных: <span class='ph'>[контакт укажет компания]</span>.</p>"
 },
 en:{
-  nav:[["#about","About"],["services/","Services"],["works/","Our work"],["#reviews","Reviews"],["#contact","Contact"]],
+  nav:[["#about","About"],["services/","Services"],["#reviews","Reviews"],["#contact","Contact"]],
   scrollHint:"Scroll",
   heroEyebrow:"Gaujas iela 9c · Riga · Čiekurkalns",
   heroTitle:"A car service you can trust",

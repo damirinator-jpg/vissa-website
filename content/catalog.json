@@ -501,6 +501,44 @@
           "Stage 3 — over 35% more"
         ]
       }
+    },
+    {
+      "slug": "ustanovka-dop-oborudovaniya",
+      "oldUrl": "",
+      "cat": "equip",
+      "lv": {
+        "name": "Papildaprīkojuma uzstādīšana",
+        "lead": "Papildaprīkojuma uzstādīšana un auto individualizācija: atsperu maiņa un pazemināšana, komponenšu montāža ar kvalitatīvām, laika pārbaudītām detaļām.",
+        "works": [
+          "Papildaprīkojuma uzstādīšana",
+          "Atsperu maiņa un balstiekārtas pazemināšana",
+          "Komponenšu montāža un pieskaņošana",
+          "Tikai kvalitatīvas, laika pārbaudītas detaļas",
+          "Garantija darbam un detaļām"
+        ]
+      },
+      "ru": {
+        "name": "Установка доп. оборудования",
+        "lead": "Установка дополнительного оборудования и доработка авто: замена и занижение пружин, монтаж компонентов с качественными, проверенными годами запчастями.",
+        "works": [
+          "Установка дополнительного оборудования",
+          "Замена пружин и занижение подвески",
+          "Монтаж и настройка компонентов",
+          "Только качественные, проверенные годами запчасти",
+          "Гарантия на работу и запчасти"
+        ]
+      },
+      "en": {
+        "name": "Extra equipment installation",
+        "lead": "Fitting extra equipment and tailoring the car: spring replacement and lowering, component installation with quality, time-proven parts.",
+        "works": [
+          "Extra equipment installation",
+          "Spring replacement and suspension lowering",
+          "Component fitting and setup",
+          "Only quality, time-proven parts",
+          "Warranty on labour and parts"
+        ]
+      }
     }
   ],
   "cases": [
@@ -3240,7 +3278,7 @@
     {
       "slug": "bmw-f31-dooborudovanie",
       "oldUrl": "/cases/bmw-f31-dooborudovanie",
-      "service": "",
+      "service": "ustanovka-dop-oborudovaniya",
       "cat": "equip",
       "photos": [
         {
@@ -3876,7 +3914,7 @@
     {
       "slug": "bmw-e92-dooborudovanie",
       "oldUrl": "/cases/bmw-e92-dooborudovanie",
-      "service": "",
+      "service": "ustanovka-dop-oborudovaniya",
       "cat": "equip",
       "photos": [
         {
