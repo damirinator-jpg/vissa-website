@@ -392,8 +392,6 @@ def service_page(s):
     rev = ""
     if s.get("review"):
         rev = f'<p class="rev-note">{e(s["review"])}</p>'
-    is_body = s.get("cat") == "body"
-    price_label = UI["estimate"] if is_body else UI["priceAsk"]
     body = head(names, leads, f"services/{slug}/", prefix)
     body += header(prefix, "services")
     body += f"""<main><div class="wrap">
@@ -410,7 +408,6 @@ def service_page(s):
     <div class="panel">
       <div class="btns" style="margin-top:0;flex-direction:column;align-items:stretch">
         <a class="btn btn-primary" href="{book_href(prefix, slug)}">{tri(UI['book'])}</a>
-        <a class="btn" href="{book_href(prefix, slug)}">{tri(price_label)}</a>
       </div>
       <p style="color:var(--mut);font-size:.84rem;margin-top:1rem">{tri({'lv':'Pierakstam zvanot vai pa formu. Atzvanīsim un saskaņosim laiku.','ru':'Запись по телефону или через форму. Перезвоним и согласуем время.','en':'Book by phone or via the form. We will call back and agree a time.'})}</p>
       <p style="margin-top:.8rem"><a href="tel:+37120444844" style="color:var(--amber);text-decoration:none;font-weight:600">+371 20 444 844</a></p>
