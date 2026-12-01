@@ -169,7 +169,7 @@ cp -R frames dist/frames
 cp -R assets dist/assets
 touch dist/.nojekyll
 
-# Статические страницы «Услуги» и «Наши работы» из content/catalog.json.
+# Статические страницы «Услуги» (с примерами работ внутри) из content/catalog.json.
 # Каждая — самостоятельный документ со своим <title>/description/canonical.
 # Возвращает список путей подстраниц (для sitemap).
 SUBPAGES=""

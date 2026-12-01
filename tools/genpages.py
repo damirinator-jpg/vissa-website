@@ -53,7 +53,8 @@ UI = {
   "priceAsk":{"lv": "Precizēt cenu","ru": "Уточнить стоимость","en": "Ask the price"},
   "estimate":{"lv": "Pieprasīt iepriekšēju novērtējumu","ru": "Запросить предварительную оценку","en": "Request an estimate"},
   "whatIncl":{"lv": "Ko ietver",   "ru": "Что входит",    "en": "What's included"},
-  "related": {"lv": "Piemēri no mūsu darbiem","ru": "Примеры из наших работ","en": "Examples from our work"},
+  "related": {"lv": "Mūsu darbu piemēri","ru": "Примеры наших работ","en": "Examples of our work"},
+  "relatedLead": {"lv": "Reāli šī pakalpojuma darbi VISSA servisā.","ru": "Реальные работы по этой услуге в сервисе VISSA.","en": "Real jobs for this service at VISSA."},
   "allSvc":  {"lv": "Visi pakalpojumi","ru": "Все услуги","en": "All services"},
   "svcLead": {"lv": "Pilns pakalpojumu klāsts jebkuras markas auto. Izvēlieties virzienu — tajā redzēsiet, ko tas ietver, un varēsiet pieteikties.",
               "ru": "Полный набор услуг для авто любой марки. Выберите направление — внутри видно, что входит, и можно записаться.",
@@ -144,7 +145,6 @@ def header(prefix, active):
     <nav class="nav" aria-label="VISSA">
       {navlink("home", prefix, False)}
       {navlink("services", prefix+"services/", active=="services")}
-      {navlink("works", prefix+"works/", active=="works")}
       {navlink("contact", prefix+"#contact", False)}
     </nav>
     <div class="langs" role="group" aria-label="Valoda / Язык / Language">
@@ -157,7 +157,6 @@ def header(prefix, active):
   <nav class="mnav" aria-label="VISSA">
     {navlink("home", prefix, False)}
     {navlink("services", prefix+"services/", active=="services")}
-    {navlink("works", prefix+"works/", active=="works")}
     {navlink("contact", prefix+"#contact", False)}
   </nav>
 </header>
@@ -169,7 +168,6 @@ def footer(prefix):
     <div><strong>VISSA Autoserviss</strong><br><span class="mut">{tri(UI["addr"])} · {tri(UI["hours"])}</span></div>
     <div class="ft-links">
       <a href="{prefix}services/">{tri(UI["services"])}</a>
-      <a href="{prefix}works/">{tri(UI["works"])}</a>
       <a href="{prefix}#contact">{tri(UI["contact"])}</a>
       <a href="tel:+37120444844">+371 20 444 844</a>
     </div>
@@ -274,6 +272,18 @@ ul.works li:before{content:"";position:absolute;left:0;top:1.05rem;width:7px;hei
 .gal figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .gal img{width:100%;height:auto}
 .gal figcaption{padding:.6rem .9rem;color:var(--mut);font-size:.82rem}
+/* service-page examples */
+.examples{margin-top:2.8rem}
+.examples>h2{font-size:1.3rem;color:var(--amber-lite);font-family:"Exo 2",Arial,sans-serif;margin:0}
+.examples .ex-lead{color:var(--mut);font-size:.9rem;margin:.4rem 0 0}
+.ex-list{display:flex;flex-direction:column;gap:1.4rem;margin-top:1.4rem}
+.ex{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:1.2rem 1.2rem 1.4rem}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin-bottom:.2rem}
+.ex-head .car{font-family:"Exo 2",Arial,sans-serif;font-weight:700;font-size:1.08rem}
+.ex-head .kind{color:var(--amber);font-size:.86rem}
+.ex .gal{margin-top:1rem}
+.ex .gal figure{background:#0c0b0a}
+.ex-info{margin-top:1.1rem}
 /* footer */
 .ft{flex-shrink:0;border-top:1px solid var(--line);background:rgba(8,8,10,.6);margin-top:3rem}
 .ft-in{max-width:1120px;margin:0 auto;padding:1.6rem 20px;display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:space-between;align-items:center;font-size:.9rem}
@@ -361,16 +371,23 @@ def service_page(s):
     rel = [c for c in CASES if c["service"] == slug]
     rel_html = ""
     if rel:
-        cards = ""
+        items = ""
         for c in rel:
-            ph = c["photos"][0]["src"]
-            cards += f"""<a class="wcard" href="{prefix}works/{c['slug']}/">
-  <div class="ph"><img src="{prefix}{ph}" alt="{e(c['lv']['title'])}" loading="lazy"></div>
-  <div class="meta"><div class="car">{e(c['lv']['car'])}</div><div class="kind">{tri({l:(c[l].get('kind') or (c[l]['works'][0] if c[l].get('works') else '')) for l in LANGS})}</div></div>
-</a>"""
-        rel_html = f"""<section style="margin-top:2.4rem">
-  <h2 style="font-size:1.2rem;color:var(--amber-lite)">{tri(UI['related'])}</h2>
-  <div class="wgrid">{cards}</div>
+            gal = ""
+            for pimg in c["photos"]:
+                cap = {l: pimg.get(l, pimg.get("lv", "")) for l in LANGS}
+                alt = e(c["lv"]["title"] + " — " + cap["lv"])
+                gal += f'<figure><img src="{prefix}{pimg["src"]}" alt="{alt}" loading="lazy"><figcaption>{tri(cap)}</figcaption></figure>'
+            kind = tri({l: (c[l].get('kind') or (c[l]['works'][0] if c[l].get('works') else '')) for l in LANGS})
+            items += f"""<article class="ex">
+  <div class="ex-head"><span class="car">{e(c['lv']['car'])}</span><span class="kind">{kind}</span></div>
+  <div class="gal">{gal}</div>
+  <div class="ex-info">{detail_blocks(c)}</div>
+</article>"""
+        rel_html = f"""<section class="examples">
+  <h2>{tri(UI['related'])}</h2>
+  <p class="ex-lead">{tri(UI['relatedLead'])}</p>
+  <div class="ex-list">{items}</div>
 </section>"""
     rev = ""
     if s.get("review"):
@@ -406,79 +423,30 @@ def service_page(s):
     write(["services", slug], body)
     urls.append(f"services/{slug}/")
 
-# ---------- /works/ ----------
-def works_index():
-    prefix = "../"
-    fbtns = ""
-    for f in FILTERS:
-        pressed = 'true' if f["key"]=="all" else 'false'
-        fbtns += f'<button type="button" data-filter="{f["key"]}" aria-pressed="{pressed}">{tri({l:f[l] for l in LANGS})}</button>'
-    cards = ""
-    for c in CASES:
-        ph = c["photos"][0]["src"]
-        cards += f"""<a class="wcard" data-cat="{c['cat']}" href="{prefix}works/{c['slug']}/">
-  <div class="ph"><img src="{prefix}{ph}" alt="{e(c['lv']['title'])}" loading="lazy"></div>
-  <div class="meta"><div class="car">{e(c['lv']['car'])}</div><div class="kind">{tri({l:(c[l].get('kind') or (c[l]['works'][0] if c[l].get('works') else '')) for l in LANGS})}</div></div>
-</a>"""
-    body = head(UI["metaTitleWorks"],
-                {'lv':'Reāli VISSA servisa darbi: virsbūve, dzinējs, bremzes, detailings.',
-                 'ru':'Реальные работы сервиса VISSA: кузов, двигатель, тормоза, детейлинг.',
-                 'en':'Real jobs at VISSA: body, engine, brakes, detailing.'},
-                "works/", prefix)
-    body += header(prefix, "works")
-    body += f"""<main><div class="wrap">
-  <nav class="crumbs"><a href="{prefix}">{tri(UI['home'])}</a> · {tri(UI['works'])}</nav>
-  <p class="eyebrow">{tri(UI['works'])}</p>
-  <h1 class="page">{tri({'lv':'Mūsu darbi','ru':'Наши работы','en':'Our work'})}</h1>
-  <p class="lead">{tri(UI['worksLead'])}</p>
-  <div class="filters" role="group">{fbtns}</div>
-  <div class="wgrid">{cards}</div>
-</div></main>"""
-    body += footer(prefix)
-    write(["works"], body)
-    urls.append("works/")
+# ---------- redirects со старых /works/ на услуги ----------
+def _redirect_html(target_rel, canon_path):
+    """Статичная заглушка-редирект (meta refresh + canonical). В sitemap не идёт."""
+    canon = (BASE + canon_path) if (BASE and canon_path) else ""
+    ctag = ('<link rel="canonical" href="%s">' % e(canon)) if canon else ""
+    return (
+        '<!doctype html><html lang="lv"><head><meta charset="utf-8">'
+        '<meta name="robots" content="noindex,follow">'
+        '<meta http-equiv="refresh" content="0; url=%s">%s'
+        '<title>VISSA Autoserviss</title></head>'
+        '<body><p>Раздел «Наши работы» переехал в услуги. '
+        '<a href="%s">Перейти</a>.</p></body></html>' % (e(target_rel), ctag, e(target_rel))
+    )
 
-# ---------- /works/<slug>/ ----------
-def case_page(c):
-    prefix = "../../"
-    slug = c["slug"]
-    titles = {l: c[l]["title"] for l in LANGS}
-    svc = SVC_BY_SLUG.get(c["service"])
-    gal = ""
-    for p in c["photos"]:
-        cap = {l: p.get(l, p.get("lv","")) for l in LANGS}
-        # alt включает подпись (напр. «Pirms»/«Pēc»), чтобы скринридер различал
-        # несколько фото одной работы, а не читал один и тот же заголовок
-        alt = e(c["lv"]["title"] + " — " + cap["lv"])
-        gal += f'<figure><img src="{prefix}{p["src"]}" alt="{alt}" loading="lazy"><figcaption>{tri(cap)}</figcaption></figure>'
-    svc_link = ""
-    if svc:
-        svc_link = f'<a class="btn" href="{prefix}services/{svc["slug"]}/">{tri({l:svc[l]["name"] for l in LANGS})}</a>'
-    body = head(titles,
-                {l: (c[l]["car"] + " — " + (c[l].get("kind") or (c[l]["works"][0] if c[l].get("works") else "")) + ". VISSA Autoserviss, Rīga.") for l in LANGS},
-                f"works/{slug}/", prefix)
-    body += header(prefix, "works")
-    body += f"""<main><div class="wrap">
-  <nav class="crumbs"><a href="{prefix}">{tri(UI['home'])}</a> · <a href="{prefix}works/">{tri(UI['works'])}</a> · {tri(titles)}</nav>
-  <h1 class="page">{tri(titles)}</h1>
-  <div class="detail">
-    <div>
-      <div class="gal">{gal}</div>
-    </div>
-    <div class="panel">
-      <h2>{tri(UI['whatIncl'])}</h2>
-      {detail_blocks(c)}
-      <div class="btns" style="flex-direction:column;align-items:stretch">
-        <a class="btn btn-primary" href="{book_href(prefix, c['service'])}">{tri(UI['book'])}</a>
-        {svc_link}
-      </div>
-    </div>
-  </div>
-  <p style="margin-top:2rem"><a href="{prefix}works/" style="color:var(--mut);text-decoration:none">{tri(UI['backWorks'])}</a></p>
-</div></main>"""
-    body += footer(prefix)
-    write(["works", slug], body)
-    urls.append(f"works/{slug}/")
+def works_redirects():
+    """Старый раздел убран: /works/ -> /services/, /works/<slug>/ -> услуга кейса.
+    Пишем заглушки-редиректы, чтобы старые ссылки не вели в 404. В sitemap их нет."""
+    write(["works"], _redirect_html("../services/", "services/"))
+    for c in CASES:
+        svc = SVC_BY_SLUG.get(c["service"])
+        target = ("../../services/%s/" % svc["slug"]) if svc else "../../services/"
+        canon = ("services/%s/" % svc["slug"]) if svc else "services/"
+        write(["works", c["slug"]], _redirect_html(target, canon))
+
 
 def _minify(code, tool, ext):
     """Прогоняем общий CSS/JS подстраниц через clean-css/terser (как build.sh).
@@ -538,9 +506,7 @@ def main():
     services_index()
     for s in SVC:
         service_page(s)
-    works_index()
-    for c in CASES:
-        case_page(c)
+    works_redirects()
     privacy_page()
     for u in urls:
         print(u)
