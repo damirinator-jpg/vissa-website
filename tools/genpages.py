@@ -393,7 +393,10 @@ def case_page(c):
     gal = ""
     for p in c["photos"]:
         cap = {l: p.get(l, p.get("lv","")) for l in LANGS}
-        gal += f'<figure><img src="{prefix}{p["src"]}" alt="{e(c["lv"]["title"])}" loading="lazy"><figcaption>{tri(cap)}</figcaption></figure>'
+        # alt включает подпись (напр. «Pirms»/«Pēc»), чтобы скринридер различал
+        # несколько фото одной работы, а не читал один и тот же заголовок
+        alt = e(c["lv"]["title"] + " — " + cap["lv"])
+        gal += f'<figure><img src="{prefix}{p["src"]}" alt="{alt}" loading="lazy"><figcaption>{tri(cap)}</figcaption></figure>'
     works = {l: c[l]["works"] for l in LANGS}
     svc_link = ""
     if svc:
