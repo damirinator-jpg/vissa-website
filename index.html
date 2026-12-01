@@ -69,7 +69,7 @@ img{max-width:100%}
 .hdr .wrap{display:flex;align-items:center;gap:1rem;height:100%}
 .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;flex:0 0 auto}
 .brand img{height:26px;width:auto;display:block}
-.nav{display:flex;gap:1.6rem;margin-left:auto}
+.nav{display:none}  /* пункты меню свёрнуты в кнопку на всех ширинах */
 .nav a{
   font-family:var(--display);font-size:.78rem;font-weight:600;letter-spacing:.11em;
   text-transform:uppercase;text-decoration:none;color:var(--fg);opacity:.74;
@@ -77,7 +77,6 @@ img{max-width:100%}
 }
 .nav a:hover{opacity:1;color:var(--amber)}
 .hdr-right{display:flex;align-items:center;gap:.55rem;margin-left:auto}
-.nav + .hdr-right{margin-left:0}
 .lang{display:flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden}
 .lang button{
   appearance:none;background:none;border:0;cursor:pointer;color:var(--fg);
@@ -102,7 +101,7 @@ img{max-width:100%}
 .btn:hover .pin-ico,.btn:focus-visible .pin-ico{animation:pinBounce .55s ease}
 @keyframes pinBounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}70%{transform:translateY(-1.5px)}}
 @media (prefers-reduced-motion:reduce){.btn:hover .pin-ico,.btn:focus-visible .pin-ico{animation:none}}
-.menu-btn{display:none;appearance:none;background:none;border:1px solid var(--line-2);border-radius:999px;width:38px;height:38px;cursor:pointer;color:var(--fg);align-items:center;justify-content:center}
+.menu-btn{display:flex;appearance:none;background:none;border:1px solid var(--line-2);border-radius:999px;width:38px;height:38px;cursor:pointer;color:var(--fg);align-items:center;justify-content:center}
 .menu-btn svg{width:19px;height:19px}
 .mobile-nav{display:none;position:fixed;inset:calc(var(--sat) + var(--hdr)) 0 auto 0;z-index:49;background:rgba(8,8,10,.98);border-bottom:1px solid var(--line);padding:.6rem 0 1.1rem}
 .mobile-nav.open{display:block}
@@ -518,9 +517,6 @@ body.sheet-open{overflow:hidden}
   .reviews{grid-template-columns:1fr 1fr}
   .rail{display:none}
 }
-@media (max-width:860px){
-  .hdr .btn-phone{display:none}
-}
 @media (max-width:700px){
   .stats{grid-template-columns:1fr 1fr}
   .reviews{grid-template-columns:1fr}
@@ -626,7 +622,6 @@ body.sheet-open{overflow:hidden}
         <button type="button" data-lang="ru">RU</button>
         <button type="button" data-lang="en">EN</button>
       </div>
-      <a class="btn btn-amber btn-sm btn-phone" href="tel:+37120444844">+371 20444844</a>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke-dasharray="28"><path d="M9.5 5c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="28;0"/></path><path stroke-dashoffset="28" d="M9.5 12c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.4s" to="0"/></path><path stroke-dashoffset="28" d="M9.5 19c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1s" dur="0.4s" to="0"/></path></g><g stroke-dasharray="12" stroke-dashoffset="12"><path d="M3.5 5c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.3s" dur="0.2s" to="0"/></path><path d="M3.5 12c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.2s" to="0"/></path><path d="M3.5 19c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1.3s" dur="0.2s" to="0"/></path></g></svg>
       </button>
@@ -2227,12 +2222,23 @@ $("#lang").addEventListener("click", function(e){
 });
 
 var menuBtn = $("#menuBtn");
-menuBtn.addEventListener("click", function(){
+function closeMenu(){ mnavEl.classList.remove("open"); menuBtn.setAttribute("aria-expanded","false"); }
+menuBtn.addEventListener("click", function(e){
+  e.stopPropagation();
   var open = mnavEl.classList.toggle("open");
   menuBtn.setAttribute("aria-expanded", String(open));
 });
 mnavEl.addEventListener("click", function(e){
-  if (e.target.tagName === "A"){ mnavEl.classList.remove("open"); menuBtn.setAttribute("aria-expanded","false"); }
+  if (e.target.tagName === "A"){ closeMenu(); }
+});
+// закрытие панели: клик вне её и по Esc (важно на десктопе)
+document.addEventListener("click", function(e){
+  if (!mnavEl.classList.contains("open")) return;
+  if (mnavEl.contains(e.target) || menuBtn.contains(e.target)) return;
+  closeMenu();
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && mnavEl.classList.contains("open")){ closeMenu(); menuBtn.focus(); }
 });
 
 document.addEventListener("click", function(e){
