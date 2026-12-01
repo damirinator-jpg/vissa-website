@@ -2154,13 +2154,19 @@ function paintNow(){ sizeCanvas(); paint(curFrame); }
 
 var yTarget = 0, yCur = 0, yPrev = 0, loopId = 0;
 
+/* Доля, на которую положение ролика yCur догоняет цель yTarget за один кадр.
+   Меньше — мягче разгон и, главное, плавнее «докат» и остановка, когда
+   пользователь перестаёт листать (каждый следующий шаг меньше предыдущего,
+   поэтому движение само затухает). 0.09 — ещё мягче: докат длиннее и остановка почти незаметная. */
+var SMOOTH_FACTOR = 0.09;
+
 /* Прокрутка догоняется плавно, а не прыгает: один щелчок колеса проигрывается
    за несколько кадров анимации, а не скачком. */
 function frameLoop(){
   loopId = 0;
   var d = yTarget - yCur;
-  if (Math.abs(d) < 0.4){ yCur = yTarget; applyProgress(yCur, false); return; }
-  yCur += d * 0.25;
+  if (Math.abs(d) < 0.25){ yCur = yTarget; applyProgress(yCur, false); return; }
+  yCur += d * SMOOTH_FACTOR;
   applyProgress(yCur, false);
   loopId = requestAnimationFrame(frameLoop);
 }
