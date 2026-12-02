@@ -2126,10 +2126,18 @@ function cacheBeats(){
   }
 }
 
+/* Метрики сцены меняются только при ресайзе/смене ориентации, а не во время
+   прокрутки. Раньше их считали на КАЖДОЕ событие scroll — вместе с
+   getComputedStyle это заставляло браузер пересчитывать лейаут в самом горячем
+   месте и на телефоне давало рывки. Теперь считаем один раз и кешируем. */
+var stageM = null;
+function invalidateStage(){ stageM = null; }
 function stageMetrics(){
+  if (stageM) return stageM;
   var top = stage.getBoundingClientRect().top + window.pageYOffset;
   var vp = sticky.offsetHeight;
-  return { top: top, span: Math.max(1, stage.offsetHeight - vp), stickTop: parseFloat(getComputedStyle(sticky).top) || 0 };
+  stageM = { top: top, span: Math.max(1, stage.offsetHeight - vp), stickTop: parseFloat(getComputedStyle(sticky).top) || 0 };
+  return stageM;
 }
 
 function clamp01(x){ return x < 0 ? 0 : (x > 1 ? 1 : x); }
@@ -3117,6 +3125,7 @@ function layout(){
   buildBeats();
   stage.style.height = (TOTAL_PX + sticky.offsetHeight) + "px";
   sizeCanvas();
+  invalidateStage();
   onScroll(true);
 }
 
@@ -3179,6 +3188,12 @@ if (!reduced){
     if (document.visibilityState === "visible") onScroll(true);
   });
   window.addEventListener("resize", function(){ layout(); lastDrawn = -1; paint(curFrame); });
+  // На телефоне свёртка адресной строки меняет высоту вьюпорта, но не всегда
+  // шлёт "resize". Ловим это через visualViewport и пересчитываем метрики —
+  // без этого после пряток панели браузера проматка кадров уезжала бы.
+  if (window.visualViewport){
+    window.visualViewport.addEventListener("resize", function(){ invalidateStage(); onScroll(true); });
+  }
   if (window.ResizeObserver) new ResizeObserver(function(){ sizeCanvas(); paint(curFrame); }).observe($("#media"));
   preload();
   // Страховка: не держим экран загрузки вечно, если сеть зависла на кадре.
