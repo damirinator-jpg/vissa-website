@@ -2351,7 +2351,8 @@ function renderTabs(){
   var svcItem = null;
   for (var j = 0; j < T.nav.length; j++){ if (T.nav[j][0].indexOf("services") >= 0){ svcItem = T.nav[j]; break; } }
   var svcLabel = svcItem ? svcItem[1] : "Services";
-  // «Услуги» — не вкладка-панель, а кнопка-переход к секции услуг (ролик выше)
+  // «Услуги» — не вкладка-панель, а переход на страницу каталога /services/
+  // (язык берётся из localStorage vissa.lang, общего с подстраницами)
   var svcBtn = '<button type="button" class="tab-goto" data-goto="services"' +
                ' data-label="' + esc(svcLabel) + '">' + esc(svcLabel) + '</button>';
   var btns = NAV_TAB_IDS.map(function(id){
@@ -2393,7 +2394,7 @@ function showTab(id, scroll, opts){
 
 document.addEventListener("click", function(e){
   var g = e.target.closest ? e.target.closest("[data-goto]") : null;
-  if (g){ e.preventDefault(); if (g.dataset.goto === "services") scrollToBeat(1); return; }
+  if (g){ e.preventDefault(); if (g.dataset.goto === "services") location.assign("services/"); return; }
   var b = e.target.closest ? e.target.closest("[data-tab]") : null;
   if (!b) return;
   e.preventDefault();
