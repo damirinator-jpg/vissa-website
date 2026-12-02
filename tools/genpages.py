@@ -50,6 +50,7 @@ UI = {
   "works":   {"lv": "Mūsu darbi",  "ru": "Наши работы",   "en": "Our work"},
   "contact": {"lv": "Kontakti",    "ru": "Контакты",      "en": "Contacts"},
   "book":    {"lv": "Pieteikties", "ru": "Записаться",    "en": "Book"},
+  "cardMore":{"lv": "Uzzināt vairāk", "ru": "Подробнее",  "en": "Learn more"},
   "priceAsk":{"lv": "Precizēt cenu","ru": "Уточнить стоимость","en": "Ask the price"},
   "estimate":{"lv": "Pieprasīt iepriekšēju novērtējumu","ru": "Запросить предварительную оценку","en": "Request an estimate"},
   "whatIncl":{"lv": "Ko ietver",   "ru": "Что входит",    "en": "What's included"},
@@ -147,6 +148,10 @@ def header(prefix, active):
       {navlink("services", prefix+"services/", active=="services")}
       {navlink("contact", prefix+"#contact", False)}
     </nav>
+    <div class="hd-contact">
+      <a class="hd-tel" href="tel:+37120444844">+371 20 444 844</a>
+      <span class="hd-hours mut">{tri(UI["hours"])}</span>
+    </div>
     <div class="langs" role="group" aria-label="Valoda / Язык / Language">
       <button type="button" data-set="lv">LV</button>
       <button type="button" data-set="ru">RU</button>
@@ -199,6 +204,12 @@ h1,h2,h3{font-family:"Exo 2",system-ui,Arial,sans-serif;font-weight:700;letter-s
 .langs{display:flex;gap:.25rem;margin-left:.4rem}
 .langs button{background:transparent;border:1px solid var(--line);color:var(--mut);font:600 .72rem/1 "Exo 2",Arial,sans-serif;padding:.35rem .5rem;border-radius:7px;cursor:pointer;letter-spacing:.06em}
 .langs button[aria-pressed="true"]{color:var(--amber-ink);background:var(--amber);border-color:var(--amber)}
+.hd-contact{display:flex;align-items:center;gap:.5rem;margin-left:1.1rem}
+.hd-tel{font-family:"Exo 2",Arial,sans-serif;font-weight:700;font-size:.86rem;color:var(--amber);text-decoration:none;white-space:nowrap;letter-spacing:.01em}
+.hd-tel:hover{color:var(--amber-lite)}
+.hd-hours{color:var(--mut);font-size:.76rem;white-space:nowrap}
+@media(max-width:1040px){.hd-hours{display:none}}
+@media(max-width:760px){.hd-contact{display:none}}
 .burger{display:none;margin-left:.3rem;background:none;border:0;cursor:pointer;flex-direction:column;gap:5px;padding:6px}
 .burger span{width:22px;height:2px;background:var(--fg);display:block}
 .mnav{display:none;flex-direction:column;border-top:1px solid var(--line);background:rgba(8,8,10,.98)}
@@ -218,7 +229,7 @@ h1.page{font-size:clamp(1.9rem,5vw,2.9rem);margin:.2rem 0 .5rem}
 .scard{display:flex;flex-direction:column;gap:.5rem;padding:1.2rem 1.2rem 1.3rem;background:linear-gradient(180deg,var(--card),#100E0C);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
 .scard:hover{border-color:rgba(246,164,41,.5);transform:translateY(-2px)}
 .scard h3{margin:0;font-size:1.08rem}
-.scard p{margin:0;color:var(--mut);font-size:.88rem}
+.scard p{margin:0;color:#C6C0B4;font-size:.88rem}
 .scard .go{margin-top:auto;color:var(--amber);font-size:.8rem;font-family:"Exo 2",Arial,sans-serif;font-weight:600;letter-spacing:.05em;padding-top:.5rem}
 .tag-new{display:inline-block;font:700 .62rem/1 "Exo 2",Arial,sans-serif;letter-spacing:.1em;color:var(--amber-ink);background:var(--amber);padding:.25rem .45rem;border-radius:6px;vertical-align:middle;margin-left:.5rem}
 /* buttons */
@@ -339,11 +350,12 @@ def services_index():
     for s in SVC:
         new = '<span class="tag-new">NEW</span>' if s.get("new") else ""
         names = {l: s[l]["name"] for l in LANGS}
-        leads = {l: s[l]["lead"] for l in LANGS}
+        # Короткое описание для карточки (card). Если его нет — запасной вариант lead.
+        desc = {l: (s.get("card", {}).get(l) or s[l]["lead"]) for l in LANGS}
         cards += f"""<a class="scard" href="{prefix}services/{s['slug']}/">
   <h3>{tri(names)}{new}</h3>
-  <p>{tri(leads)}</p>
-  <span class="go">{tri(UI['book'])} →</span>
+  <p>{tri(desc)}</p>
+  <span class="go">{tri(UI['cardMore'])} →</span>
 </a>"""
     body = head(UI["metaTitleSvc"],
                 {l: ("Pilns pakalpojumu klāsts VISSA Autoservisā — " if l=="lv" else ("Все услуги автосервиса VISSA — " if l=="ru" else "All VISSA services — ")) + str(len(SVC)) for l in LANGS},
@@ -351,7 +363,6 @@ def services_index():
     body += header(prefix, "services")
     body += f"""<main><div class="wrap">
   <nav class="crumbs"><a href="{prefix}">{tri(UI['home'])}</a> · {tri(UI['services'])}</nav>
-  <p class="eyebrow">{tri(UI['services'])}</p>
   <h1 class="page">{tri({'lv':'Pakalpojumi','ru':'Услуги','en':'Services'})}</h1>
   <p class="lead">{tri(UI['svcLead'])}</p>
   <div class="grid">{cards}</div>
@@ -407,7 +418,7 @@ def service_page(s):
     </div>
     <div class="panel">
       <div class="btns" style="margin-top:0;flex-direction:column;align-items:stretch">
-        <a class="btn btn-primary" href="{book_href(prefix, slug)}">{tri(UI['book'])}</a>
+        <a class="btn btn-primary" href="{book_href(prefix, slug)}">{tri(s.get("book") or UI['book'])}</a>
       </div>
       <p style="color:var(--mut);font-size:.84rem;margin-top:1rem">{tri({'lv':'Pierakstam zvanot vai pa formu. Atzvanīsim un saskaņosim laiku.','ru':'Запись по телефону или через форму. Перезвоним и согласуем время.','en':'Book by phone or via the form. We will call back and agree a time.'})}</p>
       <p style="margin-top:.8rem"><a href="tel:+37120444844" style="color:var(--amber);text-decoration:none;font-weight:600">+371 20 444 844</a></p>

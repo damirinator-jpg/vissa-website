@@ -40,6 +40,16 @@
           "Spark plug replacement",
           "Visual inspection on the lift"
         ]
+      },
+      "card": {
+        "lv": "Eļļas un filtru maiņa, eļļa transmisijā un dzesēšanas šķidrums.",
+        "ru": "Замена масла и фильтров, масла в коробке и охлаждающей жидкости.",
+        "en": "Oil and filter changes, transmission oil and coolant."
+      },
+      "book": {
+        "lv": "Pieteikties tehniskajai apkopei",
+        "ru": "Записаться на ТО",
+        "en": "Book a service"
       }
     },
     {
@@ -81,6 +91,16 @@
           "Ultrasonic intake manifold cleaning",
           "Walnut blasting of cylinder head intake ports"
         ]
+      },
+      "card": {
+        "lv": "Degvielas sistēmas remonts, siksnas vai ķēdes maiņa, starteris un ģenerators.",
+        "ru": "Диагностика и ремонт топлива, замена ремня или цепи ГРМ, стартер и генератор.",
+        "en": "Fuel system repair, timing belt or chain, starter and alternator."
+      },
+      "book": {
+        "lv": "Pieteikties dzinēja remontam",
+        "ru": "Записаться на ремонт двигателя",
+        "en": "Book engine repair"
       }
     },
     {
@@ -122,6 +142,16 @@
           "Wheel bearing replacement",
           "Repairs at any level of complexity"
         ]
+      },
+      "card": {
+        "lv": "Balstiekārtas diagnostika, amortizatoru, sviru, šarnīru un gultņu maiņa.",
+        "ru": "Диагностика подвески и замена амортизаторов, рычагов, сайлентблоков и подшипников.",
+        "en": "Suspension diagnostics and new dampers, arms, bushings and bearings."
+      },
+      "book": {
+        "lv": "Pieteikties ritošās daļas remontam",
+        "ru": "Записаться на ремонт ходовой",
+        "en": "Book suspension repair"
       }
     },
     {
@@ -163,6 +193,16 @@
           "Brake fluid change",
           "ABS sensor testing"
         ]
+      },
+      "card": {
+        "lv": "Disku, kluču un šķidruma maiņa, suportu remonts un ABS pārbaude.",
+        "ru": "Замена дисков, колодок и жидкости, ремонт суппортов и проверка ABS.",
+        "en": "New discs, pads and fluid, caliper rebuilds and an ABS check."
+      },
+      "book": {
+        "lv": "Pieteikties bremžu remontam",
+        "ru": "Записаться на ремонт тормозов",
+        "en": "Book brake repair"
       }
     },
     {
@@ -204,6 +244,16 @@
           "Plastic trim repair",
           "Polishing after respray"
         ]
+      },
+      "card": {
+        "lv": "Ģeometrijas izlīdzināšana, rihtēšana un maiņa, krāsošana ar toņa pieskaņošanu.",
+        "ru": "Правка геометрии, рихтовка и замена элементов, покраска с подбором тона.",
+        "en": "Geometry straightening, panel work and respray with colour matching."
+      },
+      "book": {
+        "lv": "Pieteikties virsbūves remontam",
+        "ru": "Записаться на кузовной ремонт",
+        "en": "Book body repair"
       }
     },
     {
@@ -245,6 +295,16 @@
           "Cabin filter replacement",
           "System disinfection"
         ]
+      },
+      "card": {
+        "lv": "Diagnostika un freona uzpilde, blīvuma pārbaude, kompresora maiņa.",
+        "ru": "Диагностика и заправка фреоном, проверка герметичности, замена компрессора.",
+        "en": "Diagnostics and refrigerant recharge, leak test and compressor swap."
+      },
+      "book": {
+        "lv": "Pieteikties kondicioniera remontam",
+        "ru": "Записаться на ремонт кондиционера",
+        "en": "Book A/C repair"
       }
     },
     {
@@ -286,6 +346,16 @@
           "Protective coating",
           "Headlight polishing"
         ]
+      },
+      "card": {
+        "lv": "Daudzpakāpju pulēšana pret skrāpējumiem un matējumu, plus aizsargpārklājums.",
+        "ru": "Многоэтапная полировка от царапин и матовости плюс защитное покрытие.",
+        "en": "Multi-stage polishing against scratches and haze, plus a protective coating."
+      },
+      "book": {
+        "lv": "Pieteikties pulēšanai",
+        "ru": "Записаться на полировку",
+        "en": "Book paint polishing"
       }
     },
     {
@@ -327,6 +397,16 @@
           "Ozone odour removal",
           "Boot cleaning"
         ]
+      },
+      "card": {
+        "lv": "Sēdekļu, paklāju, apdares un griestu dziļā tīrīšana, smaku likvidēšana.",
+        "ru": "Глубокая чистка сидений, ковров, обшивки и потолка, устранение запахов.",
+        "en": "Deep clean of seats, carpets, trim and headliner, plus odour removal."
+      },
+      "book": {
+        "lv": "Pieteikties salona ķīmiskajai tīrīšanai",
+        "ru": "Записаться на химчистку",
+        "en": "Book interior cleaning"
       }
     },
     {
@@ -371,13 +451,22 @@
           "Warranty on the work carried out",
           "Partner with BTA, BALTA, ERGO, Gjensedige, BAN, Compensa, BALCIA"
         ]
+      },
+      "card": {
+        "lv": "Tāme un fotofiksācija, saskaņošana ar apdrošinātāju un remonts ar garantiju.",
+        "ru": "Смета и фотофиксация, согласование со страховой и ремонт с гарантией.",
+        "en": "Estimate and photo record, insurer sign-off and repair under warranty."
+      },
+      "book": {
+        "lv": "Pieteikties apdrošināšanas remontam",
+        "ru": "Записаться на страховой ремонт",
+        "en": "Book insurance repair"
       }
     },
     {
       "slug": "shinomontazh-balansirovka",
       "oldUrl": "/services/shinomontazh-i-balansirovka",
       "cat": "service",
-      "new": true,
       "lv": {
         "name": "Riepu montāža un disku balansēšana",
         "lead": "Riepu montāža un disku balansēšana (R14–R20), riepu un disku remonts.",
@@ -404,13 +493,22 @@
           "Tyre repair",
           "Wheel (rim) repair"
         ]
+      },
+      "card": {
+        "lv": "Riepu montāža un balansēšana R14–R20, riepu un disku remonts.",
+        "ru": "Монтаж и балансировка колёс R14–R20, ремонт шин и дисков.",
+        "en": "Tyre fitting and balancing R14–R20, tyre and rim repair."
+      },
+      "book": {
+        "lv": "Pieteikties riepu montāžai",
+        "ru": "Записаться на шиномонтаж",
+        "en": "Book tyre fitting"
       }
     },
     {
       "slug": "diagnostika",
       "oldUrl": "/services/professionalnaya-diagnostika",
       "cat": "engine",
-      "new": true,
       "lv": {
         "name": "Profesionāla diagnostika",
         "lead": "Kļūdu nolasīšana un analīze, darbs ar reāliem datiem, sistēmu adaptācija.",
@@ -437,13 +535,22 @@
           "Live data (REAL DATA) analysis",
           "System adaptation"
         ]
+      },
+      "card": {
+        "lv": "Kļūdu nolasīšana un analīze, darbs ar reāliem datiem un sistēmu adaptācija.",
+        "ru": "Считывание и анализ ошибок, работа с реальными данными и адаптация систем.",
+        "en": "Reading and analysing fault codes, live-data work and system adaptation."
+      },
+      "book": {
+        "lv": "Pieteikties diagnostikai",
+        "ru": "Записаться на диагностику",
+        "en": "Book diagnostics"
       }
     },
     {
       "slug": "chistka-vpuska",
       "oldUrl": "/services/chistka-vpusknoi-sistemy",
       "cat": "engine",
-      "new": true,
       "lv": {
         "name": "Ieplūdes sistēmas tīrīšana",
         "lead": "Ieplūdes kolektora tīrīšana ar ultraskaņu un cilindru galvas kanālu tīrīšana ar valriekstiem.",
@@ -467,13 +574,22 @@
           "Ultrasonic intake manifold cleaning",
           "Walnut blasting of cylinder head intake ports"
         ]
+      },
+      "card": {
+        "lv": "Ieplūdes kolektora tīrīšana ar ultraskaņu un kanālu tīrīšana ar valriekstiem.",
+        "ru": "Чистка впускного коллектора ультразвуком и каналов ГБЦ ореховой крошкой.",
+        "en": "Ultrasonic intake manifold cleaning and walnut-blasting of the ports."
+      },
+      "book": {
+        "lv": "Pieteikties ieplūdes tīrīšanai",
+        "ru": "Записаться на чистку впуска",
+        "en": "Book intake cleaning"
       }
     },
     {
       "slug": "chiptuning",
       "oldUrl": "/services/chiptuning",
       "cat": "engine",
-      "new": true,
       "lv": {
         "name": "Chiptuning",
         "lead": "Chiptuning Stage 1, Stage 2 un Stage 3 — jaudas un atsaucības uzlabošana atkarībā no pakāpes.",
@@ -500,6 +616,16 @@
           "Stage 2 — 20–35% more",
           "Stage 3 — over 35% more"
         ]
+      },
+      "card": {
+        "lv": "Chiptuning Stage 1, 2 un 3 — jaudas un atsaucības pieaugums pēc līmeņa.",
+        "ru": "Чип-тюнинг Stage 1, 2 и 3 — прирост мощности и отклика по выбранному уровню.",
+        "en": "Chip tuning Stage 1, 2 and 3 — more power and response by level."
+      },
+      "book": {
+        "lv": "Pieteikties chiptuningam",
+        "ru": "Записаться на чип-тюнинг",
+        "en": "Book chip tuning"
       }
     },
     {
@@ -538,6 +664,16 @@
           "Only quality, time-proven parts",
           "Warranty on labour and parts"
         ]
+      },
+      "card": {
+        "lv": "Aprīkojuma uzstādīšana, atsperu maiņa un pazemināšana, montāža ar pārbaudītām detaļām.",
+        "ru": "Установка оборудования, замена и занижение пружин, монтаж на проверенных запчастях.",
+        "en": "Equipment fitting, spring swaps and lowering, work on proven parts."
+      },
+      "book": {
+        "lv": "Pieteikties aprīkojuma uzstādīšanai",
+        "ru": "Записаться на установку оборудования",
+        "en": "Book equipment fitting"
       }
     }
   ],
