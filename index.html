@@ -467,6 +467,16 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 .mb[data-tone="gold"] .mb-surface{
   background:conic-gradient(from 210deg,#F6A429,#3a2708 17%,#FFDCA6 33%,#4a3410 51%,#F6A429 69%,#2a1c06 86%,#F6A429)
 }
+/* Сплошная оранжевая кнопка формы «Отправить заявку» с тёмным контрастным текстом:
+   заливаем лицо кнопки янтарём на весь размер (без металлического канта), текст тёмный. */
+.mb[data-tone="gold-fill"] .mb-surface{background:var(--amber)}
+.mb[data-tone="gold-fill"] .mb-face{inset:0;background:linear-gradient(180deg,#FFC24D 0%,#F6A429 100%)}
+.mb[data-tone="gold-fill"] .mb-text{color:var(--amber-ink);text-shadow:none}
+.mb[data-tone="gold-fill"][data-state="hover"] .mb-face{background:linear-gradient(180deg,#FFD070 0%,#FFB43A 100%)}
+.mb[data-tone="gold-fill"] .mb-hit:focus-visible{outline-color:var(--amber-ink);outline-offset:3px}
+/* Во время отправки кнопка заблокирована (btn.disabled) и показывает «Отправляем…» */
+.mb .mb-hit:disabled{cursor:progress}
+.mb:has(.mb-hit:disabled){opacity:.68}
 .mb-surface canvas{position:absolute;top:0;left:0;width:100%!important;height:100%!important;display:block;border-radius:999px}
 .mb-face{
   position:absolute;inset:2px;border-radius:999px;transform:translateZ(10px);
@@ -1811,7 +1821,7 @@ var MB_IDLE = 0.6, MB_HOVER = 1, MB_CLICK = 2.4;
 function mbUniforms(tone){
   return {
     colorBack: MB_BASE.colorBack,
-    colorTint: tone === "gold" ? "#F6A429" : "#ffffff",
+    colorTint: (tone === "gold" || tone === "gold-fill") ? "#F6A429" : "#ffffff",
     repetition: MB_BASE.repetition, softness: MB_BASE.softness, angle: MB_BASE.angle,
     scale: MB_BASE.scale, distortion: MB_BASE.distortion,
     shiftRed: MB_BASE.shiftRed, shiftBlue: MB_BASE.shiftBlue
@@ -2007,14 +2017,14 @@ function renderChrome(){
   for (i=0;i<lb.length;i++) lb[i].setAttribute("aria-pressed", String(lb[i].dataset.lang === lang));
   document.documentElement.lang = lang;
 
-  var slots = [["#whyCtaSlot", T.ctaBook, 'data-act="book"'],
-               ["#formSubmitSlot", T.fSubmit, 'type="submit"'],
-               ["#sheetSubmitSlot", T.fSubmit, 'type="submit"']];
+  var slots = [["#whyCtaSlot", T.ctaBook, 'data-act="book"', "gold"],
+               ["#formSubmitSlot", T.fSubmit, 'type="submit"', "gold-fill"],
+               ["#sheetSubmitSlot", T.fSubmit, 'type="submit"', "gold-fill"]];
   for (i=0;i<slots.length;i++){
     var slot = $(slots[i][0]);
     if (!slot) continue;
     mbOff(slot);
-    slot.innerHTML = mbHTML(slots[i][1], "gold", slots[i][2]);
+    slot.innerHTML = mbHTML(slots[i][1], slots[i][3] || "gold", slots[i][2]);
     wireMB(slot);
   }
   MBPool.gc();
