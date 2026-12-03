@@ -48,7 +48,7 @@ UI = {
   "home":    {"lv": "Sākums",      "ru": "Главная",       "en": "Home"},
   "services":{"lv": "Pakalpojumi", "ru": "Услуги",        "en": "Services"},
   "works":   {"lv": "Mūsu darbi",  "ru": "Наши работы",   "en": "Our work"},
-  "contact": {"lv": "Kontakti",    "ru": "Контакты",      "en": "Contacts"},
+  "contact": {"lv": "Kontakti",    "ru": "Контакты",      "en": "Contact"},
   "book":    {"lv": "Pieteikties", "ru": "Записаться",    "en": "Book"},
   "cardMore":{"lv": "Uzzināt vairāk", "ru": "Подробнее",  "en": "Learn more"},
   "priceAsk":{"lv": "Precizēt cenu","ru": "Уточнить стоимость","en": "Ask the price"},
@@ -57,9 +57,9 @@ UI = {
   "related": {"lv": "Mūsu darbu piemēri","ru": "Примеры наших работ","en": "Examples of our work"},
   "relatedLead": {"lv": "Reāli šī pakalpojuma darbi VISSA servisā.","ru": "Реальные работы по этой услуге в сервисе VISSA.","en": "Real jobs for this service at VISSA."},
   "allSvc":  {"lv": "Visi pakalpojumi","ru": "Все услуги","en": "All services"},
-  "svcLead": {"lv": "Pilns pakalpojumu klāsts jebkuras markas auto. Izvēlieties virzienu — tajā redzēsiet, ko tas ietver, un varēsiet pieteikties.",
-              "ru": "Полный набор услуг для авто любой марки. Выберите направление — внутри видно, что входит, и можно записаться.",
-              "en": "A full range of services for any make. Pick a direction to see what it covers and book."},
+  "svcLead": {"lv": "Pilns pakalpojumu klāsts jebkuras markas auto. Izvēlieties pakalpojumu, lai redzētu, kādi darbi tajā ietilpst, un piesakieties.",
+              "ru": "Полный набор услуг для авто любой марки. Выберите услугу, чтобы узнать, какие работы в неё входят, и записаться.",
+              "en": "A full range of services for any make. Choose a service to see what's included and book an appointment."},
   "worksLead":{"lv": "Reāli darbi no VISSA servisa. Filtrējiet pēc veida un atveriet konkrētu darbu.",
                "ru": "Реальные работы сервиса VISSA. Отфильтруйте по виду и откройте конкретную работу.",
                "en": "Real jobs done at VISSA. Filter by type and open a specific one."},
@@ -105,6 +105,8 @@ def detail_blocks(c):
 def head(title_by_lang, desc_by_lang, canon_path, prefix):
     """<head> для подстраницы. canon_path — путь от корня сайта (с ведущим /…/ или относительный)."""
     tlv = "%s — VISSA Autoserviss" % title_by_lang["lv"]
+    tru = "%s — VISSA Autoserviss" % title_by_lang["ru"]
+    ten = "%s — VISSA Autoserviss" % title_by_lang["en"]
     dlv = desc_by_lang["lv"]
     canon = (BASE + canon_path) if BASE else ""
     canon_tag = ('<link rel="canonical" href="%s">\n' % e(canon)) if canon else ""
@@ -115,7 +117,7 @@ def head(title_by_lang, desc_by_lang, canon_path, prefix):
         hreflang += '<link rel="alternate" hreflang="x-default" href="%s">\n' % e(canon)
     og_img = (BASE + "assets/og.jpg") if BASE else (prefix + "assets/og.jpg")
     return f"""<!doctype html>
-<html lang="lv" data-lang="lv">
+<html lang="lv" data-lang="lv" data-title-lv="{e(tlv)}" data-title-ru="{e(tru)}" data-title-en="{e(ten)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -310,6 +312,7 @@ JS = """
   var H=document.documentElement;
   function setLang(l){
     H.setAttribute('data-lang',l); H.lang=l;
+    var t=H.getAttribute('data-title-'+l); if(t){document.title=t;}
     try{localStorage.setItem('vissa.lang',l)}catch(e){}
     document.querySelectorAll('.langs button').forEach(function(b){b.setAttribute('aria-pressed', b.dataset.set===l?'true':'false')});
   }
@@ -420,7 +423,7 @@ def service_page(s):
       <div class="btns" style="margin-top:0;flex-direction:column;align-items:stretch">
         <a class="btn btn-primary" href="{book_href(prefix, slug)}">{tri(s.get("book") or UI['book'])}</a>
       </div>
-      <p style="color:var(--mut);font-size:.84rem;margin-top:1rem">{tri({'lv':'Pierakstam zvanot vai pa formu. Atzvanīsim un saskaņosim laiku.','ru':'Запись по телефону или через форму. Перезвоним и согласуем время.','en':'Book by phone or via the form. We will call back and agree a time.'})}</p>
+      <p style="color:var(--mut);font-size:.84rem;margin-top:1rem">{tri({'lv':'Lai pieteiktos, zvaniet vai aizpildiet pieteikuma veidlapu. Mēs jums atzvanīsim un vienosimies par apmeklējuma laiku.','ru':'Запись по телефону или через форму. Перезвоним и согласуем время.','en':'Book by phone or via the form. We will call back and agree a time.'})}</p>
       <p style="margin-top:.8rem"><a href="tel:+37120444844" style="color:var(--amber);text-decoration:none;font-weight:600">+371 20 444 844</a></p>
     </div>
   </div>

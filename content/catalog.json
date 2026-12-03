@@ -7,7 +7,7 @@
       "cat": "service",
       "lv": {
         "name": "Tehniskā apkope",
-        "lead": "Plānotā apkope pēc ražotāja grafika: motoreļļa un filtri, transmisijas eļļa, dzesēšanas šķidrums. Pārbaudām arī to, kas vēl nav sācis traucēt.",
+        "lead": "Plānotā apkope pēc ražotāja grafika: motoreļļa un filtri, transmisijas eļļa, dzesēšanas šķidrums. Veicam arī vizuālo pārbaudi uz pacēlāja.",
         "works": [
           "Motoreļļas un eļļas filtra maiņa dzinējam",
           "Gaisa, salona un degvielas filtru maiņa",
@@ -19,7 +19,7 @@
       },
       "ru": {
         "name": "Техническое обслуживание",
-        "lead": "Плановое ТО по регламенту производителя: моторное масло и фильтры, масло в трансмиссии, охлаждающая жидкость. Проверяем и то, что ещё не начало мешать.",
+        "lead": "Плановое ТО по регламенту производителя: моторное масло и фильтры, масло в трансмиссии, охлаждающая жидкость. Во время ТО также осматриваем автомобиль на подъёмнике.",
         "works": [
           "Замена моторного масла и масляного фильтра",
           "Замена воздушного, салонного и топливного фильтров",
@@ -31,7 +31,7 @@
       },
       "en": {
         "name": "Scheduled maintenance",
-        "lead": "Servicing to the manufacturer's schedule: engine oil and filters, transmission fluid, coolant. We also check what has not started bothering you yet.",
+        "lead": "Servicing to the manufacturer's schedule: engine oil and filters, transmission fluid, coolant. We also inspect the vehicle on a lift.",
         "works": [
           "Engine oil and oil filter change",
           "Air, cabin and fuel filter change",
@@ -42,7 +42,7 @@
         ]
       },
       "card": {
-        "lv": "Eļļas un filtru maiņa, eļļa transmisijā un dzesēšanas šķidrums.",
+        "lv": "Motoreļļas, filtru, transmisijas eļļas un dzesēšanas šķidruma maiņa.",
         "ru": "Замена масла и фильтров, масла в коробке и охлаждающей жидкости.",
         "en": "Oil and filter changes, transmission oil and coolant."
       },
@@ -62,10 +62,10 @@
         "works": [
           "Degvielas sistēmas diagnostika un remonts",
           "Sprauslu pārbaude un tīrīšana",
-          "Kloķvārpstas siksnas vai ķēdes maiņa",
+          "Zobsiksnas vai sadales ķēdes maiņa",
           "Startera un ģeneratora remonts",
           "Ieplūdes kolektora tīrīšana ar ultraskaņu",
-          "Cilindru galvas ieplūdes kanālu tīrīšana ar valriekstiem"
+          "Cilindru galvas ieplūdes kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām"
         ]
       },
       "ru": {
@@ -77,7 +77,7 @@
           "Замена ремня или цепи ГРМ",
           "Ремонт стартера и генератора",
           "Чистка впускного коллектора ультразвуком",
-          "Чистка впускных каналов ГБЦ ореховой крошкой"
+          "Чистка впускных каналов ГБЦ крошкой из скорлупы грецкого ореха"
         ]
       },
       "en": {
@@ -89,13 +89,13 @@
           "Timing belt or chain replacement",
           "Starter and alternator repair",
           "Ultrasonic intake manifold cleaning",
-          "Walnut blasting of cylinder head intake ports"
+          "Intake port cleaning with crushed walnut shells"
         ]
       },
       "card": {
         "lv": "Degvielas sistēmas remonts, siksnas vai ķēdes maiņa, starteris un ģenerators.",
-        "ru": "Диагностика и ремонт топлива, замена ремня или цепи ГРМ, стартер и генератор.",
-        "en": "Fuel system repair, timing belt or chain, starter and alternator."
+        "ru": "Диагностика и ремонт топливной системы, замена ремня или цепи ГРМ, ремонт стартера и генератора.",
+        "en": "Fuel system diagnostics and repair, timing belt or chain replacement, and starter motor and alternator repairs."
       },
       "book": {
         "lv": "Pieteikties dzinēja remontam",
@@ -109,12 +109,12 @@
       "cat": "suspension",
       "lv": {
         "name": "Ritošās daļas remonts",
-        "lead": "Balstiekārtas diagnostika uz pacēlāja un remonts: amortizatori, atsperes, sviras un klusinātāji. Lai gaita atkal būtu klusa un paredzama.",
+        "lead": "Balstiekārtas diagnostika uz pacēlāja un remonts: amortizatori, atsperes, sviras un balstiekārtas bukses. Lai gaita atkal būtu klusa un paredzama.",
         "works": [
           "Balstiekārtas diagnostika uz pacēlāja",
           "Amortizatoru un atsperu maiņa",
           "Sviru un šarnīru maiņa",
-          "Klusinātāju un stabilizatora atsaišu maiņa",
+          "Balstiekārtas bukšu un stabilizatora atsaišu maiņa",
           "Riteņu gultņu maiņa",
           "Jebkuras sarežģītības pakāpes remontdarbi"
         ]
@@ -144,7 +144,7 @@
         ]
       },
       "card": {
-        "lv": "Balstiekārtas diagnostika, amortizatoru, sviru, šarnīru un gultņu maiņa.",
+        "lv": "Balstiekārtas diagnostika, amortizatoru, sviru, bukšu un gultņu maiņa.",
         "ru": "Диагностика подвески и замена амортизаторов, рычагов, сайлентблоков и подшипников.",
         "en": "Suspension diagnostics and new dampers, arms, bushings and bearings."
       },
@@ -246,9 +246,9 @@
         ]
       },
       "card": {
-        "lv": "Ģeometrijas izlīdzināšana, rihtēšana un maiņa, krāsošana ar toņa pieskaņošanu.",
+        "lv": "Virsbūves ģeometrijas atjaunošana, virsbūves detaļu taisnošana un nomaiņa, krāsošana ar toņa pieskaņošanu.",
         "ru": "Правка геометрии, рихтовка и замена элементов, покраска с подбором тона.",
-        "en": "Geometry straightening, panel work and respray with colour matching."
+        "en": "Body alignment, panel repairs and colour-matched paintwork."
       },
       "book": {
         "lv": "Pieteikties virsbūves remontam",
@@ -262,12 +262,12 @@
       "cat": "service",
       "lv": {
         "name": "Kondicionēšanas sistēmas remonts",
-        "lead": "Diagnostika un komponenšu maiņa, sistēmas blīvuma pārbaude un freona uzpildīšana. Vasarā vēss, ziemā sauss salons.",
+        "lead": "Diagnostika un komponenšu maiņa, sistēmas hermētiskuma pārbaude un sistēmas uzpilde ar aukstumaģentu. Vasarā vēss, ziemā sauss salons.",
         "works": [
           "Kondicionēšanas sistēmas diagnostika",
-          "Sistēmas blīvuma pārbaude ar kontrastvielu",
+          "Sistēmas hermētiskuma pārbaude ar kontrastvielu",
           "Kompresora un radiatora maiņa",
-          "Freona uzpildīšana",
+          "Sistēmas uzpilde ar aukstumaģentu",
           "Salona filtra maiņa",
           "Sistēmas dezinfekcija"
         ]
@@ -297,7 +297,7 @@
         ]
       },
       "card": {
-        "lv": "Diagnostika un freona uzpilde, blīvuma pārbaude, kompresora maiņa.",
+        "lv": "Diagnostika un sistēmas uzpilde ar aukstumaģentu, hermētiskuma pārbaude, kompresora maiņa.",
         "ru": "Диагностика и заправка фреоном, проверка герметичности, замена компрессора.",
         "en": "Diagnostics and refrigerant recharge, leak test and compressor swap."
       },
@@ -349,8 +349,8 @@
       },
       "card": {
         "lv": "Daudzpakāpju pulēšana pret skrāpējumiem un matējumu, plus aizsargpārklājums.",
-        "ru": "Многоэтапная полировка от царапин и матовости плюс защитное покрытие.",
-        "en": "Multi-stage polishing against scratches and haze, plus a protective coating."
+        "ru": "Удаляем мелкие царапины и матовость, затем наносим защитное покрытие.",
+        "en": "We polish out light scratches and haze, then apply a protective coating."
       },
       "book": {
         "lv": "Pieteikties pulēšanai",
@@ -388,7 +388,7 @@
       },
       "en": {
         "name": "Interior deep clean",
-        "lead": "Seats, carpets, trim and headliner — deep cleaned with professional chemistry, with odours removed.",
+        "lead": "We deep-clean the seats, carpets, interior trim and headlining with specialist cleaning products and remove unpleasant odours.",
         "works": [
           "Deep cleaning of seats and carpets",
           "Door trim and headliner cleaning",
@@ -428,20 +428,20 @@
       },
       "ru": {
         "name": "Страховой ремонт",
-        "lead": "Сотрудничаем со страховыми компаниями: готовим смету и фотофиксацию, согласовываем работы и выполняем ремонт с гарантией. Работаем со всеми страховыми компаниями: BTA, BALTA, ERGO, Gjensedige, BAN, Compensa, BALCIA.",
+        "lead": "Сотрудничаем со страховыми компаниями: составляем смету и фотографируем повреждения, согласовываем работы и выполняем ремонт с гарантией. Работаем со всеми страховыми компаниями: BTA, BALTA, ERGO, Gjensedige, BAN, Compensa, BALCIA.",
         "works": [
           "Консультация по страховому случаю",
           "Фотофиксация и описание повреждений",
           "Подготовка сметы для страховой компании",
           "Согласование работ со страховщиком",
-          "Ремонт с оригинальными или аналоговыми деталями",
+          "Ремонт с использованием оригинальных запчастей или их аналогов",
           "Гарантия на выполненные работы",
           "Работаем с BTA, BALTA, ERGO, Gjensedige, BAN, Compensa, BALCIA"
         ]
       },
       "en": {
         "name": "Insurance repair",
-        "lead": "We work with insurance companies: we prepare the estimate and photo record, agree the scope and carry out the repair under warranty. We work with all insurers: BTA, BALTA, ERGO, Gjensedige, BAN, Compensa, BALCIA.",
+        "lead": "We prepare an estimate, photograph the damage and agree the work with your insurer. Our repair work comes with a warranty. We work with all insurers: BTA, BALTA, ERGO, Gjensedige, BAN, Compensa, BALCIA.",
         "works": [
           "Advice on your insurance claim",
           "Photo record and damage report",
@@ -455,7 +455,7 @@
       "card": {
         "lv": "Tāme un fotofiksācija, saskaņošana ar apdrošinātāju un remonts ar garantiju.",
         "ru": "Смета и фотофиксация, согласование со страховой и ремонт с гарантией.",
-        "en": "Estimate and photo record, insurer sign-off and repair under warranty."
+        "en": "Damage assessment, an estimate for your insurer and a warranty on our repair work."
       },
       "book": {
         "lv": "Pieteikties apdrošināšanas remontam",
@@ -511,35 +511,35 @@
       "cat": "engine",
       "lv": {
         "name": "Profesionāla diagnostika",
-        "lead": "Kļūdu nolasīšana un analīze, darbs ar reāliem datiem, sistēmu adaptācija.",
+        "lead": "Kļūdu nolasīšana un analīze, sensoru datu analīze reāllaikā, sistēmu adaptācija.",
         "works": [
           "Nolasīšana, analīze un kļūdu dzēšana",
-          "Rādījumu analīze reālajos datos (REAL DATA)",
+          "Sensoru datu analīze reāllaikā",
           "Sistēmu adaptācija"
         ]
       },
       "ru": {
         "name": "Профессиональная диагностика",
-        "lead": "Считывание и анализ ошибок, работа с реальными данными, адаптация систем.",
+        "lead": "Считывание и анализ ошибок, анализ данных датчиков в реальном времени, адаптация систем.",
         "works": [
           "Считывание, анализ и сброс ошибок",
-          "Анализ показаний в реальных данных (REAL DATA)",
+          "Анализ показаний датчиков в реальном времени",
           "Адаптация систем"
         ]
       },
       "en": {
         "name": "Professional diagnostics",
-        "lead": "Reading and analysing fault codes, working with live data, system adaptation.",
+        "lead": "Reading and analysing fault codes, live sensor data analysis, system adaptation.",
         "works": [
           "Reading, analysing and clearing fault codes",
-          "Live data (REAL DATA) analysis",
+          "Live sensor data analysis",
           "System adaptation"
         ]
       },
       "card": {
-        "lv": "Kļūdu nolasīšana un analīze, darbs ar reāliem datiem un sistēmu adaptācija.",
-        "ru": "Считывание и анализ ошибок, работа с реальными данными и адаптация систем.",
-        "en": "Reading and analysing fault codes, live-data work and system adaptation."
+        "lv": "Kļūdu nolasīšana un analīze, sensoru datu analīze reāllaikā un sistēmu adaptācija.",
+        "ru": "Считывание и анализ ошибок, анализ данных датчиков в реальном времени и адаптация систем.",
+        "en": "Reading and analysing fault codes, live sensor data analysis and system adaptation."
       },
       "book": {
         "lv": "Pieteikties diagnostikai",
@@ -553,32 +553,32 @@
       "cat": "engine",
       "lv": {
         "name": "Ieplūdes sistēmas tīrīšana",
-        "lead": "Ieplūdes kolektora tīrīšana ar ultraskaņu un cilindru galvas kanālu tīrīšana ar valriekstiem.",
+        "lead": "Ieplūdes kolektora tīrīšana ar ultraskaņu un cilindru galvas kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām.",
         "works": [
           "Ieplūdes kolektora tīrīšana ar ultraskaņu",
-          "Cilindru galvas ieplūdes kanālu tīrīšana ar valriekstiem"
+          "Cilindru galvas ieplūdes kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām"
         ]
       },
       "ru": {
         "name": "Чистка впуска",
-        "lead": "Чистка впускного коллектора ультразвуком и впускных каналов ГБЦ ореховой крошкой.",
+        "lead": "Чистка впускного коллектора ультразвуком и впускных каналов ГБЦ крошкой из скорлупы грецкого ореха.",
         "works": [
           "Чистка впускного коллектора ультразвуком",
-          "Чистка впускных каналов ГБЦ ореховой крошкой"
+          "Чистка впускных каналов ГБЦ крошкой из скорлупы грецкого ореха"
         ]
       },
       "en": {
         "name": "Intake cleaning",
-        "lead": "Ultrasonic intake manifold cleaning and walnut blasting of cylinder head intake ports.",
+        "lead": "Ultrasonic intake manifold cleaning and intake port cleaning with crushed walnut shells.",
         "works": [
           "Ultrasonic intake manifold cleaning",
-          "Walnut blasting of cylinder head intake ports"
+          "Intake port cleaning with crushed walnut shells"
         ]
       },
       "card": {
-        "lv": "Ieplūdes kolektora tīrīšana ar ultraskaņu un kanālu tīrīšana ar valriekstiem.",
-        "ru": "Чистка впускного коллектора ультразвуком и каналов ГБЦ ореховой крошкой.",
-        "en": "Ultrasonic intake manifold cleaning and walnut-blasting of the ports."
+        "lv": "Ieplūdes kolektora tīrīšana ar ultraskaņu un kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām.",
+        "ru": "Чистка впускного коллектора ультразвуком и каналов ГБЦ крошкой из скорлупы грецкого ореха.",
+        "en": "Ultrasonic intake manifold cleaning and port cleaning with crushed walnut shells."
       },
       "book": {
         "lv": "Pieteikties ieplūdes tīrīšanai",
@@ -644,7 +644,7 @@
         ]
       },
       "ru": {
-        "name": "Установка доп. оборудования",
+        "name": "Установка дополнительного оборудования",
         "lead": "Установка дополнительного оборудования и доработка авто: замена и занижение пружин, монтаж компонентов с качественными, проверенными годами запчастями.",
         "works": [
           "Установка дополнительного оборудования",
@@ -655,10 +655,10 @@
         ]
       },
       "en": {
-        "name": "Extra equipment installation",
+        "name": "Accessory installation",
         "lead": "Fitting extra equipment and tailoring the car: spring replacement and lowering, component installation with quality, time-proven parts.",
         "works": [
-          "Extra equipment installation",
+          "Accessory installation",
           "Spring replacement and suspension lowering",
           "Component fitting and setup",
           "Only quality, time-proven parts",
@@ -668,7 +668,7 @@
       "card": {
         "lv": "Aprīkojuma uzstādīšana, atsperu maiņa un pazemināšana, montāža ar pārbaudītām detaļām.",
         "ru": "Установка оборудования, замена и занижение пружин, монтаж на проверенных запчастях.",
-        "en": "Equipment fitting, spring swaps and lowering, work on proven parts."
+        "en": "Accessory installation, spring replacement and suspension lowering."
       },
       "book": {
         "lv": "Pieteikties aprīkojuma uzstādīšanai",
@@ -799,7 +799,7 @@
         "car": "Mercedes-Benz",
         "title": "Mercedes-Benz — Virsbūves remonts pēc avārijas",
         "works": [
-          "Aizmugurējā bampera un tā daļu maiņa un krāsošana",
+          "Aizmugurējā bufera un tā daļu maiņa un krāsošana",
           "Virsbūves mazgāšana un auto salona tīrīšana"
         ],
         "kind": "Virsbūves remonts pēc avārijas",
@@ -807,7 +807,7 @@
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Aizmugurējā bampera un tā daļu maiņa un krāsošana"
+              "Aizmugurējā bufera un tā daļu maiņa un krāsošana"
             ]
           },
           {
@@ -886,20 +886,20 @@
       ],
       "lv": {
         "car": "Nissan Qashqai",
-        "title": "Nissan Qashqai — ĢRM ķēdes maiņa",
+        "title": "Nissan Qashqai — Sadales ķēdes maiņa",
         "works": [
-          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim",
+          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim",
           "Mūsu kvalificētais personāls izmanto tikai augstas kvalitātes rezerves daļas, kuras pārbaudītas jau gadiem",
           "Sistēmas diagnostika REAL DATA",
           "Kvalitatīva motortelpas mazgāšana",
           "Garantija uz darbu un rezerves daļām"
         ],
-        "kind": "ĢRM ķēdes maiņa",
+        "kind": "Sadales ķēdes maiņa",
         "detail": [
           {
             "h": "Dzinēja ķēdes maiņa",
             "items": [
-              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim"
+              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim"
             ]
           },
           {
@@ -1010,17 +1010,17 @@
         "car": "Porsche Cayenne",
         "title": "Porsche Cayenne — Virsbūves pulēšana",
         "works": [
-          "Priekšēja bampera krāsošana",
+          "Priekšējā bufera krāsošana",
           "Skrāpējumu noņemšana, virsbūves lakas pārklājuma atjaunošana",
           "Auto salona tīrīšana",
-          "Automobīļa piegāde pie mājas durvīm"
+          "Automobiļa piegāde pie mājas durvīm"
         ],
         "kind": "Virsbūves pulēšana",
         "detail": [
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Priekšēja bampera krāsošana"
+              "Priekšējā bufera krāsošana"
             ]
           },
           {
@@ -1033,7 +1033,7 @@
             "h": "Papilddarbi",
             "items": [
               "Auto salona tīrīšana",
-              "Automobīļa piegāde pie mājas durvīm"
+              "Automobiļa piegāde pie mājas durvīm"
             ]
           }
         ]
@@ -1225,7 +1225,7 @@
         "title": "BMW F01 — Ieplūdes sistēmas tīrīšana",
         "works": [
           "Ieplūdes kolektora tīrīšana ar ultraskaņu",
-          "Cilindra galvas ieplūdes kanālu tīrīšana ar valriekstiem",
+          "Cilindra galvas ieplūdes kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām",
           "Sistēmas diagnostika REAL DATA",
           "Kvalitatīva motortelpas mazgāšana"
         ],
@@ -1236,7 +1236,7 @@
             "items": []
           },
           {
-            "h": "Cilindra galvas ieplūdes kanālu tīrīšana ar valriekstiem",
+            "h": "Cilindra galvas ieplūdes kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām",
             "items": []
           },
           {
@@ -1253,7 +1253,7 @@
         "title": "BMW F01 — Чистка впускной системы",
         "works": [
           "Ультразвуковая чистка впускного коллектора",
-          "Чистка впускных каналов ГБЦ ореховой крошкой",
+          "Чистка впускных каналов ГБЦ крошкой из скорлупы грецкого ореха",
           "Диагностика системы REAL DATA",
           "Качественная мойка моторного отсека"
         ],
@@ -1264,7 +1264,7 @@
             "items": []
           },
           {
-            "h": "Чистка впускных каналов ГБЦ ореховой крошкой",
+            "h": "Чистка впускных каналов ГБЦ крошкой из скорлупы грецкого ореха",
             "items": []
           },
           {
@@ -1281,7 +1281,7 @@
         "title": "BMW F01 — Intake system cleaning",
         "works": [
           "Ultrasonic intake-manifold cleaning",
-          "Walnut-blasting of the cylinder-head intake ports",
+          "Intake port cleaning with crushed walnut shells",
           "REAL DATA system diagnostics",
           "Thorough engine-bay wash"
         ],
@@ -1292,7 +1292,7 @@
             "items": []
           },
           {
-            "h": "Walnut-blasting of the cylinder-head intake ports",
+            "h": "Intake port cleaning with crushed walnut shells",
             "items": []
           },
           {
@@ -1328,7 +1328,7 @@
         "car": "Mercedes-Benz E250",
         "title": "Mercedes-Benz E250 — Virsbūves remonts pēc avārijas",
         "works": [
-          "Priekšējā bampera un tā komplektējošo daļu maiņa un krāsošana",
+          "Priekšējā bufera un tā komplektējošo daļu maiņa un krāsošana",
           "Priekšējā kreisā spārna krāsošana",
           "Virsbūves mazgāšana un auto salona tīrīšana"
         ],
@@ -1337,7 +1337,7 @@
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Priekšējā bampera un tā komplektējošo daļu maiņa un krāsošana",
+              "Priekšējā bufera un tā komplektējošo daļu maiņa un krāsošana",
               "Priekšējā kreisā spārna krāsošana"
             ]
           },
@@ -1693,7 +1693,7 @@
         "car": "Volvo S90",
         "title": "Volvo S90 — Zobsiksnas maiņa",
         "works": [
-          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim",
+          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim",
           "Zobsiksnas komplekta maiņa",
           "Dzinēja ūdenssūkņa maiņa",
           "Mūsu kvalificētais personāls izmanto tikai augstas kvalitātes rezerves daļas, kuras pārbaudītas jau gadiem",
@@ -1706,7 +1706,7 @@
           {
             "h": "Dzinēja remonts",
             "items": [
-              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim",
+              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim",
               "Zobsiksnas komplekta maiņa",
               "Dzinēja ūdenssūkņa maiņa"
             ]
@@ -1827,7 +1827,7 @@
         "car": "Volvo XC70",
         "title": "Volvo XC70 — Virsbūves remonts pēc avārijas",
         "works": [
-          "Bampera maiņa un krāsošana",
+          "Bufera maiņa un krāsošana",
           "Motora pārsega maiņa un krāsošana",
           "Priekšējo lukturu maiņa",
           "Priekšējā kreisā miglas luktura maiņa",
@@ -1839,7 +1839,7 @@
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Bampera maiņa un krāsošana",
+              "Bufera maiņa un krāsošana",
               "Motora pārsega maiņa un krāsošana"
             ]
           },
@@ -1955,7 +1955,7 @@
         "car": "Volvo V70",
         "title": "Volvo V70 — Zobsiksnas maiņa",
         "works": [
-          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim",
+          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim",
           "Zobsiksnas komplekta maiņa",
           "Dzinēja ūdenssūkņa maiņa",
           "Mūsu kvalificētais personāls izmanto tikai augstas kvalitātes rezerves daļas, kuras pārbaudītas jau gadiem",
@@ -1968,7 +1968,7 @@
           {
             "h": "Dzinēja remonts",
             "items": [
-              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim",
+              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim",
               "Zobsiksnas komplekta maiņa",
               "Dzinēja ūdenssūkņa maiņa"
             ]
@@ -2089,7 +2089,7 @@
         "car": "VW Tiguan",
         "title": "VW Tiguan — Virsbūves remonts pēc avārijas",
         "works": [
-          "Bampera maiņa un krāsošana",
+          "Bufera maiņa un krāsošana",
           "Priekšējā kreisā spārna krāsošana",
           "Motora pārsega maiņa un krāsošana",
           "Priekšējā kreisā luktura maiņa",
@@ -2102,7 +2102,7 @@
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Bampera maiņa un krāsošana",
+              "Bufera maiņa un krāsošana",
               "Priekšējā kreisā spārna krāsošana",
               "Motora pārsega maiņa un krāsošana"
             ]
@@ -2221,20 +2221,20 @@
       ],
       "lv": {
         "car": "BMW GT F07",
-        "title": "BMW GT F07 — ĢRM ķēdes maiņa",
+        "title": "BMW GT F07 — Sadales ķēdes maiņa",
         "works": [
-          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim",
+          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim",
           "Mūsu kvalificētais personāls izmanto tikai augstas kvalitātes rezerves daļas, kuras pārbaudītas jau gadiem",
           "Sistēmas diagnostika REAL DATA",
           "Kvalitatīva motortelpas mazgāšana",
           "Garantija uz darbu un rezerves daļām"
         ],
-        "kind": "ĢRM ķēdes maiņa",
+        "kind": "Sadales ķēdes maiņa",
         "detail": [
           {
             "h": "Dzinēja ķēdes maiņa",
             "items": [
-              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim"
+              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim"
             ]
           },
           {
@@ -2375,20 +2375,20 @@
       },
       "ru": {
         "car": "BMW X6 F16",
-        "title": "BMW X6 F16 — Ремонт течи масла",
+        "title": "BMW X6 F16 — Устранение утечки масла",
         "works": [
-          "Диагностика течи моторного масла",
+          "Поиск источника утечки моторного масла",
           "Замена клапанной крышки",
           "Замена прокладки корпуса масляного фильтра",
           "Используем только качественные запчасти, проверенные годами",
           "Гарантия на работу и запчасти"
         ],
-        "kind": "Ремонт течи масла",
+        "kind": "Устранение утечки масла",
         "detail": [
           {
             "h": "Ремонт двигателя",
             "items": [
-              "Диагностика течи моторного масла",
+              "Поиск источника утечки моторного масла",
               "Замена клапанной крышки",
               "Замена прокладки корпуса масляного фильтра"
             ]
@@ -2461,7 +2461,7 @@
         "car": "BMW X5",
         "title": "BMW X5 — Virsbūves remonts pēc avārijas",
         "works": [
-          "Bampera maiņa un krāsošana",
+          "Bufera maiņa un krāsošana",
           "Priekšējā labā spārna maiņa un krāsošana",
           "Motora pārsega maiņa un krāsošana",
           "Priekšējā labā luktura maiņa",
@@ -2474,7 +2474,7 @@
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Bampera maiņa un krāsošana",
+              "Bufera maiņa un krāsošana",
               "Priekšējā labā spārna maiņa un krāsošana",
               "Motora pārsega maiņa un krāsošana"
             ]
@@ -2595,7 +2595,7 @@
         "car": "BMW X5 E53",
         "title": "BMW X5 E53 — Virsbūves remonts pēc avārijas",
         "works": [
-          "Bampera maiņa un krāsošana",
+          "Bufera maiņa un krāsošana",
           "Priekšējā labā spārna maiņa un krāsošana",
           "Motora pārsega maiņa un krāsošana",
           "Priekšējās labās puses durvju krāsošana",
@@ -2610,7 +2610,7 @@
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Bampera maiņa un krāsošana",
+              "Bufera maiņa un krāsošana",
               "Priekšējā labā spārna maiņa un krāsošana",
               "Motora pārsega maiņa un krāsošana",
               "Priekšējās labās puses durvju krāsošana",
@@ -2741,7 +2741,7 @@
         "car": "BMW F30",
         "title": "BMW F30 — Ieplūdes sistēmas tīrīšana",
         "works": [
-          "Cilindra galvas ieplūdes kanālu tīrīšana ar valriekstiem",
+          "Cilindra galvas ieplūdes kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām",
           "Ieplūdes kolektora tīrīšana ar ultraskaņu",
           "Sistēmas diagnostika REAL DATA",
           "Kvalitatīva motortelpas mazgāšana"
@@ -2749,7 +2749,7 @@
         "kind": "Ieplūdes sistēmas tīrīšana",
         "detail": [
           {
-            "h": "Cilindra galvas ieplūdes kanālu tīrīšana ar valriekstiem",
+            "h": "Cilindra galvas ieplūdes kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām",
             "items": []
           },
           {
@@ -2769,7 +2769,7 @@
         "car": "BMW F30",
         "title": "BMW F30 — Чистка впускной системы",
         "works": [
-          "Чистка впускных каналов ГБЦ ореховой крошкой",
+          "Чистка впускных каналов ГБЦ крошкой из скорлупы грецкого ореха",
           "Ультразвуковая чистка впускного коллектора",
           "Диагностика системы REAL DATA",
           "Качественная мойка моторного отсека"
@@ -2777,7 +2777,7 @@
         "kind": "Чистка впускной системы",
         "detail": [
           {
-            "h": "Чистка впускных каналов ГБЦ ореховой крошкой",
+            "h": "Чистка впускных каналов ГБЦ крошкой из скорлупы грецкого ореха",
             "items": []
           },
           {
@@ -2797,7 +2797,7 @@
         "car": "BMW F30",
         "title": "BMW F30 — Intake system cleaning",
         "works": [
-          "Walnut-blasting of the cylinder-head intake ports",
+          "Intake port cleaning with crushed walnut shells",
           "Ultrasonic intake-manifold cleaning",
           "REAL DATA system diagnostics",
           "Thorough engine-bay wash"
@@ -2805,7 +2805,7 @@
         "kind": "Intake system cleaning",
         "detail": [
           {
-            "h": "Walnut-blasting of the cylinder-head intake ports",
+            "h": "Intake port cleaning with crushed walnut shells",
             "items": []
           },
           {
@@ -2843,20 +2843,20 @@
       ],
       "lv": {
         "car": "BMW F30",
-        "title": "BMW F30 — ĢRM ķēdes maiņa",
+        "title": "BMW F30 — Sadales ķēdes maiņa",
         "works": [
-          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim",
+          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim",
           "Mūsu kvalificētais personāls izmanto tikai augstas kvalitātes rezerves daļas, kuras pārbaudītas jau gadiem",
           "Sistēmas diagnostika REAL DATA",
           "Kvalitatīva motortelpas mazgāšana",
           "Garantija uz darbu un rezerves daļām"
         ],
-        "kind": "ĢRM ķēdes maiņa",
+        "kind": "Sadales ķēdes maiņa",
         "detail": [
           {
             "h": "Dzinēja ķēdes maiņa",
             "items": [
-              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim"
+              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim"
             ]
           },
           {
@@ -3044,7 +3044,7 @@
         "car": "BMW E61",
         "title": "BMW E61 — Virsbūves remonts pēc avārijas",
         "works": [
-          "Bampera maiņa un krāsošana",
+          "Bufera maiņa un krāsošana",
           "Priekšējā kreisā spārna maiņa un krāsošana",
           "Priekšējā kreisā luktura remonts (stikla maiņa)",
           "Priekšējā kreisā miglas luktura maiņa",
@@ -3056,7 +3056,7 @@
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Bampera maiņa un krāsošana",
+              "Bufera maiņa un krāsošana",
               "Priekšējā kreisā spārna maiņa un krāsošana"
             ]
           },
@@ -3172,7 +3172,7 @@
         "car": "Audi A4 B7",
         "title": "Audi A4 B7 — Virsbūves remonts pēc avārijas",
         "works": [
-          "Bampera maiņa un krāsošana",
+          "Bufera maiņa un krāsošana",
           "Priekšējā labā spārna maiņa un krāsošana",
           "Priekšējās labās puses durvju krāsošana",
           "Motora pārsega maiņa un krāsošana",
@@ -3186,7 +3186,7 @@
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Bampera maiņa un krāsošana",
+              "Bufera maiņa un krāsošana",
               "Priekšējā labā spārna maiņa un krāsošana",
               "Priekšējās labās puses durvju krāsošana",
               "Motora pārsega maiņa un krāsošana"
@@ -3312,7 +3312,7 @@
         "car": "Audi A4",
         "title": "Audi A4 — Virsbūves remonts pēc avārijas",
         "works": [
-          "Bampera maiņa un krāsošana",
+          "Bufera maiņa un krāsošana",
           "Priekšējo lukturu maiņa",
           "Priekšējā labā miglas luktura maiņa",
           "Vadu remonts",
@@ -3323,7 +3323,7 @@
           {
             "h": "Virsbūves remontdarbi",
             "items": [
-              "Bampera maiņa un krāsošana"
+              "Bufera maiņa un krāsošana"
             ]
           },
           {
@@ -3458,13 +3458,13 @@
       },
       "ru": {
         "car": "BMW F31",
-        "title": "BMW F31 — Установка доп. оборудования",
+        "title": "BMW F31 — Установка дополнительного оборудования",
         "works": [
           "Замена передних пружин (−3 см)",
           "Используем только качественные запчасти, проверенные годами",
           "Гарантия на работу и запчасти"
         ],
-        "kind": "Установка доп. оборудования",
+        "kind": "Установка дополнительного оборудования",
         "detail": [
           {
             "h": "Замена передних пружин (−3 см)",
@@ -3662,7 +3662,7 @@
         "car": "BMW GT F07",
         "title": "BMW GT F07 — Ремонт двигателя",
         "works": [
-          "Диагностика течи моторного масла",
+          "Поиск источника утечки моторного масла",
           "Замена клапанной крышки",
           "Компьютерная диагностика и замена топливной форсунки",
           "Используем только качественные запчасти, проверенные годами",
@@ -3673,7 +3673,7 @@
           {
             "h": "Ремонт двигателя",
             "items": [
-              "Диагностика течи моторного масла",
+              "Поиск источника утечки моторного масла",
               "Замена клапанной крышки",
               "Компьютерная диагностика и замена топливной форсунки"
             ]
@@ -3696,7 +3696,7 @@
         "works": [
           "Engine oil-leak diagnostics",
           "Valve cover replaced",
-          "Computer diagnostics and fuel injector replaced",
+          "Diagnostic checks completed and fuel injector replaced",
           "We use only quality parts, proven over the years",
           "Warranty on work and parts"
         ],
@@ -3707,7 +3707,7 @@
             "items": [
               "Engine oil-leak diagnostics",
               "Valve cover replaced",
-              "Computer diagnostics and fuel injector replaced"
+              "Diagnostic checks completed and fuel injector replaced"
             ]
           },
           {
@@ -3746,7 +3746,7 @@
         "car": "BMW 218d",
         "title": "BMW 218d — Ieplūdes sistēmas tīrīšana",
         "works": [
-          "Cilindra galvas ieplūdes kanālu tīrīšana ar valriekstiem",
+          "Cilindra galvas ieplūdes kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām",
           "Ieplūdes kolektora tīrīšana ar ultraskaņu",
           "Sistēmas diagnostika REAL DATA",
           "Kvalitatīva motortelpas mazgāšana"
@@ -3754,7 +3754,7 @@
         "kind": "Ieplūdes sistēmas tīrīšana",
         "detail": [
           {
-            "h": "Cilindra galvas ieplūdes kanālu tīrīšana ar valriekstiem",
+            "h": "Cilindra galvas ieplūdes kanālu tīrīšana ar sasmalcinātām valriekstu čaumalām",
             "items": []
           },
           {
@@ -3774,7 +3774,7 @@
         "car": "BMW 218d",
         "title": "BMW 218d — Чистка впускной системы",
         "works": [
-          "Чистка впускных каналов ГБЦ ореховой крошкой",
+          "Чистка впускных каналов ГБЦ крошкой из скорлупы грецкого ореха",
           "Ультразвуковая чистка впускного коллектора",
           "Диагностика системы REAL DATA",
           "Качественная мойка моторного отсека"
@@ -3782,7 +3782,7 @@
         "kind": "Чистка впускной системы",
         "detail": [
           {
-            "h": "Чистка впускных каналов ГБЦ ореховой крошкой",
+            "h": "Чистка впускных каналов ГБЦ крошкой из скорлупы грецкого ореха",
             "items": []
           },
           {
@@ -3802,7 +3802,7 @@
         "car": "BMW 218d",
         "title": "BMW 218d — Intake system cleaning",
         "works": [
-          "Walnut-blasting of the cylinder-head intake ports",
+          "Intake port cleaning with crushed walnut shells",
           "Ultrasonic intake-manifold cleaning",
           "REAL DATA system diagnostics",
           "Thorough engine-bay wash"
@@ -3810,7 +3810,7 @@
         "kind": "Intake system cleaning",
         "detail": [
           {
-            "h": "Walnut-blasting of the cylinder-head intake ports",
+            "h": "Intake port cleaning with crushed walnut shells",
             "items": []
           },
           {
@@ -3848,20 +3848,20 @@
       ],
       "lv": {
         "car": "BMW 530d E60",
-        "title": "BMW 530d E60 — ĢRM ķēdes maiņa",
+        "title": "BMW 530d E60 — Sadales ķēdes maiņa",
         "works": [
-          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim",
+          "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim",
           "Mūsu kvalificētais personāls izmanto tikai augstas kvalitātes rezerves daļas, kuras pārbaudītas jau gadiem",
           "Sistēmas diagnostika REAL DATA",
           "Kvalitatīva motortelpas mazgāšana",
           "Garantija uz darbu un rezerves daļām"
         ],
-        "kind": "ĢRM ķēdes maiņa",
+        "kind": "Sadales ķēdes maiņa",
         "detail": [
           {
             "h": "Dzinēja ķēdes maiņa",
             "items": [
-              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai Jūsu automobīlim"
+              "Mūsu pieredzējušo speciālistu komanda ir specializēta kvalitatīvu un profesionālu remontu veikšanai jūsu automobilim"
             ]
           },
           {
@@ -4094,13 +4094,13 @@
       },
       "ru": {
         "car": "BMW 330 E92",
-        "title": "BMW 330 E92 — Установка доп. оборудования",
+        "title": "BMW 330 E92 — Установка дополнительного оборудования",
         "works": [
           "Установка усиленной тормозной системы",
           "Установка дисков и суппортов большего размера",
           "Уборка салона"
         ],
-        "kind": "Установка доп. оборудования",
+        "kind": "Установка дополнительного оборудования",
         "detail": [
           {
             "h": "Установка усиленной тормозной системы",
