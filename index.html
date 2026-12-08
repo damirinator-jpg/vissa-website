@@ -2614,8 +2614,10 @@ function handleSubmit(form, ids, source){
     if (btnText) btnText.textContent = T.sending;
     postRequest(collectPayload(form, source)).then(function(res){
       restore();
-      if (res && res.ok === true && res.saved === true && res.mail === true){
-        // Полный успех — ТОЛЬКО когда строка сохранена И письмо отправлено.
+      if (res && res.ok === true && res.saved === true && res.mail !== false){
+        // Успех: строка сохранена и письмо НЕ отмечено как непосланное.
+        // Новый сервер шлёт mail:true; старый mail не присылает (undefined) — тоже успех
+        // (совместимость на время выката). Частичный статус только при явном mail:false.
         show("ok", { id: res.id, photos: res.photos || 0 });
         form._reqId = null;                         // следующая отправка — новая заявка
         clearPhotos(form);
