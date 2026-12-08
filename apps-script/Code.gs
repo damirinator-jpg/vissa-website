@@ -126,8 +126,18 @@ function doPost(e) {
         // Строка сохранена, а письмо не ушло — пробуем отправить письмо
         // по уже сохранённой заявке. Новой строки нет, лимит по номеру не трогаем.
         var rReceived = new Date(seen.receivedMs || Date.now());
-        var rRow = buildRow_(data, rReceived, seen.id, seen.photoLinks || []);
-        var rMail = sendMail_(rRow, rReceived, seen.id);
+        // Письмо собираем ТОЛЬКО из сохранённой строки заявки: исходные поля,
+        // номер, дата и ссылки на фото. Данные повторного запроса игнорируем —
+        // клиент мог изменить поля, и письмо разошлось бы с таблицей при одном
+        // и том же номере заявки.
+        var savedRow = seen.row;
+        if (!savedRow || !savedRow.length) {
+          // Исходную строку восстановить нельзя (например, старый кэш без неё) —
+          // письмо из текущих полей формы не шлём, отдаём понятную ошибку.
+          return reply_({ ok: false, error: 'retry-no-origin',
+                          detail: 'Сохранённая заявка недоступна для повтора письма.' });
+        }
+        var rMail = sendMail_(savedRow, rReceived, seen.id);
         seen.mail = rMail;
         setProcessed_(reqKey, seen);
         return reply_({ ok: true, saved: true, id: seen.id, photos: seen.photos || 0,
@@ -175,8 +185,10 @@ function doPost(e) {
 
     // Запоминаем заявку (с флагом письма) для идемпотентности и mail-повтора.
     if (reqKey) {
+      // row сохраняем целиком: нужен для mail-повтора, чтобы письмо уходило
+      // из исходной строки заявки, а не из полей возможного повторного запроса.
       setProcessed_(reqKey, { id: id, photos: photoCount, photoLinks: photoLinks,
-                              mail: mail, receivedMs: received.getTime() });
+                              mail: mail, receivedMs: received.getTime(), row: row });
     }
 
     var result = { ok: true, saved: true, id: id, photos: photoCount,
