@@ -232,7 +232,19 @@ h1.page{font-size:clamp(1.9rem,5vw,2.9rem);margin:.2rem 0 .5rem}
 .scard:hover{border-color:rgba(246,164,41,.5);transform:translateY(-2px)}
 .scard h3{margin:0;font-size:1.08rem}
 .scard p{margin:0;color:#C6C0B4;font-size:.88rem}
-.scard .go{margin-top:auto;color:var(--amber);font-size:.8rem;font-family:"Exo 2",Arial,sans-serif;font-weight:600;letter-spacing:.05em;padding-top:.5rem}
+.scard .flow-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;align-self:flex-start;margin-top:auto;cursor:pointer;white-space:nowrap;font-family:"Exo 2",Arial,sans-serif;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:.52rem 1.1rem;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--amber);transition:color .5s cubic-bezier(.23,1,.32,1),border-color .5s cubic-bezier(.23,1,.32,1),border-radius .5s cubic-bezier(.23,1,.32,1)}
+.scard:hover .flow-btn,.scard:focus-visible .flow-btn{border-color:transparent;color:var(--amber-ink);border-radius:10px}
+.scard .fb-txt{position:relative;z-index:1;transform:translateX(-8px);transition:transform .7s ease}
+.scard:hover .fb-txt,.scard:focus-visible .fb-txt{transform:translateX(8px)}
+.scard .fb-arr{position:absolute;width:15px;height:15px;z-index:9;color:var(--amber);transition:left .7s cubic-bezier(.34,1.56,.64,1),right .7s cubic-bezier(.34,1.56,.64,1),color .5s ease}
+.scard:hover .fb-arr,.scard:focus-visible .fb-arr{color:var(--amber-ink)}
+.scard .fb-arr-l{left:-30%}
+.scard:hover .fb-arr-l,.scard:focus-visible .fb-arr-l{left:.82rem}
+.scard .fb-arr-r{right:.82rem}
+.scard:hover .fb-arr-r,.scard:focus-visible .fb-arr-r{right:-30%}
+.scard .fb-circle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:12px;height:12px;background:var(--amber);border-radius:50%;opacity:0;z-index:0;transition:width .7s cubic-bezier(.19,1,.22,1),height .7s cubic-bezier(.19,1,.22,1),opacity .7s cubic-bezier(.19,1,.22,1)}
+.scard:hover .fb-circle,.scard:focus-visible .fb-circle{width:240px;height:240px;opacity:1}
+@media(prefers-reduced-motion:reduce){.scard .flow-btn,.scard .fb-txt,.scard .fb-arr,.scard .fb-circle{transition-duration:.001s}}
 .tag-new{display:inline-block;font:700 .62rem/1 "Exo 2",Arial,sans-serif;letter-spacing:.1em;color:var(--amber-ink);background:var(--amber);padding:.25rem .45rem;border-radius:6px;vertical-align:middle;margin-left:.5rem}
 /* buttons */
 .btns{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.6rem}
@@ -358,7 +370,7 @@ def services_index():
         cards += f"""<a class="scard" href="{prefix}services/{s['slug']}/">
   <h3>{tri(names)}{new}</h3>
   <p>{tri(desc)}</p>
-  <span class="go">{tri(UI['cardMore'])} →</span>
+  <span class="flow-btn"><svg class="fb-arr fb-arr-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span class="fb-txt">{tri(UI['cardMore'])}</span><span class="fb-circle"></span><svg class="fb-arr fb-arr-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
 </a>"""
     body = head(UI["metaTitleSvc"],
                 {l: ("Pilns pakalpojumu klāsts VISSA Autoservisā — " if l=="lv" else ("Все услуги автосервиса VISSA — " if l=="ru" else "All VISSA services — ")) + str(len(SVC)) for l in LANGS},
