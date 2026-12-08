@@ -69,13 +69,14 @@ img{max-width:100%}
 .hdr .wrap{display:flex;align-items:center;gap:1rem;height:100%}
 .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;flex:0 0 auto}
 .brand img{height:26px;width:auto;display:block}
-.nav{display:none}  /* пункты меню свёрнуты в кнопку на всех ширинах */
+.nav{display:flex;align-items:center;gap:.15rem;margin-left:.5rem}  /* горизонтальное меню на десктопе; ≤1100px — сворачивается в кнопку */
 .nav a{
   font-family:var(--display);font-size:.78rem;font-weight:600;letter-spacing:.11em;
   text-transform:uppercase;text-decoration:none;color:var(--fg);opacity:.74;
-  transition:opacity .2s,color .2s;white-space:nowrap
+  transition:opacity .2s,color .2s,background .2s;white-space:nowrap;
+  padding:.5rem .82rem;border-radius:999px;line-height:1
 }
-.nav a:hover{opacity:1;color:var(--amber)}
+.nav a:hover,.nav a:focus-visible{opacity:1;color:var(--amber);background:var(--amber-soft)}
 .hdr-right{display:flex;align-items:center;gap:.55rem;margin-left:auto}
 .lang{display:flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden}
 .lang button{
@@ -97,11 +98,26 @@ img{max-width:100%}
 .btn-ghost{border-color:var(--line-2);color:var(--fg);background:rgba(255,255,255,.03)}
 .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
 .btn-sm{padding:.5rem 1rem;font-size:.72rem}
+/* flow-кнопка перехода на другую страницу: стрелка въезжает слева, круг расширяется,
+   текст сдвигается, углы скругляются (адаптация под янтарно-тёмную тему) */
+.flow-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;text-decoration:none;white-space:nowrap;font-family:var(--display);font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.72rem 1.6rem;border-radius:999px;border:1.5px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--fg);transition:color .6s cubic-bezier(.23,1,.32,1),border-color .6s cubic-bezier(.23,1,.32,1),border-radius .6s cubic-bezier(.23,1,.32,1)}
+.flow-btn:hover,.flow-btn:focus-visible{border-color:transparent;color:var(--amber-ink);border-radius:12px}
+.flow-btn:active{transform:scale(.96)}
+.fb-txt{position:relative;z-index:1;transform:translateX(-9px);transition:transform .8s ease}
+.flow-btn:hover .fb-txt,.flow-btn:focus-visible .fb-txt{transform:translateX(9px)}
+.fb-arr{position:absolute;width:16px;height:16px;z-index:9;transition:left .8s cubic-bezier(.34,1.56,.64,1),right .8s cubic-bezier(.34,1.56,.64,1)}
+.fb-arr-l{left:-25%}
+.flow-btn:hover .fb-arr-l,.flow-btn:focus-visible .fb-arr-l{left:1.05rem}
+.fb-arr-r{right:1.05rem}
+.flow-btn:hover .fb-arr-r,.flow-btn:focus-visible .fb-arr-r{right:-25%}
+.fb-circle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:var(--amber);border-radius:50%;opacity:0;z-index:0;transition:width .8s cubic-bezier(.19,1,.22,1),height .8s cubic-bezier(.19,1,.22,1),opacity .8s cubic-bezier(.19,1,.22,1)}
+.flow-btn:hover .fb-circle,.flow-btn:focus-visible .fb-circle{width:260px;height:260px;opacity:1}
+@media(prefers-reduced-motion:reduce){.flow-btn,.fb-txt,.fb-arr,.fb-circle{transition-duration:.001s}}
 .pin-ico{width:15px;height:15px;flex:0 0 auto}
 .btn:hover .pin-ico,.btn:focus-visible .pin-ico{animation:pinBounce .55s ease}
 @keyframes pinBounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}70%{transform:translateY(-1.5px)}}
 @media (prefers-reduced-motion:reduce){.btn:hover .pin-ico,.btn:focus-visible .pin-ico{animation:none}}
-.menu-btn{position:relative;display:flex;appearance:none;background:none;border:1px solid var(--line-2);border-radius:999px;width:38px;height:38px;cursor:pointer;color:var(--fg);align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.menu-btn{position:relative;display:none;appearance:none;background:none;border:1px solid var(--line-2);border-radius:999px;width:38px;height:38px;cursor:pointer;color:var(--fg);align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* Кнопка — круг 38px, а из-за border-radius браузер обрезает зону тапа по кругу:
    промахи в углы проваливались на .hdr-right (без обработчика) — «не срабатывает».
    Невидимый ::after расширяет область нажатия до прямоугольника ~50×54 (с запасом
@@ -1101,6 +1117,10 @@ lv:{
   sentFail:"Neizdevās nosūtīt",
   sentFailLead:"Serveris neapstiprināja pieteikuma saņemšanu. Mēģiniet vēlreiz vai piezvaniet servisam.",
   sentRetry:"Mēģināt vēlreiz", sentCall:"Zvanīt servisam",
+  sentSavedTitle:"Pieteikums saglabāts",
+  sentSavedLead:"Pieteikums saglabāts, bet e-pastu neizdevās nosūtīt. Mēģiniet vēlreiz pēc 30 sekundēm.",
+  sentRateTitle:"Pārāk bieži",
+  sentRateLead:"No šī tālruņa nesen jau saņēmām pieteikumu. Jaunu varēsiet nosūtīt pēc {sec} s.",
   fPhoto:"Auto foto (nav obligāti)",
   fPhotoHint:"Līdz 3 foto, līdz 5 MB katrs. JPG, PNG vai WebP.",
   fPhotoHeic:"iPhone noklusēti uzņem HEIC formātā — to nevar pievienot. Iestatījumos «Kamera → Formāti» izvēlieties «Vislabākā savietojamība» vai atsūtiet foto JPG formātā.",
@@ -1205,6 +1225,10 @@ ru:{
   sentFail:"Не удалось отправить",
   sentFailLead:"Сервер не подтвердил приём заявки. Повторите отправку или позвоните в сервис.",
   sentRetry:"Повторить отправку", sentCall:"Позвонить в сервис",
+  sentSavedTitle:"Заявка сохранена",
+  sentSavedLead:"Заявка сохранена, но письмо не отправлено. Повторите отправку через 30 секунд.",
+  sentRateTitle:"Слишком часто",
+  sentRateLead:"С этого номера недавно уже приходила заявка. Новую можно отправить через {sec} с.",
   fPhoto:"Фото автомобиля (необязательно)",
   fPhotoHint:"До 3 фото, до 5 МБ каждое. JPG, PNG или WebP.",
   fPhotoHeic:"iPhone по умолчанию снимает в HEIC — его нельзя прикрепить. В «Настройки → Камера → Форматы» выберите «Наиболее совместимый» или отправьте фото в JPG.",
@@ -1309,6 +1333,10 @@ en:{
   sentFail:"Could not send",
   sentFailLead:"The server did not confirm your request. Please try again or call the service.",
   sentRetry:"Try again", sentCall:"Call the service",
+  sentSavedTitle:"Request saved",
+  sentSavedLead:"Your request is saved, but the email was not sent. Please try again in 30 seconds.",
+  sentRateTitle:"Too soon",
+  sentRateLead:"We recently received a request from this number. You can send a new one in {sec} s.",
   fPhoto:"Car photos (optional)",
   fPhotoHint:"Up to 3 photos, up to 5 MB each. JPG, PNG or WebP.",
   fPhotoHeic:"iPhone shoots in HEIC by default — it cannot be attached. In Settings → Camera → Formats choose “Most Compatible”, or send the photo as JPG.",
@@ -1828,6 +1856,18 @@ function mbUniforms(tone){
   };
 }
 
+function flowBtn(label, attrs){
+  attrs = attrs || "";
+  var tag = attrs.indexOf("href=") >= 0 ? "a" : "button";
+  var pre = (tag === "button" && attrs.indexOf("type=") < 0) ? 'type="button" ' : "";
+  var A = '<svg class="fb-arr CLS" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+  return '<' + tag + ' class="flow-btn" ' + pre + attrs + '>' +
+    A.replace("CLS", "fb-arr-l") +
+    '<span class="fb-txt">' + esc(label) + '</span>' +
+    '<span class="fb-circle"></span>' +
+    A.replace("CLS", "fb-arr-r") +
+  '</' + tag + '>';
+}
 function mbHTML(label, tone, attrs, size){
   attrs = attrs || "";
   var isLink = attrs.indexOf("href=") >= 0;
@@ -1905,7 +1945,7 @@ function renderBeats(){
         '<p class="lead">'+esc(T.heroLead)+'</p>'+
         '<div class="beat-cta">'+
           mbHTML(T.ctaBook,"gold",'data-act="book"')+
-          mbHTML(T.ctaAll,"steel",'href="services/"')+
+          flowBtn(T.ctaAll,'href="services/"')+
           mbHTML(T.ctaCall+" +371 20 444 844","steel",'href="tel:+37120444844"')+
         '</div>';
     } else if (b.kind === "outro"){
@@ -2456,6 +2496,7 @@ function collectPayload(form, source){
     name: get("name"), phone: get("phone"), car: get("car"), date: get("date"),
     service: get("service"), msg: get("msg"),
     lang: lang, source: source, page: location.href, ts: new Date().toISOString(),
+    website: get("website"),
     clientReqId: form._reqId,
     photos: photos
   };
@@ -2501,29 +2542,62 @@ function handleSubmit(form, ids, source){
   var btn = form.querySelector(".mb-hit"), btnText = form.querySelector(".mb-text");
   var label = btnText ? btnText.textContent : "";
 
-  function show(state, id, photos){
-    titleEl.textContent = tr(state === "ok" ? "sentOk" : (state === "fail" ? "sentFail" : "sentTitle"));
+  var RATE_SEC = 300;
+  var retryBtn = failActions ? failActions.querySelector("[data-retry]") : null;
+  // Таймер отсчёта держим на форме: новый вызов handleSubmit гасит прошлый отсчёт.
+  if (form._cdTimer){ clearInterval(form._cdTimer); form._cdTimer = null; }
+
+  function show(state, opts){
+    opts = opts || {};
+    var titleKey = state === "ok" ? "sentOk"
+      : state === "saved" ? "sentSavedTitle"
+      : state === "rate" ? "sentRateTitle"
+      : state === "fail" ? "sentFail" : "sentTitle";
+    titleEl.textContent = tr(titleKey);
     var lead;
     if (state === "ok"){
-      // «Заявка получена. Номер заявки — {id}. Мы позвоним…» (+ число фото, если были)
-      lead = (id ? tr("sentId").replace("{id}", id) + " " : "") + tr("sentOkLead");
-      if (photos) lead += " " + tr("photoCount").replace("{n}", photos);
+      lead = (opts.id ? tr("sentId").replace("{id}", opts.id) + " " : "") + tr("sentOkLead");
+      if (opts.photos) lead += " " + tr("photoCount").replace("{n}", opts.photos);
+    } else if (state === "saved"){
+      lead = (opts.id ? tr("sentId").replace("{id}", opts.id) + " " : "") + tr("sentSavedLead");
+    } else if (state === "rate"){
+      lead = tr("sentRateLead").replace("{sec}", opts.seconds || RATE_SEC);
+    } else if (state === "fail"){
+      lead = tr("sentFailLead");
     } else {
-      lead = tr(state === "fail" ? "sentFailLead" : "sentLead");
+      lead = tr("sentLead");
     }
     leadEl.textContent = lead;
     bodyEl.textContent = composeRequest(el, T);
-    // «Заявка получена» — без запасного «скопируйте и отправьте»; ошибка — кнопки
-    // «Повторить отправку» и «Позвонить в сервис»; черновик (нет endpoint) — копия письма.
-    if (fallback) fallback.hidden = (state === "ok" || state === "fail");
-    if (failActions) failActions.hidden = (state !== "fail");
+    // «копию письма» показываем только в черновике (нет endpoint)
+    if (fallback) fallback.hidden = (state !== "prepared");
+    // кнопки повтора — при ошибке, частичном успехе и лимите
+    if (failActions) failActions.hidden = !(state === "fail" || state === "saved" || state === "rate");
     panel.hidden = false;
     panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
   }
 
-  // A bot that filled the hidden field gets the normal screen and no delivery.
+  // Повтор с обратным отсчётом: при частичном успехе — 30 c (письмо по сохранённой
+  // заявке), при лимите — сколько сказал сервер. sec<=0 — повтор доступен сразу.
+  function armRetry(sec){
+    if (!retryBtn) return;
+    if (form._cdTimer){ clearInterval(form._cdTimer); form._cdTimer = null; }
+    var base = tr("sentRetry");
+    if (!sec || sec <= 0){ retryBtn.disabled = false; retryBtn.textContent = base; return; }
+    var left = sec;
+    retryBtn.disabled = true;
+    var tick = function(){
+      if (left <= 0){ clearInterval(form._cdTimer); form._cdTimer = null; retryBtn.disabled = false; retryBtn.textContent = base; return; }
+      retryBtn.textContent = base + " (" + left + ")";
+      left--;
+    };
+    tick();
+    form._cdTimer = setInterval(tick, 1000);
+  }
+
+  // Бот, заполнивший скрытое поле: НИКАКОГО ложного «успеха» — молча не отправляем.
   var hp = el.namedItem("website");
-  if (hp && hp.value){ show("ok"); return; }
+  if (hp && hp.value){ return; }
 
   if (!ENDPOINT){ show("prepared"); return; }
 
@@ -2540,27 +2614,35 @@ function handleSubmit(form, ids, source){
     if (btnText) btnText.textContent = T.sending;
     postRequest(collectPayload(form, source)).then(function(res){
       restore();
-      // Успех — ТОЛЬКО по явному подтверждению сохранения на сервере.
-      // Просто HTTP 200 без {saved:true} успехом не считаем (старый скрипт).
-      if (res && res.ok === true && res.saved === true){
-        show("ok", res.id, res.photos || 0);
+      if (res && res.ok === true && res.saved === true && res.mail === true){
+        // Полный успех — ТОЛЬКО когда строка сохранена И письмо отправлено.
+        show("ok", { id: res.id, photos: res.photos || 0 });
         form._reqId = null;                         // следующая отправка — новая заявка
-        clearPhotos(form);                          // фото отправлены — очищаем
+        clearPhotos(form);
         form.reset();
+      } else if (res && res.ok === true && res.saved === true){
+        // Строка сохранена, письмо не ушло: номер держим, поля не трогаем,
+        // повтор (через 30 c) дошлёт письмо по той же заявке без второй строки.
+        show("saved", { id: res.id, photos: res.photos || 0 });
+        armRetry(30);
+      } else if (res && res.ok === false && res.error === "rate"){
+        // Лимит по номеру: показываем, через сколько можно новую заявку.
+        var sec = Math.max(1, res.retryAfter || RATE_SEC);
+        show("rate", { seconds: sec });
+        armRetry(sec);
       } else {
-        show("fail");                               // поля и выбранные фото остаются
+        // Сбой записи, busy, прочее — поля и clientReqId сохраняются, повтор сразу.
+        show("fail");
+        armRetry(0);
       }
     }, function(){
       restore();
       show("fail");                                 // тайм-аут/обрыв: id сохраняем, повтор не задвоит
+      armRetry(0);
     });
   }
 
-  // Кнопка «Повторить отправку» переотправляет ту же заявку (тот же clientReqId).
-  if (failActions){
-    var retry = failActions.querySelector("[data-retry]");
-    if (retry) retry.onclick = function(){ attempt(); };
-  }
+  if (retryBtn) retryBtn.onclick = function(){ attempt(); };
   attempt();
 }
 
