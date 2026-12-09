@@ -2152,7 +2152,16 @@ function setLang(l){
 /* ============================= canvas ============================= */
 var cv = $("#cv"), ctx = cv.getContext("2d", { alpha:false });
 var framesReady = new Map(), pendingFrames = new Set(), failures = new Map();
-var assetLimit = NARROW ? 24 : 36;
+/* Сколько ДЕКОДИРОВАННЫХ кадров держим в памяти одновременно (живое окно вокруг
+   текущей позиции). Выше — плавнее быстрый скролл, но больше памяти; на телефоне меньше. */
+var assetLimit = NARROW ? 30 : 44;
+var LIVE_AHEAD = NARROW ? 14 : 18, LIVE_BEHIND = NARROW ? 5 : 8;
+var FETCH_MAX = NARROW ? 3 : 4;              // одновременных запросов на живые кадры
+/* Фоновый прогрев всей сцены: качаем файлы кадров в кеш браузера (сетевой кеш),
+   НЕ держа их декодированными. Тогда длинный свайп попадает на уже скачанный кадр
+   без сетевой паузы, а память не растёт. */
+var warmQueue = [], warmed = new Set(), warmActive = 0, warmBuilt = false;
+var WARM_MAX = NARROW ? 2 : 3;
 var motionStarted = false, direction = 1, lastDrawn = -1;
 var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -2218,12 +2227,13 @@ function needsFrame(id){
 }
 
 function nextFrame(){
-  if (needsFrame(curFrame)) return curFrame;
-  for (var step = 1; step <= 12; step++){
-    var ahead = curFrame + step * direction;
-    if (needsFrame(ahead)) return ahead;
+  if (needsFrame(curFrame)) return curFrame;                 // сперва сам текущий кадр
+  var reach = Math.max(LIVE_AHEAD, LIVE_BEHIND);
+  for (var step = 1; step <= reach; step++){
+    var ahead = curFrame + step * direction;                 // вперёд по направлению — приоритет
+    if (step <= LIVE_AHEAD && needsFrame(ahead)) return ahead;
     var behind = curFrame - step * direction;
-    if (step <= 4 && needsFrame(behind)) return behind;
+    if (step <= LIVE_BEHIND && needsFrame(behind)) return behind;
   }
   return 0;
 }
@@ -2246,23 +2256,64 @@ async function fetchFrame(id){
     failures.set(id, (failures.get(id) || 0) + 1);
   } finally {
     pendingFrames.delete(id);
-    requestLoop();
+    // Кадр готов — перерисовать ТЕКУЩУЮ позицию. Если был показан соседний кадр
+    // (например, №25 вместо №14), paint заменит его на точный, даже когда скролл уже встал.
+    paint(curFrame);
     pumpFrames();
+    pumpWarm();
   }
 }
 
 function pumpFrames(){
   if (!motionStarted || document.hidden) return;
-  while (pendingFrames.size < 4){
+  while (pendingFrames.size < FETCH_MAX){
     var id = nextFrame();
     if (!id) break;
     fetchFrame(id);
   }
 }
 
+/* Фоновый прогрев всей сцены. Сначала опорные кадры каждого раздела услуг (чтобы
+   переход по навигации и длинный свайп попадали в уже скачанный кадр), затем вся
+   сцена с прореживанием, затем всё подряд. Картинки не сохраняем — после загрузки
+   файл остаётся в кеше браузера, а декодированный битмап освобождается. */
+function buildWarmQueue(){
+  if (warmBuilt) return;
+  warmBuilt = true;
+  var seen = {}, q = [];
+  function push(n){ n = Math.round(n); if (n >= 1 && n <= FRAMES && !seen[n]){ seen[n] = 1; q.push(n); } }
+  for (var b = 0; b < BEATS.length; b++){
+    var t0 = BEATS[b].t0, t1 = BEATS[b].t1;
+    push(frameAt(t0)); push(frameAt(t0 + (t1 - t0) * 0.5)); push(frameAt(t0 + (t1 - t0) * 0.85));
+  }
+  push(1); push(FRAMES);
+  var stride = NARROW ? 4 : 2;                 // грубая развёртка всей сцены
+  for (var s = 1; s <= FRAMES; s += stride) push(s);
+  for (var i = 1; i <= FRAMES; i++) push(i);   // затем добор остальных
+  warmQueue = q;
+}
+
+function pumpWarm(){
+  if (document.hidden) return;
+  while (warmActive < WARM_MAX && warmQueue.length){
+    var id = warmQueue.shift();
+    if (warmed.has(id) || framesReady.has(id) || pendingFrames.has(id)) continue;
+    warmed.add(id);
+    warmActive++;
+    (function(){
+      var im = new Image();
+      im.decoding = "async";
+      im.onload = im.onerror = function(){ warmActive--; pumpWarm(); };
+      im.src = frameSrc(id);                    // ссылку на im не держим — после загрузки битмап освобождается, файл остаётся в кеше
+    })();
+  }
+}
+
 function preload(){
   motionStarted = true;
-  pumpFrames();
+  pumpFrames();                                 // первый экран: текущая позиция и соседи — без ожидания всей сцены
+  buildWarmQueue();
+  setTimeout(pumpWarm, 400);                    // фоновый прогрев остальной сцены, не мешая первому экрану
 }
 
 /* ============================= scroll ============================= */
@@ -2298,27 +2349,42 @@ function clampPx(x, hi){ return x < 0 ? 0 : (x > hi ? hi : x); }
 
 function paintNow(){ sizeCanvas(); paint(curFrame); }
 
-// The browser already scrolls wheel and touch input. Sample its actual position once per frame.
-var loopId = 0;
+/* Короткое сглаживание: положение ролика yCur догоняет цель yTarget (фактическую
+   прокрутку) не рывком, а за ~65 мс. Один цикл requestAnimationFrame, шаг считается
+   по фактически прошедшему времени (dt), поэтому плавность одинакова на 60 и 120 Гц.
+   Смена направления отрабатывается сразу (цель прыгает в другую сторону — yCur тут же
+   идёт за ней), а после остановки жеста докат короткий и затухает. */
+var loopId = 0, yTarget = 0, yCur = 0, lastT = 0;
+var SMOOTH_TAU_MS = 65;
+
+function smoothStep(now){
+  loopId = 0;
+  if (!lastT) lastT = now;
+  var dt = now - lastT; lastT = now;
+  if (dt > 100) dt = 100;                 // после фона/лага не прыгать разом
+  var d = yTarget - yCur;
+  if (Math.abs(d) < 0.5){                  // доехали — встаём, цикл не крутится вхолостую
+    yCur = yTarget; applyProgress(yCur, false); return;
+  }
+  var a = 1 - Math.exp(-dt / SMOOTH_TAU_MS);
+  yCur += d * a;
+  applyProgress(yCur, false);
+  loopId = requestAnimationFrame(smoothStep);
+}
+
 function requestLoop(){
   if (loopId || reduced || document.hidden) return;
-  loopId = requestAnimationFrame(function(){
-    loopId = 0;
-    renderScroll(false);
-  });
+  lastT = 0;
+  loopId = requestAnimationFrame(smoothStep);
 }
 
 function onScroll(force){
   hdr.classList.toggle("solid", window.pageYOffset > 40);
   if (reduced) return;
-  if (!force){ requestLoop(); return; }
-  renderScroll(true);
-}
-
-function renderScroll(force){
   var m = stageMetrics();
-  var yTarget = clampPx(window.pageYOffset - m.top + m.stickTop, m.span);
-  applyProgress(yTarget, force);
+  yTarget = clampPx(window.pageYOffset - m.top + m.stickTop, m.span);
+  if (force){ yCur = yTarget; applyProgress(yCur, true); return; }  // ресайз/переход по навигации — без доката
+  requestLoop();
 }
 
 function applyProgress(y, force){
@@ -2335,6 +2401,7 @@ function applyProgress(y, force){
   curFrame = target;
   paint(curFrame);
   pumpFrames();
+  pumpWarm();
 
   for (var k = 0; k < beatEls.length; k++){
     var el = beatEls[k], o = 0, yOff = 0;
@@ -3391,7 +3458,7 @@ if (!reduced){
   document.addEventListener("visibilitychange", function(){
     if (loopId) cancelAnimationFrame(loopId);
     loopId = 0;
-    if (document.visibilityState === "visible") onScroll(true);
+    if (document.visibilityState === "visible"){ onScroll(true); pumpFrames(); pumpWarm(); }
   });
   window.addEventListener("resize", function(){ layout(); lastDrawn = -1; paint(curFrame); });
   // На телефоне свёртка адресной строки меняет высоту вьюпорта, но не всегда
