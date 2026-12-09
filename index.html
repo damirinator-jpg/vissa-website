@@ -82,7 +82,8 @@ img{max-width:100%}
 .lang button{
   appearance:none;background:none;border:0;cursor:pointer;color:var(--fg);
   font-family:var(--display);font-size:.68rem;font-weight:700;letter-spacing:.09em;
-  padding:.36rem .52rem;opacity:.6;transition:.2s
+  padding:.36rem .52rem;opacity:.6;
+  transition:background-color .2s,color .2s,opacity .2s,transform .28s cubic-bezier(.34,1.56,.64,1)
 }
 .lang button[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);opacity:1}
 .btn{
@@ -98,6 +99,30 @@ img{max-width:100%}
 .btn-ghost{border-color:var(--line-2);color:var(--fg);background:rgba(255,255,255,.03)}
 .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
 .btn-sm{padding:.5rem 1rem;font-size:.72rem}
+/* Material 3 Expressive press — общий класс для кнопок-ДЕЙСТВИЙ на текущей странице
+   (Копировать, язык, вкладки). При нажатии видимая часть за ~90мс сжимается до 96% и
+   уменьшает радиус (~1/3 высоты), держится сжатой, при отпускании мягко пружинит назад
+   (~300мс). Анимируем только transform/border-radius — зона нажатия и соседи не сдвигаются.
+   К ссылкам, якорям, звонку, Google Maps/Waze НЕ применяется. У .mb и .flow-btn уже есть
+   свой press — класс на них не вешаем, чтобы кнопка не сжималась дважды. */
+.m3btn{
+  --m3r-rest:999px;           /* радиус в покое (переопределяется на группу) */
+  --m3r:12px;                 /* радиус при нажатии (~1/3 высоты) */
+  will-change:transform;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform .28s cubic-bezier(.34,1.56,.64,1),border-radius .28s cubic-bezier(.34,1.56,.64,1),
+             background-color .2s,border-color .2s,color .2s,opacity .2s
+}
+.m3btn:active:not(:disabled):not([aria-disabled="true"]){
+  transform:scale(.96);border-radius:var(--m3r);
+  transition:transform .09s cubic-bezier(.4,0,.2,1),border-radius .09s cubic-bezier(.4,0,.2,1)
+}
+.copybtn.m3btn{--m3r:8px}                 /* невысокая капсула */
+.lang button.m3btn{--m3r:0;--m3r-rest:0} /* сегмент в капсуле: радиус клипается контейнером */
+.tabs button.m3btn{--m3r:0;--m3r-rest:0} /* текстовая вкладка без фона: меняем только масштаб */
+@media (prefers-reduced-motion:reduce){
+  .m3btn{transition:background-color .2s,border-color .2s,color .2s,opacity .2s}
+  .m3btn:active:not(:disabled):not([aria-disabled="true"]){transform:none;border-radius:var(--m3r-rest);transition:none}
+}
 /* flow-кнопка перехода на другую страницу: стрелка въезжает слева, круг расширяется,
    текст сдвигается, углы скругляются (адаптация под янтарно-тёмную тему) */
 .flow-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;text-decoration:none;white-space:nowrap;font-family:var(--display);font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.72rem 1.6rem;border-radius:999px;border:1.5px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--fg);transition:color .6s cubic-bezier(.23,1,.32,1),border-color .6s cubic-bezier(.23,1,.32,1),border-radius .6s cubic-bezier(.23,1,.32,1)}
@@ -323,6 +348,9 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 .section.alt form{background:var(--ink-3)}
 .field{display:flex;flex-direction:column;gap:.4rem;min-width:0}
 .field label{font-family:var(--display);font-size:.66rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--muted)}
+.field label.req::after{content:"*";margin-left:.25em;color:var(--amber);font-weight:700}
+.field label .opt{margin-left:.4em;font-weight:500;letter-spacing:.08em;text-transform:none;color:var(--muted);opacity:.75}
+.field-err{color:#E0533E;font-size:.78rem;margin:.35rem 0 0;font-weight:500;line-height:1.4}
 .field input,.field textarea,.field select{
   width:100%;background:rgba(255,255,255,.035);border:1px solid var(--line-2);border-radius:9px;
   color:var(--fg);font-family:var(--body);font-size:.96rem;padding:.75rem .85rem;transition:border-color .2s
@@ -431,7 +459,8 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
   font-family:var(--display);font-size:clamp(1rem,1.7vw,1.25rem);letter-spacing:.005em;line-height:1.1;
   font-variation-settings:"wght" 400;
   transition:opacity .3s cubic-bezier(.22,1,.36,1),color .3s cubic-bezier(.22,1,.36,1),
-             font-variation-settings .4s cubic-bezier(.22,1,.36,1)
+             font-variation-settings .4s cubic-bezier(.22,1,.36,1),
+             transform .28s cubic-bezier(.34,1.56,.64,1)
 }
 /* an invisible bold copy holds the width, so neighbours don't shift on hover */
 .tabs button::before{
@@ -481,7 +510,9 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
   background:conic-gradient(from 210deg,#8e8e8e,#262626 17%,#dcdcdc 33%,#343434 51%,#a2a2a2 69%,#1d1d1d 86%,#8e8e8e)
 }
 .mb[data-tone="gold"] .mb-surface{
-  background:conic-gradient(from 210deg,#F6A429,#3a2708 17%,#FFDCA6 33%,#4a3410 51%,#F6A429 69%,#2a1c06 86%,#F6A429)
+  /* Приглушённая бронза вместо яркого золота: ниже контраст, мягкий блик (#c79a4f),
+     кайма читается как сдержанный металлический кант, а не неон. */
+  background:conic-gradient(from 210deg,#8a6529,#20170a 17%,#c79a4f 33%,#2a2010 51%,#8a6529 69%,#1b1307 86%,#8a6529)
 }
 /* Сплошная оранжевая кнопка формы «Отправить заявку» с тёмным контрастным текстом:
    заливаем лицо кнопки янтарём на весь размер (без металлического канта), текст тёмный. */
@@ -495,10 +526,25 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 .mb:has(.mb-hit:disabled){opacity:.68}
 .mb-surface canvas{position:absolute;top:0;left:0;width:100%!important;height:100%!important;display:block;border-radius:999px}
 .mb-face{
-  position:absolute;inset:2px;border-radius:999px;transform:translateZ(10px);
+  position:absolute;inset:2px;border-radius:999px;transform:translateZ(10px);overflow:hidden;
   background:linear-gradient(180deg,#202020 0%,#000 100%);
   transition:box-shadow .15s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.34,1.56,.64,1)
 }
+/* Сдержанный motion: тонкий блик медленно проходит по кнопке раз в ~6.5 c.
+   Не мигает, не светит — лёгкое «скольжение света». Проходит ПОД текстом. */
+.mb-face::after{
+  content:"";position:absolute;top:-60%;left:0;width:34%;height:220%;pointer-events:none;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.14) 50%,transparent 100%);
+  transform:translateX(-160%) skewX(-16deg);
+  animation:mbSheen 6.5s cubic-bezier(.4,0,.2,1) infinite
+}
+.mb[data-tone="gold-fill"] .mb-face::after{background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.28) 50%,transparent 100%)}
+@keyframes mbSheen{
+  0%{transform:translateX(-160%) skewX(-16deg)}
+  22%{transform:translateX(420%) skewX(-16deg)}
+  100%{transform:translateX(420%) skewX(-16deg)}
+}
+@media (prefers-reduced-motion:reduce){.mb-face::after{animation:none;opacity:0}}
 .mb-text{
   position:relative;z-index:3;transform:translateZ(20px);
   font-family:var(--display);font-size:.82rem;font-weight:600;letter-spacing:.05em;
@@ -680,9 +726,9 @@ body.sheet-open{overflow:hidden}
     <nav class="nav" id="nav"></nav>
     <div class="hdr-right">
       <div class="lang" id="lang">
-        <button type="button" data-lang="lv">LV</button>
-        <button type="button" data-lang="ru">RU</button>
-        <button type="button" data-lang="en">EN</button>
+        <button type="button" class="m3btn" data-lang="lv">LV</button>
+        <button type="button" class="m3btn" data-lang="ru">RU</button>
+        <button type="button" class="m3btn" data-lang="en">EN</button>
       </div>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke-dasharray="28"><path d="M9.5 5c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="28;0"/></path><path stroke-dashoffset="28" d="M9.5 12c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.4s" to="0"/></path><path stroke-dashoffset="28" d="M9.5 19c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1s" dur="0.4s" to="0"/></path></g><g stroke-dasharray="12" stroke-dashoffset="12"><path d="M3.5 5c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.3s" dur="0.2s" to="0"/></path><path d="M3.5 12c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.2s" to="0"/></path><path d="M3.5 19c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1.3s" dur="0.2s" to="0"/></path></g></svg>
@@ -768,14 +814,14 @@ body.sheet-open{overflow:hidden}
             <span data-i18n="labPhone"></span>
             <div class="copyrow">
               <strong><a href="tel:+37120444844">+371 20 444 844</a></strong>
-              <button class="copybtn" type="button" data-copy="+37120444844" data-i18n="copy"></button>
+              <button class="copybtn m3btn" type="button" data-copy="+37120444844" data-i18n="copy"></button>
             </div>
           </div>
           <div class="info-row">
             <span data-i18n="labMail"></span>
             <div class="copyrow">
               <strong><a id="mailLink" href="#"></a></strong>
-              <button class="copybtn" type="button" id="mailCopy" data-i18n="copy"></button>
+              <button class="copybtn m3btn" type="button" id="mailCopy" data-i18n="copy"></button>
             </div>
           </div>
           <div class="info-row" style="border-bottom:0;padding-bottom:0">
@@ -788,24 +834,24 @@ body.sheet-open{overflow:hidden}
         <form id="form" novalidate>
           <div class="field-row">
             <div class="field">
-              <label for="f-name" data-i18n="fName"></label>
+              <label for="f-name" class="req" data-i18n="fName"></label>
               <input id="f-name" name="name" type="text" required autocomplete="name">
             </div>
             <div class="field">
-              <label for="f-phone" data-i18n="fPhone"></label>
+              <label for="f-phone" class="req" data-i18n="fPhone"></label>
               <input id="f-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+371 ">
             </div>
           </div>
           <div class="field">
-            <label for="f-car" data-i18n="fCar"></label>
-            <input id="f-car" name="car" type="text" placeholder="BMW 320d, 2017">
+            <label for="f-car" class="req" data-i18n="fCar"></label>
+            <input id="f-car" name="car" type="text" required placeholder="BMW 320d, 2017">
           </div>
           <div class="field">
-            <label for="f-service" data-i18n="fService"></label>
-            <select id="f-service" name="service"></select>
+            <label for="f-service" class="req" data-i18n="fService"></label>
+            <select id="f-service" name="service" required></select>
           </div>
           <div class="field">
-            <label for="f-msg" data-i18n="fMsg"></label>
+            <label for="f-msg" class="opt-label" data-i18n="fMsg"></label>
             <textarea id="f-msg" name="msg"></textarea>
           </div>
           <div class="field photo-field" id="f-photo-field" hidden>
@@ -827,7 +873,7 @@ body.sheet-open{overflow:hidden}
             <div id="sentFallback">
               <pre id="sentBody"></pre>
               <div class="beat-cta" style="margin-top:.8rem">
-                <button class="btn btn-ghost btn-sm" type="button" id="copyReq" data-i18n="copyReq"></button>
+                <button class="btn btn-ghost btn-sm m3btn" type="button" id="copyReq" data-i18n="copyReq"></button>
                 <a class="btn btn-ghost btn-sm" href="tel:+37120444844">+371 20 444 844</a>
               </div>
             </div>
@@ -880,18 +926,18 @@ body.sheet-open{overflow:hidden}
     <form id="sheetForm" novalidate>
       <div class="field-row">
         <div class="field">
-          <label for="s-name" data-i18n="fName"></label>
+          <label for="s-name" class="req" data-i18n="fName"></label>
           <input id="s-name" name="name" type="text" required autocomplete="name">
         </div>
         <div class="field">
-          <label for="s-phone" data-i18n="fPhone"></label>
+          <label for="s-phone" class="req" data-i18n="fPhone"></label>
           <input id="s-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+371 ">
         </div>
       </div>
       <div class="field-row">
         <div class="field">
-          <label for="s-car" data-i18n="fCar"></label>
-          <input id="s-car" name="car" type="text" placeholder="BMW 320d, 2017">
+          <label for="s-car" class="req" data-i18n="fCar"></label>
+          <input id="s-car" name="car" type="text" required placeholder="BMW 320d, 2017">
         </div>
         <div class="field">
           <label for="s-date" data-i18n="fDate"></label>
@@ -900,11 +946,11 @@ body.sheet-open{overflow:hidden}
         </div>
       </div>
       <div class="field" id="sheetSvcField">
-        <label for="s-service" data-i18n="fService"></label>
-        <select id="s-service" name="service"></select>
+        <label for="s-service" class="req" data-i18n="fService"></label>
+        <select id="s-service" name="service" required></select>
       </div>
       <div class="field">
-        <label for="s-msg" data-i18n="fMsg"></label>
+        <label for="s-msg" class="opt-label" data-i18n="fMsg"></label>
         <textarea id="s-msg" name="msg"></textarea>
       </div>
       <div class="field photo-field" id="s-photo-field" hidden>
@@ -926,7 +972,7 @@ body.sheet-open{overflow:hidden}
         <div id="sheetFallback">
           <pre id="sheetSentBody"></pre>
           <div class="beat-cta" style="margin-top:.8rem">
-            <button class="btn btn-ghost btn-sm" type="button" id="sheetCopy" data-i18n="copyReq"></button>
+            <button class="btn btn-ghost btn-sm m3btn" type="button" id="sheetCopy" data-i18n="copyReq"></button>
             <a class="btn btn-ghost btn-sm" href="tel:+37120444844">+371 20 444 844</a>
           </div>
         </div>
@@ -1102,7 +1148,12 @@ lv:{
   copy:"Kopēt", copied:"Nokopēts",
   fName:"Vārds", fPhone:"Tālrunis", fCar:"Auto marka un gads", fService:"Pakalpojums", fMsg:"Īss apraksts",
   fConsent:"Es piekrītu savu personas datu apstrādei",
-  errFields:"Lūdzu, aizpildiet vārdu un tālruni.", errConsent:"Lūdzu, apstipriniet piekrišanu datu apstrādei.",
+  errFields:"Lūdzu, aizpildiet obligātos laukus.", errConsent:"Lūdzu, apstipriniet piekrišanu datu apstrādei.",
+  errRequired:"Lūdzu, aizpildiet šo lauku.", errName:"Lūdzu, ievadiet vārdu.", errPhone:"Lūdzu, ievadiet tālruni.",
+  errCar:"Lūdzu, norādiet auto marku un gadu.", errService:"Lūdzu, izvēlieties pakalpojumu.",
+  optional:"nav obligāti",
+  sentUnknown:"Statuss nav apstiprināts",
+  sentUnknownLead:"Savienojums pārtrūka, un servera apstiprinājumu nesaņēmām. Pieteikums varēja tikt saglabāts — nesūtiet to atkārtoti uzreiz: mēģiniet pēc 30 sekundēm vai piezvaniet servisam.",
   fSubmit:"Nosūtīt pieteikumu",
   fChoose:"Izvēlieties pakalpojumu",
   fConsult:"Nezinu — nepieciešama konsultācija",
@@ -1124,7 +1175,7 @@ lv:{
   fPhoto:"Auto foto (nav obligāti)",
   fPhotoHint:"Līdz 3 foto, līdz 5 MB katrs. JPG, PNG vai WebP.",
   fPhotoHeic:"iPhone noklusēti uzņem HEIC formātā — to nevar pievienot. Iestatījumos «Kamera → Formāti» izvēlieties «Vislabākā savietojamība» vai atsūtiet foto JPG formātā.",
-  fPhotoRemove:"Noņemt", photoCount:"Saņemtie foto: {n}.",
+  fPhotoRemove:"Noņemt", photoCount:"Saņemtie foto: {n}.", photoFailNote:"Foto neizdevās pievienot — pieteikums pieņemts, pastāstiet par bojājumu pa tālruni.",
   errPhotoType:"Atļauts tikai JPG, PNG vai WebP.", errPhotoSize:"Katram foto jābūt līdz 5 MB.",
   errPhotoCount:"Ne vairāk kā 3 foto.", errPhotoRead:"Neizdevās nolasīt failu. Mēģiniet citu foto.",
   fDateWish:"Vēlamais datums — tikai jūsu vēlme; precīzu laiku apstiprinās darbinieks.",
@@ -1210,7 +1261,12 @@ ru:{
   copy:"Копировать", copied:"Скопировано",
   fName:"Имя", fPhone:"Телефон", fCar:"Марка и год авто", fService:"Услуга", fMsg:"Коротко о проблеме",
   fConsent:"Я согласен на обработку моих персональных данных",
-  errFields:"Пожалуйста, укажите имя и телефон.", errConsent:"Пожалуйста, подтвердите согласие на обработку данных.",
+  errFields:"Пожалуйста, заполните обязательные поля.", errConsent:"Пожалуйста, подтвердите согласие на обработку данных.",
+  errRequired:"Пожалуйста, заполните это поле.", errName:"Пожалуйста, укажите имя.", errPhone:"Пожалуйста, укажите телефон.",
+  errCar:"Пожалуйста, укажите марку и год авто.", errService:"Пожалуйста, выберите услугу.",
+  optional:"необязательно",
+  sentUnknown:"Статус не подтверждён",
+  sentUnknownLead:"Соединение прервалось, и подтверждение сервера не получено. Заявка могла сохраниться — не отправляйте её повторно сразу: попробуйте через 30 секунд или позвоните в сервис.",
   fSubmit:"Отправить заявку",
   fChoose:"Выберите услугу",
   fConsult:"Не знаю — нужна консультация",
@@ -1232,7 +1288,7 @@ ru:{
   fPhoto:"Фото автомобиля (необязательно)",
   fPhotoHint:"До 3 фото, до 5 МБ каждое. JPG, PNG или WebP.",
   fPhotoHeic:"iPhone по умолчанию снимает в HEIC — его нельзя прикрепить. В «Настройки → Камера → Форматы» выберите «Наиболее совместимый» или отправьте фото в JPG.",
-  fPhotoRemove:"Удалить", photoCount:"Получено фото: {n}.",
+  fPhotoRemove:"Удалить", photoCount:"Получено фото: {n}.", photoFailNote:"Фото не удалось приложить — заявка принята, расскажите о повреждении по телефону.",
   errPhotoType:"Можно только JPG, PNG или WebP.", errPhotoSize:"Каждое фото — до 5 МБ.",
   errPhotoCount:"Не более 3 фото.", errPhotoRead:"Не удалось прочитать файл. Попробуйте другое фото.",
   fDateWish:"Желаемая дата — это ваше пожелание; точное время подтвердит сотрудник.",
@@ -1318,7 +1374,12 @@ en:{
   copy:"Copy", copied:"Copied",
   fName:"Name", fPhone:"Phone", fCar:"Car make and year", fService:"Service", fMsg:"Short description",
   fConsent:"I agree to the processing of my personal data",
-  errFields:"Please enter your name and phone.", errConsent:"Please confirm your consent to data processing.",
+  errFields:"Please fill in the required fields.", errConsent:"Please confirm your consent to data processing.",
+  errRequired:"Please fill in this field.", errName:"Please enter your name.", errPhone:"Please enter your phone.",
+  errCar:"Please enter your car make and year.", errService:"Please choose a service.",
+  optional:"optional",
+  sentUnknown:"Status not confirmed",
+  sentUnknownLead:"The connection dropped and we did not get the server's confirmation. Your request may have been saved — do not resend it right away: try again in 30 seconds or call the service.",
   fSubmit:"Send request",
   fChoose:"Choose a service",
   fConsult:"Not sure — I need advice",
@@ -1340,7 +1401,7 @@ en:{
   fPhoto:"Car photos (optional)",
   fPhotoHint:"Up to 3 photos, up to 5 MB each. JPG, PNG or WebP.",
   fPhotoHeic:"iPhone shoots in HEIC by default — it cannot be attached. In Settings → Camera → Formats choose “Most Compatible”, or send the photo as JPG.",
-  fPhotoRemove:"Remove", photoCount:"Photos received: {n}.",
+  fPhotoRemove:"Remove", photoCount:"Photos received: {n}.", photoFailNote:"Photos could not be attached — your request is accepted; tell us about the damage by phone.",
   errPhotoType:"Only JPG, PNG or WebP are allowed.", errPhotoSize:"Each photo must be up to 5 MB.",
   errPhotoCount:"No more than 3 photos.", errPhotoRead:"Could not read the file. Try another photo.",
   fDateWish:"The preferred date is just your wish; staff will confirm the exact time.",
@@ -1844,12 +1905,12 @@ var MBPool = {
 };
 
 var MB_BASE = { colorBack:"#000000", repetition:4, softness:0.5, angle:45, scale:8, distortion:0, shiftRed:0.3, shiftBlue:0.3 };
-var MB_IDLE = 0.6, MB_HOVER = 1, MB_CLICK = 2.4;
+var MB_IDLE = 0.14, MB_HOVER = 0.5, MB_CLICK = 1.3;   // спокойнее: кайма еле движется в покое
 
 function mbUniforms(tone){
   return {
     colorBack: MB_BASE.colorBack,
-    colorTint: (tone === "gold" || tone === "gold-fill") ? "#F6A429" : "#ffffff",
+    colorTint: (tone === "gold" || tone === "gold-fill") ? "#b9842f" : "#dcdcdc",
     repetition: MB_BASE.repetition, softness: MB_BASE.softness, angle: MB_BASE.angle,
     scale: MB_BASE.scale, distortion: MB_BASE.distortion,
     shiftRed: MB_BASE.shiftRed, shiftBlue: MB_BASE.shiftBlue
@@ -2040,6 +2101,14 @@ function renderChrome(){
 
   var els = document.querySelectorAll("[data-i18n]");
   for (i=0;i<els.length;i++){ var key = els[i].getAttribute("data-i18n"); if (T[key] != null) els[i].textContent = tr(key); }
+  // Пометка «необязательно» рядом с подписью комментария (data-i18n перезаписал textContent выше,
+  // поэтому маркер добавляем здесь каждый раз заново — накопления не будет).
+  var optLabels = document.querySelectorAll("label.opt-label");
+  for (i=0;i<optLabels.length;i++){
+    var om = document.createElement("span"); om.className = "opt";
+    om.textContent = "(" + tr("optional") + ")";
+    optLabels[i].appendChild(om);
+  }
 
   var pv = $("#privacyBody");
   if (pv && T.privacyHtml) pv.innerHTML = T.privacyHtml;
@@ -2082,10 +2151,10 @@ function setLang(l){
 
 /* ============================= canvas ============================= */
 var cv = $("#cv"), ctx = cv.getContext("2d", { alpha:false });
-var imgs = new Array(FRAMES+1), loaded = 0, lastDrawn = -1;
+var framesReady = new Map(), pendingFrames = new Set(), failures = new Map();
+var assetLimit = NARROW ? 24 : 36;
+var motionStarted = false, direction = 1, lastDrawn = -1;
 var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function ready(i){ var im = imgs[i]; return !!(im && im.complete && im.naturalWidth); }
 
 function sizeCanvas(){
   var r = $("#media").getBoundingClientRect();
@@ -2094,44 +2163,37 @@ function sizeCanvas(){
   if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; lastDrawn = -1; }
 }
 
-function paint(i){
-  if (lastDrawn === i) return;
-  var im = null;
-  if (ready(i)) im = imgs[i];
-  else {
-    for (var d = 1; d < FRAMES; d++){
-      if (i-d >= 1 && ready(i-d)) { im = imgs[i-d]; break; }
-      if (i+d <= FRAMES && ready(i+d)) { im = imgs[i+d]; break; }
-    }
+function paint(target){
+  if (lastDrawn === target) return;
+  var best = target;
+  if (!framesReady.has(target)){
+    if (!framesReady.size) return;
+    var distance = Infinity;
+    framesReady.forEach(function(image, id){
+      var delta = Math.abs(id - target);
+      if (delta < distance || (delta === distance && id === lastDrawn)){
+        best = id;
+        distance = delta;
+      }
+    });
   }
-  if (!im) return;
-  lastDrawn = i;
+  if (best === lastDrawn) return;
+  var im = framesReady.get(best);
   var cw = cv.width, ch = cv.height;
   var ia = im.naturalWidth / im.naturalHeight, ca = cw / ch, dw, dh;
   if (ca > ia){ dw = cw; dh = cw / ia; } else { dh = ch; dw = ch * ia; }
   ctx.fillStyle = "#08080A";
   ctx.fillRect(0, 0, cw, ch);
   ctx.drawImage(im, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-}
-
-function loadFrame(i){
-  return new Promise(function(res){
-    if (imgs[i]) return res();
-    var im = new Image();
-    im.decoding = "async";
-    im.onload = im.onerror = function(){ loaded++; progress(); res(); };
-    imgs[i] = im;
-    im.src = frameSrc(i);
-  });
+  lastDrawn = best;
+  if (!loaderGone){
+    if (bar) bar.style.width = "100%";
+    if (ltxt) ltxt.textContent = "100%";
+    hideLoader();
+  }
 }
 
 var bar = $("#loadbar"), ltxt = $("#loadtxt"), loaderEl = $("#loader"), loaderGone = false;
-var preloadTarget = FRAMES;
-function progress(){
-  var pct = Math.min(100, Math.round(loaded / preloadTarget * 100));
-  if (bar) bar.style.width = pct + "%";
-  if (ltxt) ltxt.textContent = pct + "%";
-}
 function hideLoader(){
   if (loaderGone) return;
   loaderGone = true;
@@ -2139,35 +2201,68 @@ function hideLoader(){
   setTimeout(function(){ loaderEl.remove(); }, 700);
 }
 
-async function preload(){
-  // keyframes first so any scroll position has something to show
-  var seen = {}, keys = [];
-  var push = function(n){ if (!seen[n]){ seen[n] = 1; keys.push(n); } };
-  for (var b = 0; b < BEATS.length; b++){
-    var t0 = BEATS[b].t0, t1 = BEATS[b].t1;
-    push(frameAt(t0)); push(frameAt(t0 + (t1 - t0) * 0.5)); push(frameAt(t0 + (t1 - t0) * 0.85));
+function trimFrames(){
+  while (framesReady.size > assetLimit){
+    var farthest = null;
+    framesReady.forEach(function(image, id){
+      if (id === lastDrawn || id === curFrame) return;
+      if (farthest === null || Math.abs(id - curFrame) > Math.abs(farthest - curFrame)) farthest = id;
+    });
+    framesReady.delete(farthest);
   }
-  push(1); push(FRAMES);
-  preloadTarget = keys.length;
-  await Promise.all(keys.map(loadFrame));
-  paintNow(); hideLoader();
+}
 
-  // A phone decodes every frame it holds, so it takes every second one; paint()
-  // falls back to the nearest loaded frame, which keeps the scrub continuous.
-  var lean = window.innerWidth < 700 || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-  var stride = lean ? 2 : 1;
-  var queue = [];
-  for (var i = 1; i <= FRAMES; i += stride) if (!imgs[i]) queue.push(i);
-  preloadTarget = loaded + queue.length;
-  progress();
-  var cursor = 0;
-  async function worker(){
-    while (cursor < queue.length){ var n = queue[cursor++]; await loadFrame(n); }
+function needsFrame(id){
+  return id >= 1 && id <= FRAMES && !framesReady.has(id) && !pendingFrames.has(id)
+    && (failures.get(id) || 0) < 2;
+}
+
+function nextFrame(){
+  if (needsFrame(curFrame)) return curFrame;
+  for (var step = 1; step <= 12; step++){
+    var ahead = curFrame + step * direction;
+    if (needsFrame(ahead)) return ahead;
+    var behind = curFrame - step * direction;
+    if (step <= 4 && needsFrame(behind)) return behind;
   }
-  var workers = [];
-  for (var w = 0; w < 6; w++) workers.push(worker());
-  await Promise.all(workers);
-  lastDrawn = -1; paintNow();
+  return 0;
+}
+
+async function fetchFrame(id){
+  pendingFrames.add(id);
+  try {
+    var image = new Image();
+    image.decoding = "async";
+    await new Promise(function(resolve, reject){
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = frameSrc(id);
+    });
+    if (image.decode) await image.decode();
+    framesReady.set(id, image);
+    failures.delete(id);
+    trimFrames();
+  } catch (error){
+    failures.set(id, (failures.get(id) || 0) + 1);
+  } finally {
+    pendingFrames.delete(id);
+    requestLoop();
+    pumpFrames();
+  }
+}
+
+function pumpFrames(){
+  if (!motionStarted || document.hidden) return;
+  while (pendingFrames.size < 4){
+    var id = nextFrame();
+    if (!id) break;
+    fetchFrame(id);
+  }
+}
+
+function preload(){
+  motionStarted = true;
+  pumpFrames();
 }
 
 /* ============================= scroll ============================= */
@@ -2201,57 +2296,29 @@ function stageMetrics(){
 function clamp01(x){ return x < 0 ? 0 : (x > 1 ? 1 : x); }
 function clampPx(x, hi){ return x < 0 ? 0 : (x > hi ? hi : x); }
 
-/* Прогрев: декодируем кадры по ходу движения, чтобы drawImage не упирался
-   в синхронное декодирование уже выгруженной браузером картинки. */
-var lastWarm = -999;
-function warmAhead(i, forward){
-  if (Math.abs(i - lastWarm) < 4) return;
-  lastWarm = i;
-  var step = forward ? 1 : -1;
-  for (var k = 1; k <= 14; k++){
-    var n = i + step * k;
-    if (n < 1 || n > FRAMES) break;
-    var im = imgs[n];
-    if (im && im.decode) { try { im.decode().catch(function(){}); } catch(e){} }
-  }
-}
-
 function paintNow(){ sizeCanvas(); paint(curFrame); }
 
-var yTarget = 0, yCur = 0, yPrev = 0, loopId = 0;
-
-/* Доля, на которую положение ролика yCur догоняет цель yTarget за один кадр.
-   Меньше — мягче разгон и, главное, плавнее «докат» и остановка, когда
-   пользователь перестаёт листать (каждый следующий шаг меньше предыдущего,
-   поэтому движение само затухает). 0.09 — ещё мягче: докат длиннее и остановка почти незаметная. */
-var SMOOTH_FACTOR = 0.09;
-
-/* Прокрутка догоняется плавно, а не прыгает: один щелчок колеса проигрывается
-   за несколько кадров анимации, а не скачком. */
-function frameLoop(){
-  loopId = 0;
-  var d = yTarget - yCur;
-  if (Math.abs(d) < 0.25){ yCur = yTarget; applyProgress(yCur, false); return; }
-  yCur += d * SMOOTH_FACTOR;
-  applyProgress(yCur, false);
-  loopId = requestAnimationFrame(frameLoop);
-}
-
-/* Всегда перевзводим кадр заново. Если просто проверять loopId, то после
-   ухода вкладки в фон остаётся id от колбэка, который браузер так и не
-   вызвал, — и перемотка больше никогда не запускается. */
+// The browser already scrolls wheel and touch input. Sample its actual position once per frame.
+var loopId = 0;
 function requestLoop(){
-  if (loopId) cancelAnimationFrame(loopId);
-  loopId = requestAnimationFrame(frameLoop);
+  if (loopId || reduced || document.hidden) return;
+  loopId = requestAnimationFrame(function(){
+    loopId = 0;
+    renderScroll(false);
+  });
 }
 
 function onScroll(force){
   hdr.classList.toggle("solid", window.pageYOffset > 40);
   if (reduced) return;
+  if (!force){ requestLoop(); return; }
+  renderScroll(true);
+}
+
+function renderScroll(force){
   var m = stageMetrics();
-  yTarget = clampPx(window.pageYOffset - m.top + m.stickTop, m.span);
-  if (force){ yCur = yTarget; applyProgress(yCur, true); return; }
-  requestLoop();
+  var yTarget = clampPx(window.pageYOffset - m.top + m.stickTop, m.span);
+  applyProgress(yTarget, force);
 }
 
 function applyProgress(y, force){
@@ -2263,10 +2330,11 @@ function applyProgress(y, force){
   // Линейно через весь блок: сколько прокрутили, столько и проехало.
   var u = clamp01(local / b.px);
   var t = b.t0 + (b.t1 - b.t0) * u;
-  curFrame = frameAt(t);
+  var target = frameAt(t);
+  if (target !== curFrame) direction = target > curFrame ? 1 : -1;
+  curFrame = target;
   paint(curFrame);
-  warmAhead(curFrame, y >= yPrev);
-  yPrev = y;
+  pumpFrames();
 
   for (var k = 0; k < beatEls.length; k++){
     var el = beatEls[k], o = 0, yOff = 0;
@@ -2306,14 +2374,7 @@ function applyProgress(y, force){
   hint.style.opacity = y > 24 ? 0 : 1;
 }
 
-/* Событий прокрутки приходит больше, чем кадров, поэтому их надо схлопывать.
-   Флагом это делать нельзя: если кадр не придёт (вкладка ушла в фон), флаг
-   останется взведённым навсегда и прокрутка перестанет обновляться. */
-var tickRaf = 0;
-function tick(){
-  if (tickRaf) cancelAnimationFrame(tickRaf);
-  tickRaf = requestAnimationFrame(function(){ tickRaf = 0; onScroll(false); });
-}
+function tick(){ onScroll(false); }
 
 /* ============================= interactions ============================= */
 $("#lang").addEventListener("click", function(e){
@@ -2397,7 +2458,7 @@ function renderTabs(){
                ' data-label="' + esc(svcLabel) + '">' + esc(svcLabel) + '</button>';
   var btns = NAV_TAB_IDS.map(function(id){
     var label = labels[id] || id;
-    return '<button type="button" role="tab" id="tab-' + id + '" data-tab="' + id + '"' +
+    return '<button type="button" class="m3btn" role="tab" id="tab-' + id + '" data-tab="' + id + '"' +
            ' data-label="' + esc(label) + '" aria-controls="' + id + '"' +
            ' aria-selected="' + (id === activeTab) + '">' + esc(label) + '</button>';
   });
@@ -2492,9 +2553,16 @@ function collectPayload(form, source){
   var get = function(n){ var f = el.namedItem(n); return f ? String(f.value || "").trim() : ""; };
   if (!form._reqId) form._reqId = genReqId();
   var photos = photoArr(form).map(function(p){ return { name: p.name, type: p.type, dataBase64: p.data }; });
+  // Язык-независимый slug выбранной услуги — сервер проверяет его по согласованному
+  // списку (LV/RU/EN). Текст услуги (service) идёт в таблицу и письмо как раньше.
+  var svcSel = el.namedItem("service"), svcSlug = "";
+  if (svcSel && svcSel.options && svcSel.selectedIndex >= 0){
+    var o = svcSel.options[svcSel.selectedIndex];
+    if (o) svcSlug = o.getAttribute("data-slug") || "";
+  }
   return {
     name: get("name"), phone: get("phone"), car: get("car"), date: get("date"),
-    service: get("service"), msg: get("msg"),
+    service: get("service"), serviceSlug: svcSlug, msg: get("msg"),
     lang: lang, source: source, page: location.href, ts: new Date().toISOString(),
     website: get("website"),
     clientReqId: form._reqId,
@@ -2552,16 +2620,20 @@ function handleSubmit(form, ids, source){
     var titleKey = state === "ok" ? "sentOk"
       : state === "saved" ? "sentSavedTitle"
       : state === "rate" ? "sentRateTitle"
+      : state === "unknown" ? "sentUnknown"
       : state === "fail" ? "sentFail" : "sentTitle";
     titleEl.textContent = tr(titleKey);
     var lead;
     if (state === "ok"){
       lead = (opts.id ? tr("sentId").replace("{id}", opts.id) + " " : "") + tr("sentOkLead");
       if (opts.photos) lead += " " + tr("photoCount").replace("{n}", opts.photos);
+      if (opts.photoError) lead += " " + tr("photoFailNote");
     } else if (state === "saved"){
       lead = (opts.id ? tr("sentId").replace("{id}", opts.id) + " " : "") + tr("sentSavedLead");
     } else if (state === "rate"){
       lead = tr("sentRateLead").replace("{sec}", opts.seconds || RATE_SEC);
+    } else if (state === "unknown"){
+      lead = tr("sentUnknownLead");
     } else if (state === "fail"){
       lead = tr("sentFailLead");
     } else {
@@ -2572,7 +2644,7 @@ function handleSubmit(form, ids, source){
     // «копию письма» показываем только в черновике (нет endpoint)
     if (fallback) fallback.hidden = (state !== "prepared");
     // кнопки повтора — при ошибке, частичном успехе и лимите
-    if (failActions) failActions.hidden = !(state === "fail" || state === "saved" || state === "rate");
+    if (failActions) failActions.hidden = !(state === "fail" || state === "saved" || state === "rate" || state === "unknown");
     panel.hidden = false;
     panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
   }
@@ -2614,21 +2686,21 @@ function handleSubmit(form, ids, source){
     if (btnText) btnText.textContent = T.sending;
     postRequest(collectPayload(form, source)).then(function(res){
       restore();
-      if (res && res.ok === true && res.saved === true && res.mail !== false){
-        // Успех: строка сохранена и письмо НЕ отмечено как непосланное.
-        // Новый сервер шлёт mail:true; старый mail не присылает (undefined) — тоже успех
-        // (совместимость на время выката). Частичный статус только при явном mail:false.
-        show("ok", { id: res.id, photos: res.photos || 0 });
+      if (res && res.ok === true && res.saved === true && res.mail === true){
+        // Полный успех — ТОЛЬКО когда сервер явно подтвердил и запись строки,
+        // и приём письма MailApp (mail===true). Отсутствующее поле mail успехом не считаем.
+        show("ok", { id: res.id, photos: res.photos || 0, photoError: res.photoError === true });
         form._reqId = null;                         // следующая отправка — новая заявка
         clearPhotos(form);
         form.reset();
       } else if (res && res.ok === true && res.saved === true){
-        // Строка сохранена, письмо не ушло: номер держим, поля не трогаем,
-        // повтор (через 30 c) дошлёт письмо по той же заявке без второй строки.
+        // Строка сохранена, письмо не ушло (или сервер держит паузу 30 c): номер
+        // держим, поля не трогаем, повтор дошлёт письмо по той же заявке без второй
+        // строки. Сколько ждать — сервер сообщает в retryAfter.
         show("saved", { id: res.id, photos: res.photos || 0 });
-        armRetry(30);
-      } else if (res && res.ok === false && res.error === "rate"){
-        // Лимит по номеру: показываем, через сколько можно новую заявку.
+        armRetry(Math.max(1, res.retryAfter || 30));
+      } else if (res && res.ok === false && (res.error === "rate" || res.error === "busy")){
+        // Лимит по номеру или общий лимит нагрузки: показываем, через сколько можно.
         var sec = Math.max(1, res.retryAfter || RATE_SEC);
         show("rate", { seconds: sec });
         armRetry(sec);
@@ -2638,9 +2710,12 @@ function handleSubmit(form, ids, source){
         armRetry(0);
       }
     }, function(){
+      // Тайм-аут/обрыв связи: результат НЕ известен. Заявка могла сохраниться —
+      // показываем «статус не подтверждён», clientReqId держим (повтор не задвоит),
+      // повтор доступен не сразу (через 30 c), чтобы не слать второй раз сгоряча.
       restore();
-      show("fail");                                 // тайм-аут/обрыв: id сохраняем, повтор не задвоит
-      armRetry(0);
+      show("unknown");
+      armRetry(30);
     });
   }
 
@@ -2773,19 +2848,45 @@ function requireFields(el, T){
     var anchor = form.querySelector(".consent") || form;
     anchor.insertAdjacentElement("beforebegin", errEl);
   }
-  var missing = [];
-  [name, phone].forEach(function(x){
-    var bad = !x.value.trim();
-    x.setAttribute("aria-invalid", bad ? "true" : "false");
-    x.style.borderColor = bad ? "#E0533E" : "";
-    if (bad) missing.push(x);
+  var car = el.namedItem("car"), service = el.namedItem("service");
+  // Сообщение рядом с конкретным полем (создаём один раз, связываем через aria-describedby).
+  function mark(field, bad, msg){
+    if (!field) return;
+    field.setAttribute("aria-invalid", bad ? "true" : "false");
+    field.style.borderColor = bad ? "#E0533E" : "";
+    var wrap = field.closest ? field.closest(".field") : null;
+    var fe = wrap ? wrap.querySelector(".field-err") : null;
+    if (bad){
+      if (wrap && !fe){
+        fe = document.createElement("p");
+        fe.className = "field-err";
+        fe.id = (field.id || field.name) + "-err";
+        field.insertAdjacentElement("afterend", fe);
+        field.setAttribute("aria-describedby", fe.id);
+      }
+      if (fe){ fe.textContent = msg; fe.hidden = false; }
+    } else if (fe){ fe.hidden = true; fe.textContent = ""; }
+  }
+  // Четыре обязательных поля: имя, телефон, авто, услуга. Строки из пробелов — пустые.
+  var required = [
+    [name, (T && T.errName) || (T && T.errRequired) || ""],
+    [phone, (T && T.errPhone) || (T && T.errRequired) || ""],
+    [car, (T && T.errCar) || (T && T.errRequired) || ""],
+    [service, (T && T.errService) || (T && T.errRequired) || ""]
+  ];
+  var first = null;
+  required.forEach(function(r){
+    var f = r[0];
+    var bad = !f || !String(f.value || "").trim();
+    mark(f, bad, r[1]);
+    if (bad && !first) first = f;
   });
   var consentBad = !consent.checked;
   consent.setAttribute("aria-invalid", consentBad ? "true" : "false");
-  if (missing.length){
+  if (first){
     errEl.textContent = (T && T.errFields) || "Aizpildiet obligātos laukus.";
     errEl.hidden = false;
-    missing[0].focus();
+    first.focus();
     return false;
   }
   if (consentBad){
@@ -3288,6 +3389,8 @@ if (!reduced){
   window.addEventListener("scroll", tick, { passive:true });
   // Возврат на вкладку: пересобираем состояние, кадры в фоне не рисовались.
   document.addEventListener("visibilitychange", function(){
+    if (loopId) cancelAnimationFrame(loopId);
+    loopId = 0;
     if (document.visibilityState === "visible") onScroll(true);
   });
   window.addEventListener("resize", function(){ layout(); lastDrawn = -1; paint(curFrame); });
