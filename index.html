@@ -498,21 +498,26 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 .mb{display:inline-block;position:relative;perspective:1000px;perspective-origin:50% 50%}
 .mb-shell{
   position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
-  height:46px;padding-inline:26px;border-radius:999px;transform-style:preserve-3d
+  height:46px;padding-inline:26px;border-radius:999px;transform-style:preserve-3d;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-radius .3s cubic-bezier(.34,1.56,.64,1)
 }
 .mb-rim{
   position:absolute;inset:0;border-radius:999px;transform:translateZ(0);
   box-shadow:0 0 0 1px rgba(0,0,0,.3),0 36px 14px rgba(0,0,0,.02),0 20px 12px rgba(0,0,0,.08),0 9px 9px rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.15);
-  transition:box-shadow .15s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.34,1.56,.64,1)
+  transition:box-shadow .15s cubic-bezier(.4,0,.2,1),border-radius .3s cubic-bezier(.34,1.56,.64,1)
 }
 .mb-surface{
+  /* Строгий статичный кант: тонкая ровная линия, без WebGL-перелива и свечения. */
   position:absolute;inset:0;border-radius:999px;overflow:hidden;
-  background:conic-gradient(from 210deg,#8e8e8e,#262626 17%,#dcdcdc 33%,#343434 51%,#a2a2a2 69%,#1d1d1d 86%,#8e8e8e)
+  background:#3a3a3a;
+  transition:background .2s cubic-bezier(.4,0,.2,1),border-radius .3s cubic-bezier(.34,1.56,.64,1)
 }
 .mb[data-tone="gold"] .mb-surface{
-  /* Приглушённая бронза вместо яркого золота: ниже контраст, мягкий блик (#c79a4f),
-     кайма читается как сдержанный металлический кант, а не неон. */
-  background:conic-gradient(from 210deg,#8a6529,#20170a 17%,#c79a4f 33%,#2a2010 51%,#8a6529 69%,#1b1307 86%,#8a6529)
+  /* Сдержанный матовый золотой кант: ровный вертикальный градиент, не неон, без анимации. */
+  background:linear-gradient(180deg,#caa358 0%,#9a7636 55%,#6f5325 100%)
+}
+.mb[data-tone="gold"][data-state="hover"] .mb-surface{
+  background:linear-gradient(180deg,#e2bd6c 0%,#b98c42 55%,#886732 100%)
 }
 /* Сплошная оранжевая кнопка формы «Отправить заявку» с тёмным контрастным текстом:
    заливаем лицо кнопки янтарём на весь размер (без металлического канта), текст тёмный. */
@@ -526,25 +531,12 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 .mb:has(.mb-hit:disabled){opacity:.68}
 .mb-surface canvas{position:absolute;top:0;left:0;width:100%!important;height:100%!important;display:block;border-radius:999px}
 .mb-face{
-  position:absolute;inset:2px;border-radius:999px;transform:translateZ(10px);overflow:hidden;
-  background:linear-gradient(180deg,#202020 0%,#000 100%);
-  transition:box-shadow .15s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.34,1.56,.64,1)
+  position:absolute;inset:1.5px;border-radius:999px;transform:translateZ(10px);overflow:hidden;
+  background:linear-gradient(180deg,#1f1f1f 0%,#060606 100%);
+  transition:box-shadow .15s cubic-bezier(.4,0,.2,1),transform .3s cubic-bezier(.34,1.56,.64,1),border-radius .3s cubic-bezier(.34,1.56,.64,1)
 }
-/* Сдержанный motion: тонкий блик медленно проходит по кнопке раз в ~6.5 c.
-   Не мигает, не светит — лёгкое «скольжение света». Проходит ПОД текстом. */
-.mb-face::after{
-  content:"";position:absolute;top:-60%;left:0;width:34%;height:220%;pointer-events:none;
-  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.14) 50%,transparent 100%);
-  transform:translateX(-160%) skewX(-16deg);
-  animation:mbSheen 6.5s cubic-bezier(.4,0,.2,1) infinite
-}
-.mb[data-tone="gold-fill"] .mb-face::after{background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.28) 50%,transparent 100%)}
-@keyframes mbSheen{
-  0%{transform:translateX(-160%) skewX(-16deg)}
-  22%{transform:translateX(420%) skewX(-16deg)}
-  100%{transform:translateX(420%) skewX(-16deg)}
-}
-@media (prefers-reduced-motion:reduce){.mb-face::after{animation:none;opacity:0}}
+/* Строгий стиль: скользящий блик убран. Движение кнопки — только отклик на нажатие (M3). */
+.mb-face::after{content:none}
 .mb-text{
   position:relative;z-index:3;transform:translateZ(20px);
   font-family:var(--display);font-size:.82rem;font-weight:600;letter-spacing:.05em;
@@ -553,12 +545,28 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 .mb-hit{
   position:absolute;inset:0;z-index:4;display:block;padding:0;margin:0;border:0;background:none;
   border-radius:999px;cursor:pointer;overflow:hidden;outline:none;text-decoration:none;
-  -webkit-tap-highlight-color:transparent;transform:translateZ(25px)
+  -webkit-tap-highlight-color:transparent;transform:translateZ(25px);
+  transition:border-radius .3s cubic-bezier(.34,1.56,.64,1)
 }
 .mb-hit:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
 .mb[data-state="hover"] .mb-rim{box-shadow:0 0 0 1px rgba(0,0,0,.4),0 12px 6px rgba(0,0,0,.05),0 8px 5px rgba(0,0,0,.1),0 4px 4px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.2)}
-.mb[data-state="press"] .mb-rim{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.3);transform:translateZ(0) translateY(1px) scale(.98)}
-.mb[data-state="press"] .mb-face{box-shadow:inset 0 2px 4px rgba(0,0,0,.4),inset 0 1px 2px rgba(0,0,0,.3);transform:translateZ(10px) translateY(1px) scale(.98)}
+.mb[data-state="press"] .mb-rim{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.3)}
+.mb[data-state="press"] .mb-face{box-shadow:inset 0 2px 4px rgba(0,0,0,.4),inset 0 1px 2px rgba(0,0,0,.3)}
+/* M3 Expressive press: кнопка сжимается до 96% и углы становятся менее круглыми,
+   затем пружиной возвращается в капсулу (транзишены на .mb-shell/rim/surface/face/hit). */
+.mb[data-state="press"] .mb-shell{transform:scale(.96)}
+.mb[data-state="press"] .mb-shell,
+.mb[data-state="press"] .mb-rim,
+.mb[data-state="press"] .mb-surface,
+.mb[data-state="press"] .mb-face,
+.mb[data-state="press"] .mb-hit{border-radius:20px}
+@media (prefers-reduced-motion:reduce){
+  .mb-shell,.mb-rim,.mb-surface,.mb-face,.mb-hit{transition:background .2s,box-shadow .15s}
+  .mb[data-state="press"] .mb-shell{transform:none}
+  .mb[data-state="press"] .mb-shell,.mb[data-state="press"] .mb-rim,
+  .mb[data-state="press"] .mb-surface,.mb[data-state="press"] .mb-face,
+  .mb[data-state="press"] .mb-hit{border-radius:999px}
+}
 .mb-ripple{
   position:absolute;width:20px;height:20px;border-radius:999px;pointer-events:none;
   background:radial-gradient(circle,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 70%);
@@ -1983,11 +1991,8 @@ function wireMB(root){
 }
 
 function mbOn(scope){
-  if (reduced) return;
-  var list = scope.querySelectorAll(".mb");
-  for (var i=0;i<list.length;i++){
-    MBPool.acquire(list[i].querySelector(".mb-surface"), mbUniforms(list[i].dataset.tone), MB_IDLE);
-  }
+  /* Строгий стиль: WebGL-перелив канта отключён. Кант статичный (CSS), движение кнопки —
+     только M3-отклик на нажатие (data-state="press"), который навешивает wireMB. */
 }
 function mbOff(scope){
   var list = scope.querySelectorAll(".mb");
