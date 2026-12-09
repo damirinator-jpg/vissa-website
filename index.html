@@ -495,84 +495,71 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 }
 
 /* ---------- metallic button (WebGL sheen on the rim, dark face on top) ---------- */
-.mb{display:inline-block;position:relative;perspective:1000px;perspective-origin:50% 50%}
+/* Кнопка в стиле «mask-reveal» (ванильная версия эталона MaskButton):
+   основа — строгая тёмная капсула с тонким кантом; при наведении/фокусе через
+   органичную маску «проявляется» цветная заливка; нажатие — только сжатие до 96%.
+   Без WebGL, без React, без внешних ассетов — маска локальная (assets/btn-mask.svg). */
+.mb{display:inline-block;position:relative}
 .mb-shell{
-  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
-  height:46px;padding-inline:26px;border-radius:999px;transform-style:preserve-3d;
-  transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-radius .3s cubic-bezier(.34,1.56,.64,1)
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  height:46px;padding-inline:26px;border-radius:999px;overflow:hidden;isolation:isolate;
+  transform-origin:center;transition:transform .11s ease;
+  /* Основа (покой): строгая тёмная капсула, тонкий кант. */
+  background:linear-gradient(180deg,#17171a 0%,#0b0b0d 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.4)
 }
-.mb-rim{
-  position:absolute;inset:0;border-radius:999px;transform:translateZ(0);
-  box-shadow:0 0 0 1px rgba(0,0,0,.3),0 36px 14px rgba(0,0,0,.02),0 20px 12px rgba(0,0,0,.08),0 9px 9px rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.15);
-  transition:box-shadow .15s cubic-bezier(.4,0,.2,1),border-radius .3s cubic-bezier(.34,1.56,.64,1)
-}
-.mb-surface{
-  /* Строгий статичный кант: тонкая ровная линия, без WebGL-перелива и свечения. */
-  position:absolute;inset:0;border-radius:999px;overflow:hidden;
-  background:#3a3a3a;
-  transition:background .2s cubic-bezier(.4,0,.2,1),border-radius .3s cubic-bezier(.34,1.56,.64,1)
-}
-.mb[data-tone="gold"] .mb-surface{
-  /* Сдержанный матовый золотой кант: ровный вертикальный градиент, не неон, без анимации. */
-  background:linear-gradient(180deg,#caa358 0%,#9a7636 55%,#6f5325 100%)
-}
-.mb[data-tone="gold"][data-state="hover"] .mb-surface{
-  background:linear-gradient(180deg,#e2bd6c 0%,#b98c42 55%,#886732 100%)
-}
-/* Сплошная оранжевая кнопка формы «Отправить заявку» с тёмным контрастным текстом:
-   заливаем лицо кнопки янтарём на весь размер (без металлического канта), текст тёмный. */
-.mb[data-tone="gold-fill"] .mb-surface{background:var(--amber)}
-.mb[data-tone="gold-fill"] .mb-face{inset:0;background:linear-gradient(180deg,#FFC24D 0%,#F6A429 100%)}
-.mb[data-tone="gold-fill"] .mb-text{color:var(--amber-ink);text-shadow:none}
-.mb[data-tone="gold-fill"][data-state="hover"] .mb-face{background:linear-gradient(180deg,#FFD070 0%,#FFB43A 100%)}
-.mb[data-tone="gold-fill"] .mb-hit:focus-visible{outline-color:var(--amber-ink);outline-offset:3px}
-/* Во время отправки кнопка заблокирована (btn.disabled) и показывает «Отправляем…» */
-.mb .mb-hit:disabled{cursor:progress}
-.mb:has(.mb-hit:disabled){opacity:.68}
-.mb-surface canvas{position:absolute;top:0;left:0;width:100%!important;height:100%!important;display:block;border-radius:999px}
-.mb-face{
-  position:absolute;inset:1.5px;border-radius:999px;transform:translateZ(10px);overflow:hidden;
-  background:linear-gradient(180deg,#1f1f1f 0%,#060606 100%);
-  transition:box-shadow .15s cubic-bezier(.4,0,.2,1),transform .3s cubic-bezier(.34,1.56,.64,1),border-radius .3s cubic-bezier(.34,1.56,.64,1)
-}
-/* Строгий стиль: скользящий блик убран. Движение кнопки — только отклик на нажатие (M3). */
-.mb-face::after{content:none}
+/* Поточная подпись задаёт ширину кнопки и видна в покое (белая). */
 .mb-text{
-  position:relative;z-index:3;transform:translateZ(20px);
+  position:relative;z-index:0;
   font-family:var(--display);font-size:.82rem;font-weight:600;letter-spacing:.05em;
-  color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none
+  white-space:nowrap;pointer-events:none;
+  color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)
 }
+/* Слой-заливка (наведение/фокус): абсолютный оверлей, проявляется через маску. Текст тёмный. */
+.mb-fill{
+  position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;
+  border-radius:inherit;background:linear-gradient(180deg,#FFC24D 0%,#F6A429 100%);
+  -webkit-mask-image:url(assets/btn-mask.svg);mask-image:url(assets/btn-mask.svg);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-size:340% 100%;mask-size:340% 100%;
+  -webkit-mask-position:100% 0;mask-position:100% 0;
+  transition:-webkit-mask-position .5s cubic-bezier(.33,1,.68,1),mask-position .5s cubic-bezier(.33,1,.68,1)
+}
+.mb-fill .mb-text{color:var(--amber-ink);text-shadow:none}
+/* Тон gold: тонкий золотой кант в покое. */
+.mb[data-tone="gold"] .mb-shell{box-shadow:inset 0 0 0 1px rgba(202,163,88,.5),0 1px 2px rgba(0,0,0,.4)}
+/* Тон gold-fill (кнопка формы «Отправить заявку»): сплошная янтарная, заливка видна всегда,
+   маска отключена, при наведении чуть ярче. */
+.mb[data-tone="gold-fill"] .mb-shell{background:linear-gradient(180deg,#FFC24D 0%,#F6A429 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.35)}
+.mb[data-tone="gold-fill"] > .mb-shell > .mb-text{color:var(--amber-ink);text-shadow:none}
+.mb[data-tone="gold-fill"] .mb-fill{-webkit-mask-image:none;mask-image:none;opacity:0;background:linear-gradient(180deg,#FFD070 0%,#FFB43A 100%);transition:opacity .2s ease}
+.mb[data-tone="gold-fill"][data-state="hover"] .mb-fill{opacity:1}
+.mb[data-tone="gold-fill"] .mb-hit:focus-visible{outline-color:var(--amber-ink);outline-offset:3px}
+/* Проявление заливки: наведение, нажатие и фокус с клавиатуры. */
+.mb[data-state="hover"] .mb-fill,
+.mb[data-state="press"] .mb-fill,
+.mb:has(.mb-hit:focus-visible) .mb-fill{-webkit-mask-position:0 0;mask-position:0 0}
+/* Нажатие — только сжатие (как в эталоне), без смены радиуса. */
+.mb[data-state="press"] .mb-shell{transform:scale(.96)}
 .mb-hit{
   position:absolute;inset:0;z-index:4;display:block;padding:0;margin:0;border:0;background:none;
-  border-radius:999px;cursor:pointer;overflow:hidden;outline:none;text-decoration:none;
-  -webkit-tap-highlight-color:transparent;transform:translateZ(25px);
-  transition:border-radius .3s cubic-bezier(.34,1.56,.64,1)
+  border-radius:inherit;cursor:pointer;overflow:hidden;outline:none;text-decoration:none;
+  -webkit-tap-highlight-color:transparent
 }
 .mb-hit:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
-.mb[data-state="hover"] .mb-rim{box-shadow:0 0 0 1px rgba(0,0,0,.4),0 12px 6px rgba(0,0,0,.05),0 8px 5px rgba(0,0,0,.1),0 4px 4px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.2)}
-.mb[data-state="press"] .mb-rim{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.3)}
-.mb[data-state="press"] .mb-face{box-shadow:inset 0 2px 4px rgba(0,0,0,.4),inset 0 1px 2px rgba(0,0,0,.3)}
-/* M3 Expressive press: кнопка сжимается до 96% и углы становятся менее круглыми,
-   затем пружиной возвращается в капсулу (транзишены на .mb-shell/rim/surface/face/hit). */
-.mb[data-state="press"] .mb-shell{transform:scale(.96)}
-.mb[data-state="press"] .mb-shell,
-.mb[data-state="press"] .mb-rim,
-.mb[data-state="press"] .mb-surface,
-.mb[data-state="press"] .mb-face,
-.mb[data-state="press"] .mb-hit{border-radius:20px}
-@media (prefers-reduced-motion:reduce){
-  .mb-shell,.mb-rim,.mb-surface,.mb-face,.mb-hit{transition:background .2s,box-shadow .15s}
-  .mb[data-state="press"] .mb-shell{transform:none}
-  .mb[data-state="press"] .mb-shell,.mb[data-state="press"] .mb-rim,
-  .mb[data-state="press"] .mb-surface,.mb[data-state="press"] .mb-face,
-  .mb[data-state="press"] .mb-hit{border-radius:999px}
-}
+.mb .mb-hit:disabled{cursor:progress}
+.mb:has(.mb-hit:disabled){opacity:.68}
 .mb-ripple{
-  position:absolute;width:20px;height:20px;border-radius:999px;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 70%);
+  position:absolute;width:20px;height:20px;border-radius:999px;pointer-events:none;z-index:2;
+  background:radial-gradient(circle,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 70%);
   animation:mbRipple .6s ease-out forwards
 }
 @keyframes mbRipple{from{transform:translate(-50%,-50%) scale(0);opacity:.6}to{transform:translate(-50%,-50%) scale(4);opacity:0}}
+/* Доступность: без анимации маска проявляется мгновенно, сжатие нажатия отключено. */
+@media (prefers-reduced-motion:reduce){
+  .mb-fill{transition:none}
+  .mb[data-state="press"] .mb-shell{transform:none}
+}
 .mb[data-size="sm"] .mb-shell{height:40px;padding-inline:20px}
 .mb[data-size="sm"] .mb-text{font-size:.74rem}
 
@@ -1945,9 +1932,9 @@ function mbHTML(label, tone, attrs, size){
     : '<button class="mb-hit" ' + (attrs.indexOf("type=") >= 0 ? "" : 'type="button" ') + attrs + ' aria-label="' + esc(label) + '"></button>';
   return '<span class="mb" data-tone="' + tone + '"' + (size ? ' data-size="' + size + '"' : "") + '>' +
     '<span class="mb-shell">' +
-      '<span class="mb-rim"><span class="mb-surface"></span></span>' +
-      '<span class="mb-face"></span>' +
-      '<span class="mb-text">' + esc(label) + '</span>' + hit +
+      '<span class="mb-text">' + esc(label) + '</span>' +
+      '<span class="mb-fill" aria-hidden="true"><span class="mb-text">' + esc(label) + '</span></span>' +
+      hit +
     '</span></span>';
 }
 
