@@ -82,7 +82,8 @@ img{max-width:100%}
 .lang button{
   appearance:none;background:none;border:0;cursor:pointer;color:var(--fg);
   font-family:var(--display);font-size:.68rem;font-weight:700;letter-spacing:.09em;
-  padding:.36rem .52rem;opacity:.6;transition:.2s
+  padding:.36rem .52rem;opacity:.6;
+  transition:background-color .2s,color .2s,opacity .2s,transform .28s cubic-bezier(.34,1.56,.64,1)
 }
 .lang button[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);opacity:1}
 .btn{
@@ -98,6 +99,30 @@ img{max-width:100%}
 .btn-ghost{border-color:var(--line-2);color:var(--fg);background:rgba(255,255,255,.03)}
 .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
 .btn-sm{padding:.5rem 1rem;font-size:.72rem}
+/* Material 3 Expressive press — общий класс для кнопок-ДЕЙСТВИЙ на текущей странице
+   (Копировать, язык, вкладки). При нажатии видимая часть за ~90мс сжимается до 96% и
+   уменьшает радиус (~1/3 высоты), держится сжатой, при отпускании мягко пружинит назад
+   (~300мс). Анимируем только transform/border-radius — зона нажатия и соседи не сдвигаются.
+   К ссылкам, якорям, звонку, Google Maps/Waze НЕ применяется. У .mb и .flow-btn уже есть
+   свой press — класс на них не вешаем, чтобы кнопка не сжималась дважды. */
+.m3btn{
+  --m3r-rest:999px;           /* радиус в покое (переопределяется на группу) */
+  --m3r:12px;                 /* радиус при нажатии (~1/3 высоты) */
+  will-change:transform;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform .28s cubic-bezier(.34,1.56,.64,1),border-radius .28s cubic-bezier(.34,1.56,.64,1),
+             background-color .2s,border-color .2s,color .2s,opacity .2s
+}
+.m3btn:active:not(:disabled):not([aria-disabled="true"]){
+  transform:scale(.96);border-radius:var(--m3r);
+  transition:transform .09s cubic-bezier(.4,0,.2,1),border-radius .09s cubic-bezier(.4,0,.2,1)
+}
+.copybtn.m3btn{--m3r:8px}                 /* невысокая капсула */
+.lang button.m3btn{--m3r:0;--m3r-rest:0} /* сегмент в капсуле: радиус клипается контейнером */
+.tabs button.m3btn{--m3r:0;--m3r-rest:0} /* текстовая вкладка без фона: меняем только масштаб */
+@media (prefers-reduced-motion:reduce){
+  .m3btn{transition:background-color .2s,border-color .2s,color .2s,opacity .2s}
+  .m3btn:active:not(:disabled):not([aria-disabled="true"]){transform:none;border-radius:var(--m3r-rest);transition:none}
+}
 /* flow-кнопка перехода на другую страницу: стрелка въезжает слева, круг расширяется,
    текст сдвигается, углы скругляются (адаптация под янтарно-тёмную тему) */
 .flow-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;text-decoration:none;white-space:nowrap;font-family:var(--display);font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.72rem 1.6rem;border-radius:999px;border:1.5px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--fg);transition:color .6s cubic-bezier(.23,1,.32,1),border-color .6s cubic-bezier(.23,1,.32,1),border-radius .6s cubic-bezier(.23,1,.32,1)}
@@ -431,7 +456,8 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
   font-family:var(--display);font-size:clamp(1rem,1.7vw,1.25rem);letter-spacing:.005em;line-height:1.1;
   font-variation-settings:"wght" 400;
   transition:opacity .3s cubic-bezier(.22,1,.36,1),color .3s cubic-bezier(.22,1,.36,1),
-             font-variation-settings .4s cubic-bezier(.22,1,.36,1)
+             font-variation-settings .4s cubic-bezier(.22,1,.36,1),
+             transform .28s cubic-bezier(.34,1.56,.64,1)
 }
 /* an invisible bold copy holds the width, so neighbours don't shift on hover */
 .tabs button::before{
@@ -697,9 +723,9 @@ body.sheet-open{overflow:hidden}
     <nav class="nav" id="nav"></nav>
     <div class="hdr-right">
       <div class="lang" id="lang">
-        <button type="button" data-lang="lv">LV</button>
-        <button type="button" data-lang="ru">RU</button>
-        <button type="button" data-lang="en">EN</button>
+        <button type="button" class="m3btn" data-lang="lv">LV</button>
+        <button type="button" class="m3btn" data-lang="ru">RU</button>
+        <button type="button" class="m3btn" data-lang="en">EN</button>
       </div>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke-dasharray="28"><path d="M9.5 5c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="28;0"/></path><path stroke-dashoffset="28" d="M9.5 12c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.4s" to="0"/></path><path stroke-dashoffset="28" d="M9.5 19c0 -0.83 0.67 -1.5 1.5 -1.5h8c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-8c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1s" dur="0.4s" to="0"/></path></g><g stroke-dasharray="12" stroke-dashoffset="12"><path d="M3.5 5c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.3s" dur="0.2s" to="0"/></path><path d="M3.5 12c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.2s" to="0"/></path><path d="M3.5 19c0 -0.83 0.67 -1.5 1.5 -1.5c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1.3s" dur="0.2s" to="0"/></path></g></svg>
@@ -785,14 +811,14 @@ body.sheet-open{overflow:hidden}
             <span data-i18n="labPhone"></span>
             <div class="copyrow">
               <strong><a href="tel:+37120444844">+371 20 444 844</a></strong>
-              <button class="copybtn" type="button" data-copy="+37120444844" data-i18n="copy"></button>
+              <button class="copybtn m3btn" type="button" data-copy="+37120444844" data-i18n="copy"></button>
             </div>
           </div>
           <div class="info-row">
             <span data-i18n="labMail"></span>
             <div class="copyrow">
               <strong><a id="mailLink" href="#"></a></strong>
-              <button class="copybtn" type="button" id="mailCopy" data-i18n="copy"></button>
+              <button class="copybtn m3btn" type="button" id="mailCopy" data-i18n="copy"></button>
             </div>
           </div>
           <div class="info-row" style="border-bottom:0;padding-bottom:0">
@@ -844,7 +870,7 @@ body.sheet-open{overflow:hidden}
             <div id="sentFallback">
               <pre id="sentBody"></pre>
               <div class="beat-cta" style="margin-top:.8rem">
-                <button class="btn btn-ghost btn-sm" type="button" id="copyReq" data-i18n="copyReq"></button>
+                <button class="btn btn-ghost btn-sm m3btn" type="button" id="copyReq" data-i18n="copyReq"></button>
                 <a class="btn btn-ghost btn-sm" href="tel:+37120444844">+371 20 444 844</a>
               </div>
             </div>
@@ -943,7 +969,7 @@ body.sheet-open{overflow:hidden}
         <div id="sheetFallback">
           <pre id="sheetSentBody"></pre>
           <div class="beat-cta" style="margin-top:.8rem">
-            <button class="btn btn-ghost btn-sm" type="button" id="sheetCopy" data-i18n="copyReq"></button>
+            <button class="btn btn-ghost btn-sm m3btn" type="button" id="sheetCopy" data-i18n="copyReq"></button>
             <a class="btn btn-ghost btn-sm" href="tel:+37120444844">+371 20 444 844</a>
           </div>
         </div>
@@ -2414,7 +2440,7 @@ function renderTabs(){
                ' data-label="' + esc(svcLabel) + '">' + esc(svcLabel) + '</button>';
   var btns = NAV_TAB_IDS.map(function(id){
     var label = labels[id] || id;
-    return '<button type="button" role="tab" id="tab-' + id + '" data-tab="' + id + '"' +
+    return '<button type="button" class="m3btn" role="tab" id="tab-' + id + '" data-tab="' + id + '"' +
            ' data-label="' + esc(label) + '" aria-controls="' + id + '"' +
            ' aria-selected="' + (id === activeTab) + '">' + esc(label) + '</button>';
   });
