@@ -1,23 +1,32 @@
 /**
  * VISSA Autoserviss — приём заявок с сайта.
  *
- * На каждую заявку делает три вещи:
+ * На каждую НОВУЮ заявку делает две вещи:
  *   1. добавляет строку в Google-таблицу (она и есть живой журнал заявок);
- *   2. отправляет письмо на MAIL_TO;
- *   3. обновляет файл .xlsx рядом с таблицей на Google Диске.
+ *   2. отправляет письмо на MAIL_TO.
+ * Выгрузка .xlsx вынесена в расписание (setup → scheduledXlsxSync), чтобы её сбой
+ * НЕ задерживал приём клиентов.
  *
- * Дополнительно (версия 2):
+ * Возможности (версия 3):
  *   • принимает до 3 фото к заявке, кладёт их в ЗАКРЫТУЮ папку на Диске
- *     (доступ только у владельца скрипта и тех, кому он сам дал доступ),
- *     а ссылки пишет в строку заявки и в письмо;
- *   • защищает от дублей при повторной отправке (clientReqId);
- *   • doGet сообщает сайту, что сервер умеет принимать фото (features.photos),
- *     поэтому поле загрузки показывается только после подтверждения сервера.
+ *     (доступ только у владельца скрипта и тех, кому он сам дал доступ);
+ *   • проверяет заявку ДО записи: 4 обязательных поля, допустимая услуга,
+ *     разумные длины, размер запроса, антиспам-ловушка и (опционально) антибот-токен;
+ *   • защита от дублей и безопасный повтор письма (clientReqId) с серверной паузой 30 c;
+ *   • устойчивая идемпотентность: статусы заявок продублированы в скрытом листе,
+ *     поэтому очистка кэша не превращает старую заявку в новую;
+ *   • публичный ответ ограничен безопасными полями (результат, номер, число фото,
+ *     время до повтора) — без ссылок на закрытые файлы и без внутренних ошибок Google;
+ *   • doGet сообщает сайту возможности сервера и codeVersion для сверки с репозиторием.
  *
  * Установка и обновление описаны в SETUP.md.
  */
 
 // ─── настройки ────────────────────────────────────────────────────────────────
+
+/** Безопасный идентификатор версии кода. Виден в doGet (codeVersion) — по нему
+ *  можно сверить развёрнутый Apps Script с этим файлом в репозитории. Секрета нет. */
+var CODE_VERSION = 'vissa-apps-script-2026-12-09-r3';
 
 /** Куда слать письма. Несколько адресов — через запятую. */
 var MAIL_TO = 'damirinator@gmail.com';
@@ -25,10 +34,10 @@ var MAIL_TO = 'damirinator@gmail.com';
 /** Имя листа внутри таблицы. Создастся сам, если его нет. */
 var SHEET_NAME = 'Pieteikumi';
 
-/** Обновлять .xlsx на Диске после каждой заявки. */
-var XLSX_SYNC = true;
+/** Скрытый лист с устойчивыми статусами заявок (идемпотентность поверх кэша). */
+var IDEMP_SHEET = '_idemp';
 
-/** Имя этого .xlsx файла. */
+/** Имя .xlsx файла (обновляется по расписанию, ссылка не меняется). */
 var XLSX_NAME = 'VISSA — pieteikumi.xlsx';
 
 /** Приём фото. false — скрипт работает как раньше, без вложений. */
@@ -42,10 +51,35 @@ var PHOTO_MAX_COUNT = 3;
 var PHOTO_MAX_BYTES = 5 * 1024 * 1024;              // 5 МБ на файл
 var PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+/** Потолок размера всего запроса (с Base64) — проверяем ДО разбора и декодирования. */
+var MAX_REQUEST_BYTES = 24 * 1024 * 1024;           // 3 фото × 5 МБ в Base64 + поля
+
+/** Разумные максимальные длины текстовых полей. */
+var MAX_LEN = { name: 120, phone: 40, car: 120, service: 160, msg: 2000, date: 40, lang: 8, source: 60 };
+
+/** Допустимые услуги — по языконезависимым slug (совпадают с SERVICE_CATALOG на сайте).
+ *  consult — «Не знаю, нужна консультация». */
+var SERVICE_SLUGS = [
+  'tehniceskoe-obsluzhivanie', 'remont-dvigatelya', 'remont-khodovoi-chasti',
+  'remont-tormoznoi-sistemy', 'kuzovnoi-remont', 'remont-konditsionera',
+  'polirovka-kuzova', 'khimchistka-salona', 'strakhovoi-remont',
+  'shinomontazh-balansirovka', 'diagnostika', 'chistka-vpuska',
+  'chiptuning', 'ustanovka-dop-oborudovaniya', 'consult'
+];
+
 /** Антиспам: одна НОВАЯ заявка с одного номера телефона в 5 минут (обе формы вместе).
  *  Повтор отправки письма по УЖЕ сохранённой заявке (тот же clientReqId) лимит обходит. */
 var RATE_WINDOW_SEC = 300;
 var RATE_WINDOW_MS = RATE_WINDOW_SEC * 1000;
+
+/** Пауза между повторами письма по одной заявке — сервер держит её сам. */
+var RETRY_MAIL_SEC = 30;
+
+/** Общий лимит нагрузки на обработчик (все номера вместе): не больше N новых заявок
+ *  за окно. Защита сверх ограничения по телефону. Можно переопределить Script Property
+ *  GLOBAL_RATE_MAX / GLOBAL_RATE_WINDOW_SEC. */
+var GLOBAL_RATE_MAX = 40;
+var GLOBAL_RATE_WINDOW_SEC = 60;
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -74,10 +108,19 @@ function newId_(received) {
 }
 
 function doPost(e) {
+  // Размер запроса (с Base64) — самая дешёвая проверка, до разбора JSON.
+  var rawLen = (e && e.postData && (e.postData.length || (e.postData.contents || '').length)) || 0;
+  if (rawLen > MAX_REQUEST_BYTES) {
+    return reply_({ ok: false, error: 'too-large' });
+  }
+
   var data = {};
   try {
     data = JSON.parse(e.postData.contents);
   } catch (err) {
+    return reply_({ ok: false, error: 'bad-json' });
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return reply_({ ok: false, error: 'bad-json' });
   }
 
@@ -87,9 +130,17 @@ function doPost(e) {
     return reply_({ ok: false, error: 'spam' });
   }
 
-  // Без имени и телефона заявка бесполезна — не пишем.
-  if (!String(data.name || '').trim() && !String(data.phone || '').trim()) {
-    return reply_({ ok: false, error: 'empty' });
+  // Структура и обязательные поля (имя, телефон, авто, услуга), типы, длины, услуга.
+  var valid = validateRequest_(data);
+  if (!valid.ok) {
+    return reply_({ ok: false, error: valid.error, field: valid.field });
+  }
+
+  // Антибот-токен. Пока внешний провайдер не настроен (нет секрета) — проверка
+  // пропускается, чтобы боевой сайт не ломался с пустым ключом. См. SETUP.md.
+  var ab = verifyAntibot_(data);
+  if (!ab.ok) {
+    return reply_({ ok: false, error: 'antibot' });
   }
 
   // Проверяем фото ДО блокировки и записи: если что-то не так — клиент
@@ -98,7 +149,8 @@ function doPost(e) {
   try {
     photos = validatePhotos_(data.photos);
   } catch (err) {
-    return reply_({ ok: false, error: 'photo-invalid', detail: String(err && err.message || err) });
+    // err.message — наш собственный короткий код (not a Google internal), отдать можно.
+    return reply_({ ok: false, error: 'photo-invalid', detail: String(err && err.message || 'photo') });
   }
 
   // Сериализуем все заявки: одновременные нажатия и две вкладки не наложатся,
@@ -113,7 +165,7 @@ function doPost(e) {
   try {
     var reqKey = cleanReqId_(data.clientReqId);
 
-    // 1) Повтор той же заявки (тот же clientReqId).
+    // 1) Повтор той же заявки (тот же clientReqId) — безопасно, без новой строки.
     if (reqKey) {
       var seen = getProcessed_(reqKey);
       if (seen) {
@@ -121,31 +173,43 @@ function doPost(e) {
           // Первая попытка прошла полностью, но браузер потерял ответ:
           // возвращаем прежний номер, без второго письма и без новой строки.
           return reply_({ ok: true, saved: true, id: seen.id, photos: seen.photos || 0,
-                          photoLinks: seen.photoLinks || [], mail: true, duplicate: true });
+                          mail: true, duplicate: true });
         }
-        // Строка сохранена, а письмо не ушло — пробуем отправить письмо
-        // по уже сохранённой заявке. Новой строки нет, лимит по номеру не трогаем.
-        var rReceived = new Date(seen.receivedMs || Date.now());
-        // Письмо собираем ТОЛЬКО из сохранённой строки заявки: исходные поля,
-        // номер, дата и ссылки на фото. Данные повторного запроса игнорируем —
-        // клиент мог изменить поля, и письмо разошлось бы с таблицей при одном
-        // и том же номере заявки.
+        // Строка сохранена, письмо не ушло. Сервер сам держит паузу RETRY_MAIL_SEC
+        // между попытками письма — защита от спама повтором из двух вкладок.
+        var now = Date.now();
+        var lastTry = seen.mailTriedMs || seen.receivedMs || 0;
+        var waitLeft = Math.ceil((RETRY_MAIL_SEC * 1000 - (now - lastTry)) / 1000);
+        if (waitLeft > 0) {
+          return reply_({ ok: true, saved: true, id: seen.id, photos: seen.photos || 0,
+                          mail: false, duplicate: true, retryAfter: waitLeft });
+        }
+        // Письмо собираем ТОЛЬКО из сохранённой строки заявки (исходные поля, номер,
+        // дата, ссылки на фото). Данные повторного запроса игнорируем — клиент мог
+        // изменить поля, и письмо разошлось бы с таблицей при одном номере заявки.
         var savedRow = seen.row;
         if (!savedRow || !savedRow.length) {
-          // Исходную строку восстановить нельзя (например, старый кэш без неё) —
-          // письмо из текущих полей формы не шлём, отдаём понятную ошибку.
-          return reply_({ ok: false, error: 'retry-no-origin',
-                          detail: 'Сохранённая заявка недоступна для повтора письма.' });
+          return reply_({ ok: false, error: 'retry-no-origin' });
         }
+        var rReceived = new Date(seen.receivedMs || now);
         var rMail = sendMail_(savedRow, rReceived, seen.id);
         seen.mail = rMail;
+        seen.mailTriedMs = Date.now();
         setProcessed_(reqKey, seen);
-        return reply_({ ok: true, saved: true, id: seen.id, photos: seen.photos || 0,
-                        photoLinks: seen.photoLinks || [], mail: rMail, duplicate: true, retried: true });
+        var rres = { ok: true, saved: true, id: seen.id, photos: seen.photos || 0,
+                     mail: rMail, duplicate: true, retried: true };
+        if (!rMail) rres.retryAfter = RETRY_MAIL_SEC;
+        return reply_(rres);
       }
     }
 
-    // 2) Лимит по номеру телефона — только для НОВЫХ заявок (обе формы вместе).
+    // 2) Общий лимит нагрузки (все номера вместе) — дешёвая защита до записи.
+    var gl = globalRateCheck_();
+    if (!gl.ok) {
+      return reply_({ ok: false, error: 'busy', retryAfter: gl.retryAfter || GLOBAL_RATE_WINDOW_SEC });
+    }
+
+    // 3) Лимит по номеру телефона — только для НОВЫХ заявок (обе формы вместе).
     var pkey = normPhone_(data.phone);
     if (pkey) {
       var left = rateLeft_(pkey);
@@ -154,7 +218,7 @@ function doPost(e) {
       }
     }
 
-    // 3) Сохраняем заявку.
+    // 4) Сохраняем заявку.
     var received = new Date();
     var id = newId_(received);
     var photoLinks = [], photoCount = 0, photoError = null;
@@ -164,7 +228,8 @@ function doPost(e) {
         photoLinks = sv.links;
         photoCount = sv.links.length;
       } catch (err) {
-        photoError = String(err && err.message || err);   // фото не критично, заявку принимаем
+        photoError = true;                  // фото не критично, заявку принимаем
+        logErr_('savePhotos', err);
       }
     }
 
@@ -173,33 +238,31 @@ function doPost(e) {
       getSheet_().appendRow(row);
     } catch (err) {
       // Строка не записана — успех показывать нельзя. Лимит не ставим, номер не «сгорает».
-      return reply_({ ok: true, saved: false, error: 'sheet-failed',
-                      detail: String(err && err.message || err) });
+      logErr_('appendRow', err);
+      return reply_({ ok: true, saved: false, error: 'sheet-failed' });
     }
 
     // Строка есть — теперь «зажигаем» пятиминутный лимит для этого номера.
     if (pkey) rateSet_(pkey);
 
     // Пробуем письмо. Это и есть второе подтверждение успеха для клиента.
+    // ВНИМАНИЕ (ограничение): MailApp мог принять письмо, но скрипт прерваться
+    // до записи статуса ниже. Тогда при повторе письмо уйдёт второй раз. Мы НЕ
+    // делаем автоматическую фоновую пересылку, повтор всегда инициирует клиент
+    // и сервер держит паузу 30 c. См. SETUP.md, раздел про повтор письма.
     var mail = sendMail_(row, received, id);
 
-    // Запоминаем заявку (с флагом письма) для идемпотентности и mail-повтора.
+    // Запоминаем заявку (с флагом письма) для идемпотентности и mail-повтора —
+    // и в кэш (быстро), и в скрытый лист (устойчиво к очистке кэша).
     if (reqKey) {
-      // row сохраняем целиком: нужен для mail-повтора, чтобы письмо уходило
-      // из исходной строки заявки, а не из полей возможного повторного запроса.
       setProcessed_(reqKey, { id: id, photos: photoCount, photoLinks: photoLinks,
-                              mail: mail, receivedMs: received.getTime(), row: row });
+                              mail: mail, receivedMs: received.getTime(),
+                              mailTriedMs: Date.now(), row: row });
     }
 
-    var result = { ok: true, saved: true, id: id, photos: photoCount,
-                   photoLinks: photoLinks, mail: mail };
-    if (photoError) result.photoError = photoError;
-
-    if (XLSX_SYNC) {
-      try { syncXlsx_(); result.xlsx = true; }
-      catch (err) { result.xlsxError = String(err); }
-    }
-
+    var result = { ok: true, saved: true, id: id, photos: photoCount, mail: mail };
+    if (photoError) result.photoError = true;   // фото не сохранились — клиент предупредим
+    if (!mail) result.retryAfter = RETRY_MAIL_SEC;
     return reply_(result);
   } finally {
     lock.releaseLock();
@@ -211,47 +274,104 @@ function doGet() {
   return reply_({
     ok: true,
     service: 'vissa-requests',
-    apiVersion: 2,
-    features: { photos: !!PHOTOS_ENABLED },
+    apiVersion: 3,
+    codeVersion: CODE_VERSION,
+    features: { photos: !!PHOTOS_ENABLED, antibot: !!antibotSecret_() },
     photoLimits: { maxCount: PHOTO_MAX_COUNT, maxBytes: PHOTO_MAX_BYTES, types: PHOTO_TYPES }
   });
 }
 
-/** Прогон вручную из редактора: пишет тестовую строку, шлёт письмо, делает .xlsx. */
-function testRequest() {
-  var out = doPost({ postData: { contents: JSON.stringify({
-    name: 'Tests', phone: '+371 20000000', car: 'BMW 320d, 2017',
-    service: 'Tehniskā apkope', date: '', msg: 'Pārbaudes pieteikums',
-    lang: 'lv', source: 'manual-test', clientReqId: 'manual-' + Date.now()
-  }) } });
-  Logger.log(out.getContent());
+// ─── проверка заявки ───────────────────────────────────────────────────────────
+
+/**
+ * Валидирует структуру и поля заявки. Строки из пробелов считаются пустыми.
+ * Возвращает { ok:true } или { ok:false, error, field }.
+ */
+function validateRequest_(data) {
+  var req = ['name', 'phone', 'car', 'service'];
+  for (var i = 0; i < req.length; i++) {
+    var f = req[i];
+    var v = data[f];
+    if (typeof v !== 'string' && typeof v !== 'number') {
+      return { ok: false, error: 'required', field: f };
+    }
+    if (!String(v).trim()) {
+      return { ok: false, error: 'required', field: f };
+    }
+  }
+  // Длины
+  for (var k in MAX_LEN) {
+    if (data[k] != null && String(data[k]).length > MAX_LEN[k]) {
+      return { ok: false, error: 'too-long', field: k };
+    }
+  }
+  // Услуга: если прислан slug — он должен быть из согласованного списка (3 языка).
+  // Старые клиенты slug не шлют — тогда достаточно непустого текста услуги (проверен выше).
+  var slug = String(data.serviceSlug || '').trim();
+  if (slug && SERVICE_SLUGS.indexOf(slug) < 0) {
+    return { ok: false, error: 'service-invalid', field: 'service' };
+  }
+  return { ok: true };
 }
 
-/** Проверка нормализации телефона — запускается из редактора, писем не шлёт. */
-function selfTestPhone() {
-  var cases = [
-    ['20444844', '20444844'],
-    ['+371 20 444 844', '20444844'],
-    ['00371 20444844', '20444844'],
-    ['(+371) 20-444-844', '20444844'],
-    ['371204448 44', '20444844'],
-    ['', '']
-  ];
-  var ok = true;
-  for (var i = 0; i < cases.length; i++) {
-    var got = normPhone_(cases[i][0]);
-    var pass = got === cases[i][1];
-    ok = ok && pass;
-    Logger.log((pass ? 'OK  ' : 'FAIL') + '  "' + cases[i][0] + '" -> "' + got + '" (ждали "' + cases[i][1] + '")');
+/** Секрет антибот-провайдера (Cloudflare Turnstile) из Script Properties, если задан. */
+function antibotSecret_() {
+  try { return PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET') || ''; }
+  catch (err) { return ''; }
+}
+
+/**
+ * Проверка антибот-токена. Пока секрет не задан — пропускаем (чтобы боевой сайт
+ * не ломался с пустым ключом). Когда в Script Properties появится TURNSTILE_SECRET,
+ * клиент должен прислать data.abToken, и он проверяется у провайдера. См. SETUP.md.
+ */
+function verifyAntibot_(data) {
+  var secret = antibotSecret_();
+  if (!secret) return { ok: true, skipped: true };
+  var token = String((data && data.abToken) || '').trim();
+  if (!token) return { ok: false };
+  try {
+    var res = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'post',
+      payload: { secret: secret, response: token },
+      muteHttpExceptions: true
+    });
+    var body = JSON.parse(res.getContentText() || '{}');
+    return { ok: body.success === true };
+  } catch (err) {
+    logErr_('antibot', err);
+    return { ok: false };
   }
-  Logger.log(ok ? 'Все проверки телефона пройдены.' : 'ЕСТЬ ОШИБКИ нормализации.');
+}
+
+/** Общий лимит нагрузки: скользящее окно по всем новым заявкам. Под Lock — безопасно. */
+function globalRateCheck_() {
+  var props = PropertiesService.getScriptProperties();
+  var max = parseInt(props.getProperty('GLOBAL_RATE_MAX') || GLOBAL_RATE_MAX, 10) || GLOBAL_RATE_MAX;
+  var winSec = parseInt(props.getProperty('GLOBAL_RATE_WINDOW_SEC') || GLOBAL_RATE_WINDOW_SEC, 10) || GLOBAL_RATE_WINDOW_SEC;
+  var winMs = winSec * 1000;
+  try {
+    var c = CacheService.getScriptCache();
+    var now = Date.now();
+    var arr = [];
+    try { arr = JSON.parse(c.get('gl_hits') || '[]') || []; } catch (e) { arr = []; }
+    arr = arr.filter(function (t) { return (now - t) < winMs; });
+    if (arr.length >= max) {
+      return { ok: false, retryAfter: Math.ceil((winMs - (now - arr[0])) / 1000) };
+    }
+    arr.push(now);
+    c.put('gl_hits', JSON.stringify(arr), winSec + 5);
+    return { ok: true };
+  } catch (err) {
+    return { ok: true };   // кеш недоступен — не блокируем приём
+  }
 }
 
 // ─── фото ────────────────────────────────────────────────────────────────────
 
 /**
  * Проверяет массив фото из заявки. Возвращает нормализованный список
- * {name, type, bytes} или бросает ошибку с понятным текстом.
+ * {name, type, bytes} или бросает ошибку с коротким понятным кодом.
  */
 function validatePhotos_(list) {
   if (!list) return [];
@@ -262,7 +382,7 @@ function validatePhotos_(list) {
   for (var i = 0; i < list.length; i++) {
     var p = list[i] || {};
     var type = String(p.type || '').toLowerCase();
-    if (PHOTO_TYPES.indexOf(type) < 0) throw new Error('unsupported type: ' + type);
+    if (PHOTO_TYPES.indexOf(type) < 0) throw new Error('unsupported type');
     var b64 = String(p.dataBase64 || '');
     // срезаем возможный префикс data:...;base64,
     var comma = b64.indexOf(',');
@@ -275,15 +395,31 @@ function validatePhotos_(list) {
     }
     if (!bytes.length) throw new Error('empty file');
     if (bytes.length > PHOTO_MAX_BYTES) throw new Error('file too large');
+    if (!sniffImage_(bytes, type)) throw new Error('not an image');
     out.push({ name: safeName_(p.name, type, i), type: type, bytes: bytes });
   }
   return out;
 }
 
+/** Проверяет фактическую сигнатуру файла (не доверяем MIME/расширению из браузера). */
+function sniffImage_(b, type) {
+  if (!b || b.length < 12) return false;
+  var u = function (i) { return b[i] & 0xFF; };
+  // JPEG: FF D8 FF
+  if (u(0) === 0xFF && u(1) === 0xD8 && u(2) === 0xFF) return true;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (u(0) === 0x89 && u(1) === 0x50 && u(2) === 0x4E && u(3) === 0x47 &&
+      u(4) === 0x0D && u(5) === 0x0A && u(6) === 0x1A && u(7) === 0x0A) return true;
+  // WebP: 'RIFF' .... 'WEBP'
+  if (u(0) === 0x52 && u(1) === 0x49 && u(2) === 0x46 && u(3) === 0x46 &&
+      u(8) === 0x57 && u(9) === 0x45 && u(10) === 0x42 && u(11) === 0x50) return true;
+  return false;
+}
+
 function safeName_(name, type, i) {
   var ext = type === 'image/png' ? 'png' : (type === 'image/webp' ? 'webp' : 'jpg');
   var base = String(name || '').replace(/[^\w.\- ]+/g, '').slice(-60).trim();
-  if (!base) base = 'foto-' + (i + 1) + '.' + ext;
+  if (!base || base.indexOf('.') < 0) base = 'foto-' + (i + 1) + '.' + ext;
   return base;
 }
 
@@ -385,30 +521,79 @@ function sendMail_(row, received, id) {
     });
     return true;
   } catch (err) {
+    logErr_('sendMail', err);
     return false;
   }
 }
 
-// ─── идемпотентность ─────────────────────────────────────────────────────────
+// ─── идемпотентность (кэш + устойчивый скрытый лист) ───────────────────────────
 
 function cleanReqId_(v) {
   var s = String(v == null ? '' : v).replace(/[^\w.\-]/g, '').slice(0, 80);
   return s || '';
 }
 
-/** Запоминаем обработанный clientReqId на 6 часов (хватает на повтор после тайм-аута). */
+/** Запоминаем обработанный clientReqId: в кэш (быстро, 6 ч) и в скрытый лист (устойчиво). */
 function setProcessed_(key, info) {
   try {
     CacheService.getScriptCache().put('req_' + key, JSON.stringify(info), 21600);
   } catch (err) { /* не критично */ }
+  try {
+    idempPut_(key, info);
+  } catch (err) { logErr_('idempPut', err); }
 }
 
 function getProcessed_(key) {
   try {
     var raw = CacheService.getScriptCache().get('req_' + key);
-    return raw ? JSON.parse(raw) : null;
+    if (raw) return JSON.parse(raw);
+  } catch (err) { /* упадём на устойчивый лист */ }
+  try {
+    return idempGet_(key);
   } catch (err) {
     return null;
+  }
+}
+
+/** Скрытый лист идемпотентности. Колонки: reqKey | infoJSON | updated. */
+function idempSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(IDEMP_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(IDEMP_SHEET);
+    sh.appendRow(['reqKey', 'infoJSON', 'updated']);
+    sh.setFrozenRows(1);
+    try { sh.hideSheet(); } catch (e) { /* ок, если скрыть нельзя */ }
+  }
+  return sh;
+}
+
+function idempFindRow_(sh, key) {
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var keys = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = keys.length - 1; i >= 0; i--) {   // с конца — свежие записи ближе
+    if (String(keys[i][0]) === key) return i + 2;
+  }
+  return 0;
+}
+
+function idempGet_(key) {
+  var sh = idempSheet_();
+  var r = idempFindRow_(sh, key);
+  if (!r) return null;
+  var json = sh.getRange(r, 2).getValue();
+  try { return JSON.parse(json); } catch (e) { return null; }
+}
+
+function idempPut_(key, info) {
+  var sh = idempSheet_();
+  var r = idempFindRow_(sh, key);
+  var payload = JSON.stringify(info);
+  if (r) {
+    sh.getRange(r, 2, 1, 2).setValues([[payload, new Date()]]);
+  } else {
+    sh.appendRow([key, payload, new Date()]);
   }
 }
 
@@ -426,6 +611,30 @@ function getSheet_() {
     sheet.setColumnWidth(HEADERS.length, 320);
   }
   return sheet;
+}
+
+// ─── выгрузка .xlsx по расписанию ──────────────────────────────────────────────
+
+/**
+ * Установка/переустановка планового триггера выгрузки .xlsx. Запускается владельцем
+ * из редактора ОДИН раз. Идемпотентна: сперва удаляет прежние триггеры этого
+ * обработчика, поэтому дубликатов триггера не возникает.
+ */
+function setup() {
+  var all = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].getHandlerFunction() === 'scheduledXlsxSync') {
+      ScriptApp.deleteTrigger(all[i]);
+    }
+  }
+  ScriptApp.newTrigger('scheduledXlsxSync').timeBased().everyHours(1).create();
+  Logger.log('Готово: .xlsx будет обновляться по расписанию (раз в час). Дубликатов триггера нет.');
+}
+
+/** Плановая выгрузка .xlsx. Сбой логируется, но ничего не ломает (приём заявок независим). */
+function scheduledXlsxSync() {
+  try { syncXlsx_(); }
+  catch (err) { logErr_('scheduledXlsxSync', err); }
 }
 
 /**
@@ -451,7 +660,6 @@ function syncXlsx_() {
   if (id) {
     var alive = true;
     try {
-      // Заодно это обращение даёт скрипту доступ к Диску.
       alive = !DriveApp.getFileById(id).isTrashed();
     } catch (err) {
       alive = false;
@@ -484,10 +692,57 @@ function parentFolder_(ss) {
 /** Ссылка на .xlsx — вызвать из редактора, чтобы получить адрес файла. */
 function xlsxLink() {
   var id = PropertiesService.getScriptProperties().getProperty('XLSX_ID');
-  Logger.log(id ? DriveApp.getFileById(id).getUrl() : 'Файла ещё нет — запустите testRequest.');
+  Logger.log(id ? DriveApp.getFileById(id).getUrl() : 'Файла ещё нет — запустите scheduledXlsxSync.');
+}
+
+// ─── ручные проверки из редактора ──────────────────────────────────────────────
+
+/** Проверка нормализации телефона — запускается из редактора, писем НЕ шлёт. */
+function selfTestPhone() {
+  var cases = [
+    ['20444844', '20444844'],
+    ['+371 20 444 844', '20444844'],
+    ['00371 20444844', '20444844'],
+    ['(+371) 20-444-844', '20444844'],
+    ['371204448 44', '20444844'],
+    ['', '']
+  ];
+  var ok = true;
+  for (var i = 0; i < cases.length; i++) {
+    var got = normPhone_(cases[i][0]);
+    var pass = got === cases[i][1];
+    ok = ok && pass;
+    Logger.log((pass ? 'OK  ' : 'FAIL') + '  "' + cases[i][0] + '" -> "' + got + '" (ждали "' + cases[i][1] + '")');
+  }
+  Logger.log(ok ? 'Все проверки телефона пройдены.' : 'ЕСТЬ ОШИБКИ нормализации.');
+}
+
+/** Проверка валидации заявки — из редактора, писем НЕ шлёт, таблицу не трогает. */
+function selfTestValidate() {
+  var base = { name: 'Tests', phone: '20000000', car: 'BMW', service: 'Dzinēja remonts', serviceSlug: 'remont-dvigatelya' };
+  function v(mut) { var d = {}; for (var k in base) d[k] = base[k]; for (var k2 in mut) d[k2] = mut[k2]; return validateRequest_(d); }
+  var checks = [
+    ['полная заявка', v({}).ok === true],
+    ['пустое имя', v({ name: '   ' }).ok === false],
+    ['нет телефона', v({ phone: '' }).ok === false],
+    ['нет авто', v({ car: '' }).ok === false],
+    ['нет услуги', v({ service: '' }).ok === false],
+    ['чужой slug', v({ serviceSlug: 'hacker' }).ok === false],
+    ['consult допустим', v({ service: 'Konsultācija', serviceSlug: 'consult' }).ok === true],
+    ['слишком длинное имя', v({ name: new Array(200).join('x') }).ok === false]
+  ];
+  var all = true;
+  for (var i = 0; i < checks.length; i++) { all = all && checks[i][1]; Logger.log((checks[i][1] ? 'OK  ' : 'FAIL') + '  ' + checks[i][0]); }
+  Logger.log(all ? 'Валидация: все проверки пройдены.' : 'Валидация: ЕСТЬ ОШИБКИ.');
 }
 
 // ─── вспомогательное ─────────────────────────────────────────────────────────
+
+/** В журнал пишем только код операции и класс ошибки — без телефонов, текста и фото. */
+function logErr_(where, err) {
+  try { Logger.log('[err] ' + where + ': ' + (err && err.name ? err.name : 'Error')); }
+  catch (e) { /* молча */ }
+}
 
 /** Обрезает и глушит формулы: строка, начинающаяся с =, в таблице исполнится. */
 function clean_(v) {

@@ -348,6 +348,9 @@ form{background:var(--ink);border:1px solid var(--line);border-radius:16px;paddi
 .section.alt form{background:var(--ink-3)}
 .field{display:flex;flex-direction:column;gap:.4rem;min-width:0}
 .field label{font-family:var(--display);font-size:.66rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--muted)}
+.field label.req::after{content:"*";margin-left:.25em;color:var(--amber);font-weight:700}
+.field label .opt{margin-left:.4em;font-weight:500;letter-spacing:.08em;text-transform:none;color:var(--muted);opacity:.75}
+.field-err{color:#E0533E;font-size:.78rem;margin:.35rem 0 0;font-weight:500;line-height:1.4}
 .field input,.field textarea,.field select{
   width:100%;background:rgba(255,255,255,.035);border:1px solid var(--line-2);border-radius:9px;
   color:var(--fg);font-family:var(--body);font-size:.96rem;padding:.75rem .85rem;transition:border-color .2s
@@ -831,24 +834,24 @@ body.sheet-open{overflow:hidden}
         <form id="form" novalidate>
           <div class="field-row">
             <div class="field">
-              <label for="f-name" data-i18n="fName"></label>
+              <label for="f-name" class="req" data-i18n="fName"></label>
               <input id="f-name" name="name" type="text" required autocomplete="name">
             </div>
             <div class="field">
-              <label for="f-phone" data-i18n="fPhone"></label>
+              <label for="f-phone" class="req" data-i18n="fPhone"></label>
               <input id="f-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+371 ">
             </div>
           </div>
           <div class="field">
-            <label for="f-car" data-i18n="fCar"></label>
-            <input id="f-car" name="car" type="text" placeholder="BMW 320d, 2017">
+            <label for="f-car" class="req" data-i18n="fCar"></label>
+            <input id="f-car" name="car" type="text" required placeholder="BMW 320d, 2017">
           </div>
           <div class="field">
-            <label for="f-service" data-i18n="fService"></label>
-            <select id="f-service" name="service"></select>
+            <label for="f-service" class="req" data-i18n="fService"></label>
+            <select id="f-service" name="service" required></select>
           </div>
           <div class="field">
-            <label for="f-msg" data-i18n="fMsg"></label>
+            <label for="f-msg" class="opt-label" data-i18n="fMsg"></label>
             <textarea id="f-msg" name="msg"></textarea>
           </div>
           <div class="field photo-field" id="f-photo-field" hidden>
@@ -923,18 +926,18 @@ body.sheet-open{overflow:hidden}
     <form id="sheetForm" novalidate>
       <div class="field-row">
         <div class="field">
-          <label for="s-name" data-i18n="fName"></label>
+          <label for="s-name" class="req" data-i18n="fName"></label>
           <input id="s-name" name="name" type="text" required autocomplete="name">
         </div>
         <div class="field">
-          <label for="s-phone" data-i18n="fPhone"></label>
+          <label for="s-phone" class="req" data-i18n="fPhone"></label>
           <input id="s-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+371 ">
         </div>
       </div>
       <div class="field-row">
         <div class="field">
-          <label for="s-car" data-i18n="fCar"></label>
-          <input id="s-car" name="car" type="text" placeholder="BMW 320d, 2017">
+          <label for="s-car" class="req" data-i18n="fCar"></label>
+          <input id="s-car" name="car" type="text" required placeholder="BMW 320d, 2017">
         </div>
         <div class="field">
           <label for="s-date" data-i18n="fDate"></label>
@@ -943,11 +946,11 @@ body.sheet-open{overflow:hidden}
         </div>
       </div>
       <div class="field" id="sheetSvcField">
-        <label for="s-service" data-i18n="fService"></label>
-        <select id="s-service" name="service"></select>
+        <label for="s-service" class="req" data-i18n="fService"></label>
+        <select id="s-service" name="service" required></select>
       </div>
       <div class="field">
-        <label for="s-msg" data-i18n="fMsg"></label>
+        <label for="s-msg" class="opt-label" data-i18n="fMsg"></label>
         <textarea id="s-msg" name="msg"></textarea>
       </div>
       <div class="field photo-field" id="s-photo-field" hidden>
@@ -1145,7 +1148,12 @@ lv:{
   copy:"Kopēt", copied:"Nokopēts",
   fName:"Vārds", fPhone:"Tālrunis", fCar:"Auto marka un gads", fService:"Pakalpojums", fMsg:"Īss apraksts",
   fConsent:"Es piekrītu savu personas datu apstrādei",
-  errFields:"Lūdzu, aizpildiet vārdu un tālruni.", errConsent:"Lūdzu, apstipriniet piekrišanu datu apstrādei.",
+  errFields:"Lūdzu, aizpildiet obligātos laukus.", errConsent:"Lūdzu, apstipriniet piekrišanu datu apstrādei.",
+  errRequired:"Lūdzu, aizpildiet šo lauku.", errName:"Lūdzu, ievadiet vārdu.", errPhone:"Lūdzu, ievadiet tālruni.",
+  errCar:"Lūdzu, norādiet auto marku un gadu.", errService:"Lūdzu, izvēlieties pakalpojumu.",
+  optional:"nav obligāti",
+  sentUnknown:"Statuss nav apstiprināts",
+  sentUnknownLead:"Savienojums pārtrūka, un servera apstiprinājumu nesaņēmām. Pieteikums varēja tikt saglabāts — nesūtiet to atkārtoti uzreiz: mēģiniet pēc 30 sekundēm vai piezvaniet servisam.",
   fSubmit:"Nosūtīt pieteikumu",
   fChoose:"Izvēlieties pakalpojumu",
   fConsult:"Nezinu — nepieciešama konsultācija",
@@ -1167,7 +1175,7 @@ lv:{
   fPhoto:"Auto foto (nav obligāti)",
   fPhotoHint:"Līdz 3 foto, līdz 5 MB katrs. JPG, PNG vai WebP.",
   fPhotoHeic:"iPhone noklusēti uzņem HEIC formātā — to nevar pievienot. Iestatījumos «Kamera → Formāti» izvēlieties «Vislabākā savietojamība» vai atsūtiet foto JPG formātā.",
-  fPhotoRemove:"Noņemt", photoCount:"Saņemtie foto: {n}.",
+  fPhotoRemove:"Noņemt", photoCount:"Saņemtie foto: {n}.", photoFailNote:"Foto neizdevās pievienot — pieteikums pieņemts, pastāstiet par bojājumu pa tālruni.",
   errPhotoType:"Atļauts tikai JPG, PNG vai WebP.", errPhotoSize:"Katram foto jābūt līdz 5 MB.",
   errPhotoCount:"Ne vairāk kā 3 foto.", errPhotoRead:"Neizdevās nolasīt failu. Mēģiniet citu foto.",
   fDateWish:"Vēlamais datums — tikai jūsu vēlme; precīzu laiku apstiprinās darbinieks.",
@@ -1253,7 +1261,12 @@ ru:{
   copy:"Копировать", copied:"Скопировано",
   fName:"Имя", fPhone:"Телефон", fCar:"Марка и год авто", fService:"Услуга", fMsg:"Коротко о проблеме",
   fConsent:"Я согласен на обработку моих персональных данных",
-  errFields:"Пожалуйста, укажите имя и телефон.", errConsent:"Пожалуйста, подтвердите согласие на обработку данных.",
+  errFields:"Пожалуйста, заполните обязательные поля.", errConsent:"Пожалуйста, подтвердите согласие на обработку данных.",
+  errRequired:"Пожалуйста, заполните это поле.", errName:"Пожалуйста, укажите имя.", errPhone:"Пожалуйста, укажите телефон.",
+  errCar:"Пожалуйста, укажите марку и год авто.", errService:"Пожалуйста, выберите услугу.",
+  optional:"необязательно",
+  sentUnknown:"Статус не подтверждён",
+  sentUnknownLead:"Соединение прервалось, и подтверждение сервера не получено. Заявка могла сохраниться — не отправляйте её повторно сразу: попробуйте через 30 секунд или позвоните в сервис.",
   fSubmit:"Отправить заявку",
   fChoose:"Выберите услугу",
   fConsult:"Не знаю — нужна консультация",
@@ -1275,7 +1288,7 @@ ru:{
   fPhoto:"Фото автомобиля (необязательно)",
   fPhotoHint:"До 3 фото, до 5 МБ каждое. JPG, PNG или WebP.",
   fPhotoHeic:"iPhone по умолчанию снимает в HEIC — его нельзя прикрепить. В «Настройки → Камера → Форматы» выберите «Наиболее совместимый» или отправьте фото в JPG.",
-  fPhotoRemove:"Удалить", photoCount:"Получено фото: {n}.",
+  fPhotoRemove:"Удалить", photoCount:"Получено фото: {n}.", photoFailNote:"Фото не удалось приложить — заявка принята, расскажите о повреждении по телефону.",
   errPhotoType:"Можно только JPG, PNG или WebP.", errPhotoSize:"Каждое фото — до 5 МБ.",
   errPhotoCount:"Не более 3 фото.", errPhotoRead:"Не удалось прочитать файл. Попробуйте другое фото.",
   fDateWish:"Желаемая дата — это ваше пожелание; точное время подтвердит сотрудник.",
@@ -1361,7 +1374,12 @@ en:{
   copy:"Copy", copied:"Copied",
   fName:"Name", fPhone:"Phone", fCar:"Car make and year", fService:"Service", fMsg:"Short description",
   fConsent:"I agree to the processing of my personal data",
-  errFields:"Please enter your name and phone.", errConsent:"Please confirm your consent to data processing.",
+  errFields:"Please fill in the required fields.", errConsent:"Please confirm your consent to data processing.",
+  errRequired:"Please fill in this field.", errName:"Please enter your name.", errPhone:"Please enter your phone.",
+  errCar:"Please enter your car make and year.", errService:"Please choose a service.",
+  optional:"optional",
+  sentUnknown:"Status not confirmed",
+  sentUnknownLead:"The connection dropped and we did not get the server's confirmation. Your request may have been saved — do not resend it right away: try again in 30 seconds or call the service.",
   fSubmit:"Send request",
   fChoose:"Choose a service",
   fConsult:"Not sure — I need advice",
@@ -1383,7 +1401,7 @@ en:{
   fPhoto:"Car photos (optional)",
   fPhotoHint:"Up to 3 photos, up to 5 MB each. JPG, PNG or WebP.",
   fPhotoHeic:"iPhone shoots in HEIC by default — it cannot be attached. In Settings → Camera → Formats choose “Most Compatible”, or send the photo as JPG.",
-  fPhotoRemove:"Remove", photoCount:"Photos received: {n}.",
+  fPhotoRemove:"Remove", photoCount:"Photos received: {n}.", photoFailNote:"Photos could not be attached — your request is accepted; tell us about the damage by phone.",
   errPhotoType:"Only JPG, PNG or WebP are allowed.", errPhotoSize:"Each photo must be up to 5 MB.",
   errPhotoCount:"No more than 3 photos.", errPhotoRead:"Could not read the file. Try another photo.",
   fDateWish:"The preferred date is just your wish; staff will confirm the exact time.",
@@ -2083,6 +2101,14 @@ function renderChrome(){
 
   var els = document.querySelectorAll("[data-i18n]");
   for (i=0;i<els.length;i++){ var key = els[i].getAttribute("data-i18n"); if (T[key] != null) els[i].textContent = tr(key); }
+  // Пометка «необязательно» рядом с подписью комментария (data-i18n перезаписал textContent выше,
+  // поэтому маркер добавляем здесь каждый раз заново — накопления не будет).
+  var optLabels = document.querySelectorAll("label.opt-label");
+  for (i=0;i<optLabels.length;i++){
+    var om = document.createElement("span"); om.className = "opt";
+    om.textContent = "(" + tr("optional") + ")";
+    optLabels[i].appendChild(om);
+  }
 
   var pv = $("#privacyBody");
   if (pv && T.privacyHtml) pv.innerHTML = T.privacyHtml;
@@ -2535,9 +2561,16 @@ function collectPayload(form, source){
   var get = function(n){ var f = el.namedItem(n); return f ? String(f.value || "").trim() : ""; };
   if (!form._reqId) form._reqId = genReqId();
   var photos = photoArr(form).map(function(p){ return { name: p.name, type: p.type, dataBase64: p.data }; });
+  // Язык-независимый slug выбранной услуги — сервер проверяет его по согласованному
+  // списку (LV/RU/EN). Текст услуги (service) идёт в таблицу и письмо как раньше.
+  var svcSel = el.namedItem("service"), svcSlug = "";
+  if (svcSel && svcSel.options && svcSel.selectedIndex >= 0){
+    var o = svcSel.options[svcSel.selectedIndex];
+    if (o) svcSlug = o.getAttribute("data-slug") || "";
+  }
   return {
     name: get("name"), phone: get("phone"), car: get("car"), date: get("date"),
-    service: get("service"), msg: get("msg"),
+    service: get("service"), serviceSlug: svcSlug, msg: get("msg"),
     lang: lang, source: source, page: location.href, ts: new Date().toISOString(),
     website: get("website"),
     clientReqId: form._reqId,
@@ -2595,16 +2628,20 @@ function handleSubmit(form, ids, source){
     var titleKey = state === "ok" ? "sentOk"
       : state === "saved" ? "sentSavedTitle"
       : state === "rate" ? "sentRateTitle"
+      : state === "unknown" ? "sentUnknown"
       : state === "fail" ? "sentFail" : "sentTitle";
     titleEl.textContent = tr(titleKey);
     var lead;
     if (state === "ok"){
       lead = (opts.id ? tr("sentId").replace("{id}", opts.id) + " " : "") + tr("sentOkLead");
       if (opts.photos) lead += " " + tr("photoCount").replace("{n}", opts.photos);
+      if (opts.photoError) lead += " " + tr("photoFailNote");
     } else if (state === "saved"){
       lead = (opts.id ? tr("sentId").replace("{id}", opts.id) + " " : "") + tr("sentSavedLead");
     } else if (state === "rate"){
       lead = tr("sentRateLead").replace("{sec}", opts.seconds || RATE_SEC);
+    } else if (state === "unknown"){
+      lead = tr("sentUnknownLead");
     } else if (state === "fail"){
       lead = tr("sentFailLead");
     } else {
@@ -2615,7 +2652,7 @@ function handleSubmit(form, ids, source){
     // «копию письма» показываем только в черновике (нет endpoint)
     if (fallback) fallback.hidden = (state !== "prepared");
     // кнопки повтора — при ошибке, частичном успехе и лимите
-    if (failActions) failActions.hidden = !(state === "fail" || state === "saved" || state === "rate");
+    if (failActions) failActions.hidden = !(state === "fail" || state === "saved" || state === "rate" || state === "unknown");
     panel.hidden = false;
     panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
   }
@@ -2657,21 +2694,21 @@ function handleSubmit(form, ids, source){
     if (btnText) btnText.textContent = T.sending;
     postRequest(collectPayload(form, source)).then(function(res){
       restore();
-      if (res && res.ok === true && res.saved === true && res.mail !== false){
-        // Успех: строка сохранена и письмо НЕ отмечено как непосланное.
-        // Новый сервер шлёт mail:true; старый mail не присылает (undefined) — тоже успех
-        // (совместимость на время выката). Частичный статус только при явном mail:false.
-        show("ok", { id: res.id, photos: res.photos || 0 });
+      if (res && res.ok === true && res.saved === true && res.mail === true){
+        // Полный успех — ТОЛЬКО когда сервер явно подтвердил и запись строки,
+        // и приём письма MailApp (mail===true). Отсутствующее поле mail успехом не считаем.
+        show("ok", { id: res.id, photos: res.photos || 0, photoError: res.photoError === true });
         form._reqId = null;                         // следующая отправка — новая заявка
         clearPhotos(form);
         form.reset();
       } else if (res && res.ok === true && res.saved === true){
-        // Строка сохранена, письмо не ушло: номер держим, поля не трогаем,
-        // повтор (через 30 c) дошлёт письмо по той же заявке без второй строки.
+        // Строка сохранена, письмо не ушло (или сервер держит паузу 30 c): номер
+        // держим, поля не трогаем, повтор дошлёт письмо по той же заявке без второй
+        // строки. Сколько ждать — сервер сообщает в retryAfter.
         show("saved", { id: res.id, photos: res.photos || 0 });
-        armRetry(30);
-      } else if (res && res.ok === false && res.error === "rate"){
-        // Лимит по номеру: показываем, через сколько можно новую заявку.
+        armRetry(Math.max(1, res.retryAfter || 30));
+      } else if (res && res.ok === false && (res.error === "rate" || res.error === "busy")){
+        // Лимит по номеру или общий лимит нагрузки: показываем, через сколько можно.
         var sec = Math.max(1, res.retryAfter || RATE_SEC);
         show("rate", { seconds: sec });
         armRetry(sec);
@@ -2681,9 +2718,12 @@ function handleSubmit(form, ids, source){
         armRetry(0);
       }
     }, function(){
+      // Тайм-аут/обрыв связи: результат НЕ известен. Заявка могла сохраниться —
+      // показываем «статус не подтверждён», clientReqId держим (повтор не задвоит),
+      // повтор доступен не сразу (через 30 c), чтобы не слать второй раз сгоряча.
       restore();
-      show("fail");                                 // тайм-аут/обрыв: id сохраняем, повтор не задвоит
-      armRetry(0);
+      show("unknown");
+      armRetry(30);
     });
   }
 
@@ -2816,19 +2856,45 @@ function requireFields(el, T){
     var anchor = form.querySelector(".consent") || form;
     anchor.insertAdjacentElement("beforebegin", errEl);
   }
-  var missing = [];
-  [name, phone].forEach(function(x){
-    var bad = !x.value.trim();
-    x.setAttribute("aria-invalid", bad ? "true" : "false");
-    x.style.borderColor = bad ? "#E0533E" : "";
-    if (bad) missing.push(x);
+  var car = el.namedItem("car"), service = el.namedItem("service");
+  // Сообщение рядом с конкретным полем (создаём один раз, связываем через aria-describedby).
+  function mark(field, bad, msg){
+    if (!field) return;
+    field.setAttribute("aria-invalid", bad ? "true" : "false");
+    field.style.borderColor = bad ? "#E0533E" : "";
+    var wrap = field.closest ? field.closest(".field") : null;
+    var fe = wrap ? wrap.querySelector(".field-err") : null;
+    if (bad){
+      if (wrap && !fe){
+        fe = document.createElement("p");
+        fe.className = "field-err";
+        fe.id = (field.id || field.name) + "-err";
+        field.insertAdjacentElement("afterend", fe);
+        field.setAttribute("aria-describedby", fe.id);
+      }
+      if (fe){ fe.textContent = msg; fe.hidden = false; }
+    } else if (fe){ fe.hidden = true; fe.textContent = ""; }
+  }
+  // Четыре обязательных поля: имя, телефон, авто, услуга. Строки из пробелов — пустые.
+  var required = [
+    [name, (T && T.errName) || (T && T.errRequired) || ""],
+    [phone, (T && T.errPhone) || (T && T.errRequired) || ""],
+    [car, (T && T.errCar) || (T && T.errRequired) || ""],
+    [service, (T && T.errService) || (T && T.errRequired) || ""]
+  ];
+  var first = null;
+  required.forEach(function(r){
+    var f = r[0];
+    var bad = !f || !String(f.value || "").trim();
+    mark(f, bad, r[1]);
+    if (bad && !first) first = f;
   });
   var consentBad = !consent.checked;
   consent.setAttribute("aria-invalid", consentBad ? "true" : "false");
-  if (missing.length){
+  if (first){
     errEl.textContent = (T && T.errFields) || "Aizpildiet obligātos laukus.";
     errEl.hidden = false;
-    missing[0].focus();
+    first.focus();
     return false;
   }
   if (consentBad){
