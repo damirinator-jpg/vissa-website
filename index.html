@@ -2151,10 +2151,10 @@ function setLang(l){
 
 /* ============================= canvas ============================= */
 var cv = $("#cv"), ctx = cv.getContext("2d", { alpha:false });
-var imgs = new Array(FRAMES+1), loaded = 0, lastDrawn = -1;
+var framesReady = new Map(), pendingFrames = new Set(), failures = new Map();
+var assetLimit = NARROW ? 24 : 36;
+var motionStarted = false, direction = 1, lastDrawn = -1;
 var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function ready(i){ var im = imgs[i]; return !!(im && im.complete && im.naturalWidth); }
 
 function sizeCanvas(){
   var r = $("#media").getBoundingClientRect();
@@ -2163,44 +2163,37 @@ function sizeCanvas(){
   if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; lastDrawn = -1; }
 }
 
-function paint(i){
-  if (lastDrawn === i) return;
-  var im = null;
-  if (ready(i)) im = imgs[i];
-  else {
-    for (var d = 1; d < FRAMES; d++){
-      if (i-d >= 1 && ready(i-d)) { im = imgs[i-d]; break; }
-      if (i+d <= FRAMES && ready(i+d)) { im = imgs[i+d]; break; }
-    }
+function paint(target){
+  if (lastDrawn === target) return;
+  var best = target;
+  if (!framesReady.has(target)){
+    if (!framesReady.size) return;
+    var distance = Infinity;
+    framesReady.forEach(function(image, id){
+      var delta = Math.abs(id - target);
+      if (delta < distance || (delta === distance && id === lastDrawn)){
+        best = id;
+        distance = delta;
+      }
+    });
   }
-  if (!im) return;
-  lastDrawn = i;
+  if (best === lastDrawn) return;
+  var im = framesReady.get(best);
   var cw = cv.width, ch = cv.height;
   var ia = im.naturalWidth / im.naturalHeight, ca = cw / ch, dw, dh;
   if (ca > ia){ dw = cw; dh = cw / ia; } else { dh = ch; dw = ch * ia; }
   ctx.fillStyle = "#08080A";
   ctx.fillRect(0, 0, cw, ch);
   ctx.drawImage(im, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-}
-
-function loadFrame(i){
-  return new Promise(function(res){
-    if (imgs[i]) return res();
-    var im = new Image();
-    im.decoding = "async";
-    im.onload = im.onerror = function(){ loaded++; progress(); res(); };
-    imgs[i] = im;
-    im.src = frameSrc(i);
-  });
+  lastDrawn = best;
+  if (!loaderGone){
+    if (bar) bar.style.width = "100%";
+    if (ltxt) ltxt.textContent = "100%";
+    hideLoader();
+  }
 }
 
 var bar = $("#loadbar"), ltxt = $("#loadtxt"), loaderEl = $("#loader"), loaderGone = false;
-var preloadTarget = FRAMES;
-function progress(){
-  var pct = Math.min(100, Math.round(loaded / preloadTarget * 100));
-  if (bar) bar.style.width = pct + "%";
-  if (ltxt) ltxt.textContent = pct + "%";
-}
 function hideLoader(){
   if (loaderGone) return;
   loaderGone = true;
@@ -2208,35 +2201,68 @@ function hideLoader(){
   setTimeout(function(){ loaderEl.remove(); }, 700);
 }
 
-async function preload(){
-  // keyframes first so any scroll position has something to show
-  var seen = {}, keys = [];
-  var push = function(n){ if (!seen[n]){ seen[n] = 1; keys.push(n); } };
-  for (var b = 0; b < BEATS.length; b++){
-    var t0 = BEATS[b].t0, t1 = BEATS[b].t1;
-    push(frameAt(t0)); push(frameAt(t0 + (t1 - t0) * 0.5)); push(frameAt(t0 + (t1 - t0) * 0.85));
+function trimFrames(){
+  while (framesReady.size > assetLimit){
+    var farthest = null;
+    framesReady.forEach(function(image, id){
+      if (id === lastDrawn || id === curFrame) return;
+      if (farthest === null || Math.abs(id - curFrame) > Math.abs(farthest - curFrame)) farthest = id;
+    });
+    framesReady.delete(farthest);
   }
-  push(1); push(FRAMES);
-  preloadTarget = keys.length;
-  await Promise.all(keys.map(loadFrame));
-  paintNow(); hideLoader();
+}
 
-  // A phone decodes every frame it holds, so it takes every second one; paint()
-  // falls back to the nearest loaded frame, which keeps the scrub continuous.
-  var lean = window.innerWidth < 700 || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-  var stride = lean ? 2 : 1;
-  var queue = [];
-  for (var i = 1; i <= FRAMES; i += stride) if (!imgs[i]) queue.push(i);
-  preloadTarget = loaded + queue.length;
-  progress();
-  var cursor = 0;
-  async function worker(){
-    while (cursor < queue.length){ var n = queue[cursor++]; await loadFrame(n); }
+function needsFrame(id){
+  return id >= 1 && id <= FRAMES && !framesReady.has(id) && !pendingFrames.has(id)
+    && (failures.get(id) || 0) < 2;
+}
+
+function nextFrame(){
+  if (needsFrame(curFrame)) return curFrame;
+  for (var step = 1; step <= 12; step++){
+    var ahead = curFrame + step * direction;
+    if (needsFrame(ahead)) return ahead;
+    var behind = curFrame - step * direction;
+    if (step <= 4 && needsFrame(behind)) return behind;
   }
-  var workers = [];
-  for (var w = 0; w < 6; w++) workers.push(worker());
-  await Promise.all(workers);
-  lastDrawn = -1; paintNow();
+  return 0;
+}
+
+async function fetchFrame(id){
+  pendingFrames.add(id);
+  try {
+    var image = new Image();
+    image.decoding = "async";
+    await new Promise(function(resolve, reject){
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = frameSrc(id);
+    });
+    if (image.decode) await image.decode();
+    framesReady.set(id, image);
+    failures.delete(id);
+    trimFrames();
+  } catch (error){
+    failures.set(id, (failures.get(id) || 0) + 1);
+  } finally {
+    pendingFrames.delete(id);
+    requestLoop();
+    pumpFrames();
+  }
+}
+
+function pumpFrames(){
+  if (!motionStarted || document.hidden) return;
+  while (pendingFrames.size < 4){
+    var id = nextFrame();
+    if (!id) break;
+    fetchFrame(id);
+  }
+}
+
+function preload(){
+  motionStarted = true;
+  pumpFrames();
 }
 
 /* ============================= scroll ============================= */
@@ -2270,57 +2296,29 @@ function stageMetrics(){
 function clamp01(x){ return x < 0 ? 0 : (x > 1 ? 1 : x); }
 function clampPx(x, hi){ return x < 0 ? 0 : (x > hi ? hi : x); }
 
-/* Прогрев: декодируем кадры по ходу движения, чтобы drawImage не упирался
-   в синхронное декодирование уже выгруженной браузером картинки. */
-var lastWarm = -999;
-function warmAhead(i, forward){
-  if (Math.abs(i - lastWarm) < 4) return;
-  lastWarm = i;
-  var step = forward ? 1 : -1;
-  for (var k = 1; k <= 14; k++){
-    var n = i + step * k;
-    if (n < 1 || n > FRAMES) break;
-    var im = imgs[n];
-    if (im && im.decode) { try { im.decode().catch(function(){}); } catch(e){} }
-  }
-}
-
 function paintNow(){ sizeCanvas(); paint(curFrame); }
 
-var yTarget = 0, yCur = 0, yPrev = 0, loopId = 0;
-
-/* Доля, на которую положение ролика yCur догоняет цель yTarget за один кадр.
-   Меньше — мягче разгон и, главное, плавнее «докат» и остановка, когда
-   пользователь перестаёт листать (каждый следующий шаг меньше предыдущего,
-   поэтому движение само затухает). 0.09 — ещё мягче: докат длиннее и остановка почти незаметная. */
-var SMOOTH_FACTOR = 0.09;
-
-/* Прокрутка догоняется плавно, а не прыгает: один щелчок колеса проигрывается
-   за несколько кадров анимации, а не скачком. */
-function frameLoop(){
-  loopId = 0;
-  var d = yTarget - yCur;
-  if (Math.abs(d) < 0.25){ yCur = yTarget; applyProgress(yCur, false); return; }
-  yCur += d * SMOOTH_FACTOR;
-  applyProgress(yCur, false);
-  loopId = requestAnimationFrame(frameLoop);
-}
-
-/* Всегда перевзводим кадр заново. Если просто проверять loopId, то после
-   ухода вкладки в фон остаётся id от колбэка, который браузер так и не
-   вызвал, — и перемотка больше никогда не запускается. */
+// The browser already scrolls wheel and touch input. Sample its actual position once per frame.
+var loopId = 0;
 function requestLoop(){
-  if (loopId) cancelAnimationFrame(loopId);
-  loopId = requestAnimationFrame(frameLoop);
+  if (loopId || reduced || document.hidden) return;
+  loopId = requestAnimationFrame(function(){
+    loopId = 0;
+    renderScroll(false);
+  });
 }
 
 function onScroll(force){
   hdr.classList.toggle("solid", window.pageYOffset > 40);
   if (reduced) return;
+  if (!force){ requestLoop(); return; }
+  renderScroll(true);
+}
+
+function renderScroll(force){
   var m = stageMetrics();
-  yTarget = clampPx(window.pageYOffset - m.top + m.stickTop, m.span);
-  if (force){ yCur = yTarget; applyProgress(yCur, true); return; }
-  requestLoop();
+  var yTarget = clampPx(window.pageYOffset - m.top + m.stickTop, m.span);
+  applyProgress(yTarget, force);
 }
 
 function applyProgress(y, force){
@@ -2332,10 +2330,11 @@ function applyProgress(y, force){
   // Линейно через весь блок: сколько прокрутили, столько и проехало.
   var u = clamp01(local / b.px);
   var t = b.t0 + (b.t1 - b.t0) * u;
-  curFrame = frameAt(t);
+  var target = frameAt(t);
+  if (target !== curFrame) direction = target > curFrame ? 1 : -1;
+  curFrame = target;
   paint(curFrame);
-  warmAhead(curFrame, y >= yPrev);
-  yPrev = y;
+  pumpFrames();
 
   for (var k = 0; k < beatEls.length; k++){
     var el = beatEls[k], o = 0, yOff = 0;
@@ -2375,14 +2374,7 @@ function applyProgress(y, force){
   hint.style.opacity = y > 24 ? 0 : 1;
 }
 
-/* Событий прокрутки приходит больше, чем кадров, поэтому их надо схлопывать.
-   Флагом это делать нельзя: если кадр не придёт (вкладка ушла в фон), флаг
-   останется взведённым навсегда и прокрутка перестанет обновляться. */
-var tickRaf = 0;
-function tick(){
-  if (tickRaf) cancelAnimationFrame(tickRaf);
-  tickRaf = requestAnimationFrame(function(){ tickRaf = 0; onScroll(false); });
-}
+function tick(){ onScroll(false); }
 
 /* ============================= interactions ============================= */
 $("#lang").addEventListener("click", function(e){
@@ -3397,6 +3389,8 @@ if (!reduced){
   window.addEventListener("scroll", tick, { passive:true });
   // Возврат на вкладку: пересобираем состояние, кадры в фоне не рисовались.
   document.addEventListener("visibilitychange", function(){
+    if (loopId) cancelAnimationFrame(loopId);
+    loopId = 0;
     if (document.visibilityState === "visible") onScroll(true);
   });
   window.addEventListener("resize", function(){ layout(); lastDrawn = -1; paint(curFrame); });
