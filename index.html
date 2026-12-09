@@ -1485,8 +1485,25 @@ function tr(key){ return String(I18N[lang][key] == null ? "" : I18N[lang][key]).
 var NARROW = (typeof window !== "undefined") && window.innerWidth < 760;
 var FRAMEDIR = NARROW ? "frames-m" : "frames";
 
+/* Те же кадры в AVIF весят вдвое меньше (телефон 46 КБ → 24 КБ, десктоп 62 → 40)
+   при том же разрешении и декодируются не медленнее webp. Лежат рядом, в
+   frames-av и frames-m-av. Поддержку проверяем картинкой-пробником: пока ответ
+   не пришёл, кадры берутся из webp-набора, дальше — из avif. Наборы покадрово
+   взаимозаменяемы, поэтому переключение посреди загрузки безопасно, а браузеры
+   без AVIF (iOS младше 16) просто остаются на webp. */
+var FRAMEEXT = "webp", avifFails = 0;
+(function detectAVIF(){
+  if (typeof Image === "undefined") return;
+  var probe = new Image();
+  probe.onload = function(){ if (probe.width === 2) FRAMEEXT = "avif"; };
+  probe.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAD5bWV0YQAAAAAAAAAvaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAFBpY3R1cmVIYW5kbGVyAAAAAA5waXRtAAAAAAABAAAAHmlsb2MAAAAARAAAAQABAAAAAQAAASEAAAAbAAAAKGlpbmYAAAAAAAEAAAAaaW5mZQIAAAAAAQAAYXYwMUNvbG9yAAAAAGppcHJwAAAAS2lwY28AAAAUaXNwZQAAAAAAAAACAAAAAgAAABBwaXhpAAAAAAMICAgAAAAMYXYxQ4EADAAAAAATY29scm5jbHgAAgACAAIAAAAAF2lwbWEAAAAAAAAAAQABBAECgwQAAAAjbWRhdAoJAgAABUAxq+QBMg4QANwA88eeEAAQAbl2TQ==";
+})();
+
 function framePad(i){ return String(i).padStart(4,"0"); }
-function frameSrc(i){ return FRAMEDIR + "/f" + framePad(i) + ".webp"; }
+function frameSrc(i, ext){
+  var e = ext || FRAMEEXT;
+  return (e === "avif" ? FRAMEDIR + "-av" : FRAMEDIR) + "/f" + framePad(i) + "." + e;
+}
 /* Для картинок в вёрстке (превью услуги, панель записи) всегда широкий кадр:
    они стоят в блоке 16:9, вертикальная обрезка там смотрелась бы обрубком. */
 function frameSrcWide(i){ return "frames/f" + framePad(i) + ".webp"; }
@@ -2240,18 +2257,31 @@ function nextFrame(){
   return 0;
 }
 
-async function fetchFrame(id){
-  pendingFrames.add(id);
-  var t0 = performance.now();
-  try {
+function loadFrameImage(src){
+  return new Promise(function(resolve, reject){
     var image = new Image();
     image.decoding = "async";
     image.fetchPriority = "high";          // кадр под курсором важнее фонового прогрева
-    await new Promise(function(resolve, reject){
-      image.onload = resolve;
-      image.onerror = reject;
-      image.src = frameSrc(id);
-    });
+    image.onload = function(){ resolve(image); };
+    image.onerror = reject;
+    image.src = src;
+  });
+}
+
+async function fetchFrame(id){
+  pendingFrames.add(id);
+  var t0 = performance.now(), ext = FRAMEEXT;
+  try {
+    var image;
+    try {
+      image = await loadFrameImage(frameSrc(id, ext));
+    } catch (avifError){
+      // AVIF-набора может не оказаться (старая выгрузка, сбой заливки) — тогда
+      // возвращаемся на webp: он лежит рядом и работает везде.
+      if (ext !== "avif") throw avifError;
+      if (++avifFails >= 3) FRAMEEXT = "webp";
+      image = await loadFrameImage(frameSrc(id, "webp"));
+    }
     if (image.decode) await image.decode();
     framesReady.set(id, image);
     failures.delete(id);

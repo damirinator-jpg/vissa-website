@@ -166,6 +166,10 @@ PY
 
 cp -R frames dist/frames
 [ -d frames-m ] && cp -R frames-m dist/frames-m   # вертикальный набор для телефонов
+# Те же кадры в AVIF — вдвое легче, их берут браузеры с поддержкой AVIF.
+# Webp-наборы выше остаются запасным вариантом (iOS младше 16).
+[ -d frames-av ]   && cp -R frames-av   dist/frames-av
+[ -d frames-m-av ] && cp -R frames-m-av dist/frames-m-av
 cp -R assets dist/assets
 touch dist/.nojekyll
 
