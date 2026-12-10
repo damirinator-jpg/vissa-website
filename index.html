@@ -696,7 +696,11 @@ body.sheet-open{overflow:hidden}
 @media (prefers-reduced-transparency:reduce){ .mobabar{backdrop-filter:none;background:rgba(8,8,10,.99)} }
 /* ===================== hero (первый экран) ===================== */
 .hero{position:relative;overflow:hidden;min-height:calc(100svh - var(--hdr));display:flex;align-items:center;background:var(--ink)}
-.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;z-index:0}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;z-index:0;transform-origin:62% 55%;will-change:transform}
+/* Лёгкий «наезд» камеры: только пока ролик играет; старт даёт класс .hero-zoom */
+@keyframes heroZoom{from{transform:scale(1.05)}to{transform:scale(1)}}
+#heroVid.hero-zoom{animation:heroZoom 4.6s ease-out both}
+@media (prefers-reduced-motion: reduce){#heroVid.hero-zoom{animation:none;transform:none}}
 .hero-scrim{position:absolute;inset:0;z-index:1;background:
   linear-gradient(90deg, rgba(8,8,10,.92) 0%, rgba(8,8,10,.74) 34%, rgba(8,8,10,.28) 60%, rgba(8,8,10,0) 82%),
   linear-gradient(0deg, rgba(8,8,10,.8) 0%, rgba(8,8,10,0) 42%)}
@@ -779,7 +783,7 @@ body.sheet-open{overflow:hidden}
 
 <main id="top">
   <section class="hero" id="hero">
-    <img class="hero-bg" src="assets/hero/hero-car.webp" alt="" fetchpriority="high" decoding="async">
+    <video class="hero-bg" id="heroVid" poster="assets/hero/hero-poster.webp" muted playsinline preload="none" aria-hidden="true"></video>
     <div class="hero-scrim"></div>
     <div class="wrap hero-wrap">
       <div class="hero-copy">
@@ -3788,5 +3792,24 @@ if (mobabar){
 
 // Старый проигрыватель кадров, предзагрузка последовательности и обработчики
 // прокрутки сцены больше не подключаются — главную ведёт блок выбора услуги.
+
+/* Короткий ролик первого экрана: играет ОДИН раз, без звука и без привязки к
+   скроллу. До загрузки и при «уменьшении движения»/запрете автоплея виден
+   постер; после проигрывания остаётся последний кадр. Первый экран и кнопки
+   работают, даже если ролик не загрузится. Не canvas и не пакет кадров. */
+(function(){
+  var v = document.getElementById("heroVid");
+  if (!v) return;
+  var small = window.matchMedia("(max-width:759px)").matches;
+  if (small) v.poster = "assets/hero/hero-poster-m.webp";   // мобильный постер (портрет)
+  if (reduced) return;                                       // уменьшение движения — только постер
+  v.muted = true;
+  v.src = small ? "assets/hero/hero-m.mp4" : "assets/hero/hero.mp4";
+  v.load();
+  v.addEventListener("playing", function(){ v.classList.add("hero-zoom"); }, { once:true });
+  var p = v.play();
+  if (p && p.catch) p.catch(function(){ /* автоплей запрещён — остаётся постер */ });
+})();
+
 hideLoader();
 </script>

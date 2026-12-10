@@ -39,7 +39,7 @@ DESC_LV="Uzticams autoserviss Rīgā, Čiekurkalnā. Tehniskā apkope, dzinēja,
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="manifest" href="assets/site.webmanifest">
-<link rel="preload" as="image" href="assets/hero/hero-car.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hero/hero-poster.webp" fetchpriority="high">
 HEAD
 
   # Те же базовые стили, что Claude Artifacts подставляет сам. Страница на них
