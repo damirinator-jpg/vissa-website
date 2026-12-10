@@ -694,67 +694,6 @@ body.sheet-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){ .mobabar{transition:none} }
 @media (prefers-reduced-transparency:reduce){ .mobabar{backdrop-filter:none;background:rgba(8,8,10,.99)} }
-/* ===================== hero (первый экран) ===================== */
-.hero{position:relative;overflow:hidden;min-height:calc(100svh - var(--hdr));display:flex;align-items:center;background:var(--ink)}
-.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;z-index:0;transform-origin:62% 55%;will-change:transform}
-/* Лёгкий «наезд» камеры: только пока ролик играет; старт даёт класс .hero-zoom */
-@keyframes heroZoom{from{transform:scale(1.05)}to{transform:scale(1)}}
-#heroVid.hero-zoom{animation:heroZoom 4.6s ease-out both}
-@media (prefers-reduced-motion: reduce){#heroVid.hero-zoom{animation:none;transform:none}}
-.hero-scrim{position:absolute;inset:0;z-index:1;background:
-  linear-gradient(90deg, rgba(8,8,10,.92) 0%, rgba(8,8,10,.74) 34%, rgba(8,8,10,.28) 60%, rgba(8,8,10,0) 82%),
-  linear-gradient(0deg, rgba(8,8,10,.8) 0%, rgba(8,8,10,0) 42%)}
-.hero-wrap{position:relative;z-index:2;width:100%}
-.hero-copy{max-width:600px;padding-block:clamp(2rem,6vh,5rem)}
-.hero-eyebrow{font-family:var(--display);font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:.7rem;margin:0 0 1.1rem}
-.hero-eyebrow::after{content:"";width:46px;height:1px;background:var(--amber);opacity:.5}
-.hero-title{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,7vw,5.4rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 1.1rem}
-.hero-lead{font-size:clamp(.98rem,1.3vw,1.14rem);color:#D9D4CB;max-width:44ch;line-height:1.62;margin:0 0 1.7rem}
-.hero-cta{display:flex;flex-wrap:wrap;gap:.7rem}
-
-/* ===================== выбор услуги ===================== */
-.picker{background:var(--ink);padding-block:clamp(2.6rem,6vw,4.8rem);border-top:1px solid var(--line)}
-.picker-title{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.03em;margin:0 0 clamp(1.4rem,3vw,2.4rem);max-width:18ch}
-.picker-grid{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:clamp(1.4rem,3vw,3rem);align-items:start}
-.picker-mobile{display:none}
-.picker-list{display:flex;flex-direction:column;gap:.15rem}
-.picker-opt{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;color:var(--muted);font-family:var(--body);font-size:1.02rem;line-height:1.3;padding:.72rem .9rem;cursor:pointer;border-radius:0 8px 8px 0;transition:color .18s,background .18s,border-color .18s}
-.picker-opt:hover{color:var(--fg);background:rgba(255,243,226,.05)}
-.picker-opt[aria-selected="true"]{color:var(--amber);border-left-color:var(--amber);background:var(--amber-soft);font-weight:600}
-.picker-opt:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
-.picker-card{min-width:0}
-.picker-figure{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--ink-3);box-shadow:0 1px 0 rgba(255,243,226,.06) inset, 0 20px 50px -30px rgba(0,0,0,.9)}
-.picker-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .3s ease, transform .3s ease}
-.picker-img.is-enter{opacity:0;transform:scale(1.03)}
-.picker-body{padding-top:1.3rem}
-.picker-eyebrow{font-family:var(--display);font-size:.76rem;letter-spacing:.17em;text-transform:uppercase;color:var(--amber);margin:0 0 .5rem}
-.picker-name{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,3vw,2.3rem);letter-spacing:-.025em;margin:0 0 .7rem}
-.picker-desc{color:#D4CEC4;font-size:clamp(.96rem,1.2vw,1.08rem);line-height:1.62;max-width:52ch;margin:0 0 1.3rem}
-.picker-act{display:flex}
-.picker-mlabel{display:block;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 .5rem}
-.picker-select{width:100%;font-family:var(--body);font-size:1.05rem;color:var(--fg);background:var(--ink-2);border:1px solid var(--line-2);border-radius:12px;padding:.85rem 1rem;appearance:none;-webkit-appearance:none;
-  background-image:linear-gradient(45deg,transparent 50%,var(--amber) 50%),linear-gradient(135deg,var(--amber) 50%,transparent 50%);
-  background-position:calc(100% - 20px) 55%, calc(100% - 14px) 55%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
-.picker-select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-color:var(--amber)}
-
-@media (max-width:759px){
-  .hero{display:block;position:relative;min-height:auto;padding-top:var(--hdr)}
-  .hero-bg{position:relative;inset:auto;width:100%;height:54svh;object-position:58% 46%}
-  .hero-scrim{height:54svh;bottom:auto;background:linear-gradient(0deg, rgba(8,8,10,1) 2%, rgba(8,8,10,.14) 42%, rgba(8,8,10,.1) 100%)}
-  .hero-wrap{position:relative}
-  .hero-copy{max-width:none;padding-top:1.3rem;padding-bottom:1.9rem}
-  .hero-eyebrow{margin-bottom:.8rem}
-  .hero-title{font-size:clamp(2.1rem,10vw,3.2rem)}
-  .hero-lead{max-width:none;margin-bottom:1.4rem}
-  .hero-cta{gap:.6rem}
-  .hero-cta .mb{width:100%}
-  .picker-grid{grid-template-columns:1fr;gap:1rem}
-  .picker-mobile{display:block}
-  .picker-list{display:none}
-  .picker-act .mb{width:100%}
-}
-.rm .picker-img{transition:none}
-.rm .hero-bg{position:absolute}
 </style>
 
 <div class="loader" id="loader">
@@ -782,40 +721,15 @@ body.sheet-open{overflow:hidden}
 <nav class="mobile-nav" id="mobileNav"></nav>
 
 <main id="top">
-  <section class="hero" id="hero">
-    <video class="hero-bg" id="heroVid" poster="assets/hero/hero-poster.webp" muted playsinline preload="none" aria-hidden="true"></video>
-    <div class="hero-scrim"></div>
-    <div class="wrap hero-wrap">
-      <div class="hero-copy">
-        <p class="hero-eyebrow" data-i18n="heroEyebrow"></p>
-        <h1 class="hero-title" data-i18n="heroTitle"></h1>
-        <p class="hero-lead" data-i18n="heroLead"></p>
-        <div class="hero-cta" id="heroCta"></div>
+  <section class="stage" id="stage">
+    <div class="sticky" id="sticky">
+      <div class="media" id="media">
+        <canvas id="cv" aria-hidden="true"></canvas>
+        <div class="scrim"></div>
       </div>
-    </div>
-  </section>
-
-  <section class="picker" id="services" aria-labelledby="pickerTitle">
-    <div class="wrap">
-      <h2 class="picker-title" id="pickerTitle" data-i18n="pickerTitle"></h2>
-      <div class="picker-grid">
-        <div class="picker-mobile">
-          <label class="picker-mlabel" for="svcSelect" data-i18n="pickerChoose"></label>
-          <select class="picker-select" id="svcSelect"></select>
-        </div>
-        <div class="picker-list" id="svcList" role="tablist" aria-orientation="vertical"></div>
-        <div class="picker-card">
-          <div class="picker-figure">
-            <img class="picker-img" id="svcImg" alt="" decoding="async">
-          </div>
-          <div class="picker-body" id="svcPanel" role="tabpanel" tabindex="0">
-            <p class="picker-eyebrow" id="svcEyebrow"></p>
-            <h3 class="picker-name" id="svcName"></h3>
-            <p class="picker-desc" id="svcDesc"></p>
-            <div class="picker-act" id="svcAct"></div>
-          </div>
-        </div>
-      </div>
+      <div class="beats" id="beats"></div>
+      <div class="scroll-hint" id="hint"><i></i><span data-i18n="scrollHint"></span></div>
+      <div class="rail" id="rail"></div>
     </div>
   </section>
 
@@ -1148,9 +1062,7 @@ lv:{
   scrollHint:"Ritiniet",
   heroEyebrow:"Gaujas iela 9c · Rīga · Čiekurkalns",
   heroTitle:"Uzticams autoserviss",
-  heroLead:"Vairāk nekā 20 gadus remontējam automašīnas Rīgā. Izvēlieties pakalpojumu — parādīsim, ar ko strādāsim, un pierakstīsim ērtā laikā.",
-  pickerTitle:"Kas nepieciešams jūsu automašīnai?",
-  pickerChoose:"Izvēlieties pakalpojumu",
+  heroLead:"Vairāk nekā 20 gadus remontējam automašīnas Rīgā. Ritiniet uz leju un apskatiet, ar ko mēs strādājam — no eļļas maiņas līdz virsbūves atjaunošanai.",
   ctaBook:"Pieteikt servisu",
   ctaAll:"Visi pakalpojumi",
   ctaCall:"Zvanīt",
@@ -1263,9 +1175,7 @@ ru:{
   scrollHint:"Листайте",
   heroEyebrow:"Gaujas iela 9c · Рига · Чиекуркалнс",
   heroTitle:"Надёжный автосервис",
-  heroLead:"Больше 20 лет ремонтируем автомобили в Риге. Выберите услугу — покажем, с чем будем работать, и запишем в удобное время.",
-  pickerTitle:"Что нужно вашему автомобилю?",
-  pickerChoose:"Выберите услугу",
+  heroLead:"Больше 20 лет ремонтируем автомобили в Риге. Листайте вниз — покажем, с чем мы работаем: от замены масла до восстановления кузова.",
   ctaBook:"Записаться",
   ctaAll:"Все услуги",
   ctaCall:"Позвонить",
@@ -1378,9 +1288,7 @@ en:{
   scrollHint:"Scroll",
   heroEyebrow:"Gaujas iela 9c · Riga · Čiekurkalns",
   heroTitle:"A car service you can trust",
-  heroLead:"We have repaired cars in Riga for over 20 years. Pick a service — we'll show what we work on and book you in at a convenient time.",
-  pickerTitle:"What does your car need?",
-  pickerChoose:"Choose a service",
+  heroLead:"We have been repairing cars in Riga for over 20 years. Scroll down to see what we work on — from an oil change to full body restoration.",
   ctaBook:"Book a slot",
   ctaAll:"All services",
   ctaCall:"Call us",
@@ -2118,126 +2026,6 @@ function renderBeats(){
   railEl.innerHTML = rail;
 }
 
-/* ===================== выбор услуги на главной =====================
-   9 основных услуг (первые 9 из каталога) с отдельными картинками в
-   assets/services/<slug>.webp. Состояние — один индекс pickIdx, его делят
-   десктопный список и мобильный select. Текст и значение формы берём из
-   I18N по индексу (устойчивый id), а не из видимой подписи. */
-var SVC_SLUGS = SERVICE_CATALOG.slice(0, 9).map(function(s){ return s.slug; });
-var SVC_IMG_BASE = "assets/services/";
-var SVC_FALLBACK = "assets/hero/hero-car.webp";
-var pickIdx = 0, svcToken = 0, svcShown = -1;
-
-function svcImgURL(idx){ return SVC_IMG_BASE + SVC_SLUGS[idx] + ".webp"; }
-
-function renderPicker(){
-  var T = I18N[lang], i;
-  // кнопки первого экрана: запись (заметная) и звонок (вторичная)
-  var heroCta = $("#heroCta");
-  if (heroCta){
-    mbOff(heroCta);
-    heroCta.innerHTML =
-      mbHTML(T.ctaBook, "gold-fill", 'data-act="book"') +
-      mbHTML(T.ctaCall + " +371 20 444 844", "steel", 'href="tel:+37120444844"');
-    wireMB(heroCta);
-  }
-  // десктопный список (role=tab) и мобильный select — из одних данных
-  var listEl = $("#svcList"), selEl = $("#svcSelect"), list = "", opts = "";
-  for (i = 0; i < SVC_SLUGS.length; i++){
-    var nm = esc(T.services[i].h);
-    list += '<button type="button" role="tab" class="picker-opt" id="svcTab' + i + '" data-i="' + i +
-            '" aria-controls="svcPanel" aria-selected="false" tabindex="-1">' + nm + '</button>';
-    opts += '<option value="' + i + '">' + nm + '</option>';
-  }
-  if (listEl) listEl.innerHTML = list;
-  if (selEl) selEl.innerHTML = opts;
-  if (pickIdx < 0 || pickIdx >= SVC_SLUGS.length) pickIdx = 0;
-  svcShown = -1;                         // заставить картинку перерисоваться на новом языке
-  selectService(pickIdx, false, false);  // без анимации, без увода фокуса
-}
-
-/* Текст карточки (надпись, название, описание, кнопка записи) обновляем СРАЗУ
-   в обработчике выбора — чтобы подписи и data-i кнопки «Записаться» сразу
-   соответствовали выбранной услуге, ещё до загрузки картинки. */
-function applyCardText(idx){
-  var T = I18N[lang], s = T.services[idx];
-  $("#svcEyebrow").textContent = T.svcWord + " " + String(idx + 1).padStart(2, "0");
-  $("#svcName").textContent = s.h;
-  $("#svcDesc").textContent = s.l;
-  var act = $("#svcAct");
-  if (act){ mbOff(act); act.innerHTML = mbHTML(T.ctaBook, "gold-fill", 'data-act="svc" data-i="' + idx + '"'); wireMB(act); }
-  var img = $("#svcImg"); if (img) img.alt = s.h;
-}
-
-/* Картинку грузим ОТДЕЛЬНО. Пока новая не готова — показываем нейтральную
-   заглушку (общий кадр авто), а не фото предыдущей услуги под новым названием.
-   Токен гасит гонку: запоздавшая картинка не подменит последнюю выбранную.
-   При ошибке остаётся заглушка, а запись работает — текст и кнопка уже верные. */
-function setCardImage(idx, animate){
-  var img = $("#svcImg"); if (!img) return;
-  var token = ++svcToken, url = svcImgURL(idx);
-  var show = function(src){
-    if (token !== svcToken) return;      // не последний выбор — игнорируем
-    if (animate && !reduced && svcShown !== idx){
-      img.classList.add("is-enter");
-      img.src = src;
-      requestAnimationFrame(function(){ requestAnimationFrame(function(){ img.classList.remove("is-enter"); }); });
-    } else {
-      img.classList.remove("is-enter");
-      img.src = src;
-    }
-    svcShown = idx;
-  };
-  var probe = new Image();
-  probe.onload = function(){ show(url); };
-  probe.onerror = function(){ show(SVC_FALLBACK); };   // недоступна — нейтральная заглушка
-  probe.src = url;
-  if (probe.complete && probe.naturalWidth){ show(url); return; }  // уже в кеше — без мигания
-  // пока грузится — нейтральная заглушка вместо прошлого фото
-  img.classList.remove("is-enter");
-  img.src = SVC_FALLBACK;
-  svcShown = -1;
-}
-
-function selectService(idx, animate, focusTab){
-  if (idx < 0) idx = 0; if (idx >= SVC_SLUGS.length) idx = SVC_SLUGS.length - 1;
-  pickIdx = idx;
-  // мгновенная обратная связь на управляющих элементах
-  var tabs = document.querySelectorAll("#svcList .picker-opt");
-  for (var i = 0; i < tabs.length; i++){
-    var on = (parseInt(tabs[i].dataset.i, 10) === idx);
-    tabs[i].setAttribute("aria-selected", String(on));
-    tabs[i].tabIndex = on ? 0 : -1;
-    if (on && focusTab) tabs[i].focus();
-  }
-  var sel = $("#svcSelect"); if (sel && +sel.value !== idx) sel.value = String(idx);
-  applyCardText(idx);          // СРАЗУ: название, описание, data-i кнопки «Записаться»
-  setCardImage(idx, animate);  // картинку грузим отдельно, с заглушкой и токеном
-}
-
-function wirePicker(){
-  var listEl = $("#svcList"), selEl = $("#svcSelect");
-  if (listEl && !listEl.__wired){
-    listEl.__wired = true;
-    listEl.addEventListener("click", function(e){
-      var b = e.target.closest ? e.target.closest(".picker-opt") : null;
-      if (b) selectService(parseInt(b.dataset.i, 10), true, false);
-    });
-    listEl.addEventListener("keydown", function(e){
-      var n = SVC_SLUGS.length, next = -1;
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (pickIdx + 1) % n;
-      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (pickIdx - 1 + n) % n;
-      else if (e.key === "Home") next = 0;
-      else if (e.key === "End") next = n - 1;
-      if (next >= 0){ e.preventDefault(); selectService(next, true, true); }
-    });
-  }
-  if (selEl && !selEl.__wired){
-    selEl.__wired = true;
-    selEl.addEventListener("change", function(){ selectService(parseInt(this.value, 10), true, false); });
-  }
-}
-
 function renderChrome(){
   var T = I18N[lang], nav = "", i;
   for (i=0;i<T.nav.length;i++) nav += '<a href="'+T.nav[i][0]+'">'+esc(T.nav[i][1])+"</a>";
@@ -2338,14 +2126,14 @@ function setLang(l){
   if (!I18N[l]) return;
   lang = l;
   try { localStorage.setItem("vissa.lang", l); } catch(e){}
-  renderChrome(); renderPicker(); refreshSlots();
+  renderChrome(); renderBeats(); cacheBeats(); onScroll(true); refreshSlots();
   syncPrivacyLinks();
   if (typeof renderVenueShots === "function") renderVenueShots();
   if (sheet && sheet.open) closeSheet();
 }
 
 /* ============================= canvas ============================= */
-var cv = $("#cv"), ctx = cv ? cv.getContext("2d", { alpha:false }) : null;  // сцены больше нет — холст может отсутствовать
+var cv = $("#cv"), ctx = cv.getContext("2d", { alpha:false });
 var framesReady = new Map(), pendingFrames = new Set(), failures = new Map();
 /* Сколько ДЕКОДИРОВАННЫХ кадров держим в памяти одновременно (живое окно вокруг
    текущей позиции). Выше — плавнее быстрый скролл, но больше памяти; на телефоне меньше. */
@@ -3318,12 +3106,12 @@ function openSheet(svcIdx){
     $("#sheetSvcField").hidden = false;
     $("#s-service").value = "";
   } else {
-    var s = T.services[svcIdx];
+    var s = T.services[svcIdx], b = BEATS[svcIdx + 1];
     $("#sheetEyebrow").textContent = T.svcWord + " " + String(svcIdx + 1).padStart(2, "0");
     $("#sheetTitle").textContent = s.h;
     $("#sheetLead").textContent = s.l;
     var img = $("#sheetImg");
-    img.src = (svcIdx >= 0 && svcIdx < SVC_SLUGS.length) ? svcImgURL(svcIdx) : SVC_FALLBACK;
+    img.src = frameSrcWide(frameAt(b.t0 + (b.t1 - b.t0) * 0.78));
     img.alt = s.h;
     img.hidden = false;
     $("#sheetIncl").innerHTML = T.details[svcIdx].map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("");
@@ -3740,10 +3528,12 @@ function layout(){
   onScroll(true);
 }
 
+buildBeats();          // renderBeats читает BEATS, поэтому считаем их первыми
 renderChrome();
-renderPicker();        // первый экран + блок выбора услуги (старая покадровая сцена убрана)
-wirePicker();
+renderBeats();
+cacheBeats();
 wireMB(document);
+layout();
 watchSlot("#whyCtaSlot");
 watchSlot("#formSubmitSlot");
 watchSlot("#rating");
@@ -3790,26 +3580,26 @@ if (mobabar){
   toggleBar();
 }
 
-// Старый проигрыватель кадров, предзагрузка последовательности и обработчики
-// прокрутки сцены больше не подключаются — главную ведёт блок выбора услуги.
-
-/* Короткий ролик первого экрана: играет ОДИН раз, без звука и без привязки к
-   скроллу. До загрузки и при «уменьшении движения»/запрете автоплея виден
-   постер; после проигрывания остаётся последний кадр. Первый экран и кнопки
-   работают, даже если ролик не загрузится. Не canvas и не пакет кадров. */
-(function(){
-  var v = document.getElementById("heroVid");
-  if (!v) return;
-  var small = window.matchMedia("(max-width:759px)").matches;
-  if (small) v.poster = "assets/hero/hero-poster-m.webp";   // мобильный постер (портрет)
-  if (reduced) return;                                       // уменьшение движения — только постер
-  v.muted = true;
-  v.src = small ? "assets/hero/hero-m.mp4" : "assets/hero/hero.mp4";
-  v.load();
-  v.addEventListener("playing", function(){ v.classList.add("hero-zoom"); }, { once:true });
-  var p = v.play();
-  if (p && p.catch) p.catch(function(){ /* автоплей запрещён — остаётся постер */ });
-})();
-
-hideLoader();
+if (!reduced){
+  window.addEventListener("scroll", tick, { passive:true });
+  // Возврат на вкладку: пересобираем состояние, кадры в фоне не рисовались.
+  document.addEventListener("visibilitychange", function(){
+    if (loopId) cancelAnimationFrame(loopId);
+    loopId = 0;
+    if (document.visibilityState === "visible"){ onScroll(true); pumpFrames(); pumpWarm(); }
+  });
+  window.addEventListener("resize", function(){ layout(); lastDrawn = -1; paint(curFrame); });
+  // На телефоне свёртка адресной строки меняет высоту вьюпорта, но не всегда
+  // шлёт "resize". Ловим это через visualViewport и пересчитываем метрики —
+  // без этого после пряток панели браузера проматка кадров уезжала бы.
+  if (window.visualViewport){
+    window.visualViewport.addEventListener("resize", function(){ invalidateStage(); onScroll(true); });
+  }
+  if (window.ResizeObserver) new ResizeObserver(function(){ sizeCanvas(); paint(curFrame); }).observe($("#media"));
+  preload();
+  // Страховка: не держим экран загрузки вечно, если сеть зависла на кадре.
+  setTimeout(function(){ try { paintNow(); } catch(e){} hideLoader(); }, 10000);
+} else {
+  hideLoader();
+}
 </script>

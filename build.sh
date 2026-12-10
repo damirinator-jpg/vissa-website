@@ -39,7 +39,8 @@ DESC_LV="Uzticams autoserviss Rīgā, Čiekurkalnā. Tehniskā apkope, dzinēja,
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="manifest" href="assets/site.webmanifest">
-<link rel="preload" as="image" href="assets/hero/hero-poster.webp" fetchpriority="high">
+<link rel="preload" as="image" href="frames/f0001.webp" media="(min-width:760px)" fetchpriority="high">
+<link rel="preload" as="image" href="frames-m/f0001.webp" media="(max-width:759px)" fetchpriority="high">
 HEAD
 
   # Те же базовые стили, что Claude Artifacts подставляет сам. Страница на них
@@ -163,9 +164,12 @@ if os.environ.get("MINIFY", "1") != "0":
 page.write_text(html, encoding="utf-8")
 PY
 
-# Покадровая сцена на главной убрана (её заменил блок выбора услуги с
-# отдельными картинками в assets/services/), поэтому наборы кадров frames*/
-# больше не копируются в сборку — они остаются в репозитории для отката.
+cp -R frames dist/frames
+[ -d frames-m ] && cp -R frames-m dist/frames-m   # вертикальный набор для телефонов
+# Те же кадры в AVIF — вдвое легче, их берут браузеры с поддержкой AVIF.
+# Webp-наборы выше остаются запасным вариантом (iOS младше 16).
+[ -d frames-av ]   && cp -R frames-av   dist/frames-av
+[ -d frames-m-av ] && cp -R frames-m-av dist/frames-m-av
 cp -R assets dist/assets
 touch dist/.nojekyll
 
