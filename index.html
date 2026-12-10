@@ -2148,32 +2148,51 @@ function renderPicker(){
   if (listEl) listEl.innerHTML = list;
   if (selEl) selEl.innerHTML = opts;
   if (pickIdx < 0 || pickIdx >= SVC_SLUGS.length) pickIdx = 0;
-  svcShown = -1;                         // заставить applyCard перерисовать текст на новом языке
+  svcShown = -1;                         // заставить картинку перерисоваться на новом языке
   selectService(pickIdx, false, false);  // без анимации, без увода фокуса
 }
 
-/* Применяем карточку целиком — картинка, надпись, название, описание и кнопка
-   меняются ВМЕСТЕ, когда новая картинка готова. Так не бывает «старой детали
-   под новым названием». */
-function applyCard(idx, url, animate){
-  var T = I18N[lang], s = T.services[idx], img = $("#svcImg");
+/* Текст карточки (надпись, название, описание, кнопка записи) обновляем СРАЗУ
+   в обработчике выбора — чтобы подписи и data-i кнопки «Записаться» сразу
+   соответствовали выбранной услуге, ещё до загрузки картинки. */
+function applyCardText(idx){
+  var T = I18N[lang], s = T.services[idx];
   $("#svcEyebrow").textContent = T.svcWord + " " + String(idx + 1).padStart(2, "0");
   $("#svcName").textContent = s.h;
   $("#svcDesc").textContent = s.l;
   var act = $("#svcAct");
   if (act){ mbOff(act); act.innerHTML = mbHTML(T.ctaBook, "gold-fill", 'data-act="svc" data-i="' + idx + '"'); wireMB(act); }
-  if (img){
-    img.alt = s.h;
+  var img = $("#svcImg"); if (img) img.alt = s.h;
+}
+
+/* Картинку грузим ОТДЕЛЬНО. Пока новая не готова — показываем нейтральную
+   заглушку (общий кадр авто), а не фото предыдущей услуги под новым названием.
+   Токен гасит гонку: запоздавшая картинка не подменит последнюю выбранную.
+   При ошибке остаётся заглушка, а запись работает — текст и кнопка уже верные. */
+function setCardImage(idx, animate){
+  var img = $("#svcImg"); if (!img) return;
+  var token = ++svcToken, url = svcImgURL(idx);
+  var show = function(src){
+    if (token !== svcToken) return;      // не последний выбор — игнорируем
     if (animate && !reduced && svcShown !== idx){
       img.classList.add("is-enter");
-      img.src = url;
+      img.src = src;
       requestAnimationFrame(function(){ requestAnimationFrame(function(){ img.classList.remove("is-enter"); }); });
     } else {
       img.classList.remove("is-enter");
-      img.src = url;
+      img.src = src;
     }
-  }
-  svcShown = idx;
+    svcShown = idx;
+  };
+  var probe = new Image();
+  probe.onload = function(){ show(url); };
+  probe.onerror = function(){ show(SVC_FALLBACK); };   // недоступна — нейтральная заглушка
+  probe.src = url;
+  if (probe.complete && probe.naturalWidth){ show(url); return; }  // уже в кеше — без мигания
+  // пока грузится — нейтральная заглушка вместо прошлого фото
+  img.classList.remove("is-enter");
+  img.src = SVC_FALLBACK;
+  svcShown = -1;
 }
 
 function selectService(idx, animate, focusTab){
@@ -2188,13 +2207,8 @@ function selectService(idx, animate, focusTab){
     if (on && focusTab) tabs[i].focus();
   }
   var sel = $("#svcSelect"); if (sel && +sel.value !== idx) sel.value = String(idx);
-  // карточку меняем, когда картинка готова; гонку гасим токеном
-  var token = ++svcToken, url = svcImgURL(idx);
-  var probe = new Image();
-  probe.onload = function(){ if (token === svcToken) applyCard(idx, url, animate); };
-  probe.onerror = function(){ if (token === svcToken) applyCard(idx, SVC_FALLBACK, animate); };
-  probe.src = url;
-  // если файл уже в кеше — onload всё равно сработает (асинхронно), текст не рассинхронится
+  applyCardText(idx);          // СРАЗУ: название, описание, data-i кнопки «Записаться»
+  setCardImage(idx, animate);  // картинку грузим отдельно, с заглушкой и токеном
 }
 
 function wirePicker(){
