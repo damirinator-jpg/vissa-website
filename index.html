@@ -2221,14 +2221,28 @@ function hideLoader(){
   setTimeout(function(){ loaderEl.remove(); }, 700);
 }
 
+/* Насколько охотно выбрасываем кадр при обрезке. Строго как решает nextFrame:
+   кадры живого окна (вперёд до cap, назад до LIVE_BEHIND) держим, цена = дальность;
+   всё вне окна (хвосты от прошлых позиций) выбрасываем ПЕРВЫМ, даже если по
+   чистому расстоянию они ближе. Иначе обрезка держала близкий хвост позади окна
+   и выкидывала дальний кадр ВНУТРИ окна, который nextFrame при той же позиции
+   требует снова, — тот самый повторный декод после остановки. */
+function evictCost(id){
+  var off = (id - curFrame) * direction;          // >0 вперёд по ходу, <0 назад
+  if (off >= 0) return off <= liveAheadCap() ? off : 1000 + off;
+  return (-off) <= LIVE_BEHIND ? (-off) : 1000 + (-off);
+}
+
 function trimFrames(){
   while (framesReady.size > assetLimit){
-    var farthest = null;
+    var worst = null, worstCost = -1;
     framesReady.forEach(function(image, id){
       if (id === lastDrawn || id === curFrame) return;
-      if (farthest === null || Math.abs(id - curFrame) > Math.abs(farthest - curFrame)) farthest = id;
+      var c = evictCost(id);
+      if (c > worstCost){ worstCost = c; worst = id; }
     });
-    framesReady.delete(farthest);
+    if (worst === null) break;
+    framesReady.delete(worst);
   }
 }
 
@@ -2256,21 +2270,37 @@ function prefetchStride(){
   return s < 1 ? 1 : (s > STRIDE_MAX ? STRIDE_MAX : s);
 }
 
+/* Живое окно декодированных кадров не должно быть шире кеша. Иначе так: окно
+   вперёд (LIVE_AHEAD) плюс хвост позади просят кадров больше, чем влезает в
+   assetLimit; trimFrames выбрасывает самый дальний, а nextFrame при той же
+   позиции требует его снова — файл берётся из кеша и декодируется по кругу,
+   впустую грея процессор даже на стоящей прокрутке (замер: ~16–20 тыс. вызовов
+   в секунду на 5–10 кадрах). Ограничиваем окно вперёд так, чтобы весь живой
+   набор (текущий кадр + хвост LIVE_BEHIND + это окно) помещался в кеш с запасом
+   под кадры в полёте (FETCH_MAX) и под защищённый lastDrawn. Дальние кадры
+   остаются за фоновым прогревом — тот качает файлы в сетевой кеш, не декодируя. */
+function liveAheadCap(){
+  var cap = assetLimit - FETCH_MAX - LIVE_BEHIND - 2;   // -пул загрузки, -хвост, -curFrame, -lastDrawn
+  if (cap < 1) cap = 1;
+  return cap < LIVE_AHEAD ? cap : LIVE_AHEAD;
+}
+
 function nextFrame(){
   if (needsFrame(curFrame)) return curFrame;                 // сперва сам текущий кадр
+  var ahead = liveAheadCap();                                // окно вперёд в пределах кеша
   var stride = prefetchStride();
   if (stride > 1){                                           // лестница вперёд по ходу прокрутки
     for (var k = 1; k <= 6; k++){
       var far = curFrame + k * stride * direction;
-      if (needsFrame(far)) return far;
+      if (k * stride <= ahead && needsFrame(far)) return far;   // не дальше живого окна
     }
   }
-  var reach = Math.max(LIVE_AHEAD, LIVE_BEHIND);
+  var reach = Math.max(ahead, LIVE_BEHIND);
   for (var step = 1; step <= reach; step++){
-    var ahead = curFrame + step * direction;                 // вперёд по направлению — приоритет
-    if (step <= LIVE_AHEAD && needsFrame(ahead)) return ahead;
-    var behind = curFrame - step * direction;
-    if (step <= LIVE_BEHIND && needsFrame(behind)) return behind;
+    var fwd = curFrame + step * direction;                   // вперёд по направлению — приоритет
+    if (step <= ahead && needsFrame(fwd)) return fwd;
+    var back = curFrame - step * direction;
+    if (step <= LIVE_BEHIND && needsFrame(back)) return back;
   }
   return 0;
 }
