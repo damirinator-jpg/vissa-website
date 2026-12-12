@@ -1509,413 +1509,6 @@ function frameSrc(i, ext){
 function frameSrcWide(i){ return "frames/f" + framePad(i) + ".webp"; }
 function frameAt(t){ var i = Math.round(t*(FRAMES-1)/VDUR)+1; return i<1?1:(i>FRAMES?FRAMES:i); }
 
-/* ===================== metallic button (ported WebGL2 shader) ===================== */
-var MB_VERT = `#version 300 es
-precision mediump float;
-layout(location = 0) in vec4 a_position;
-uniform vec2 u_resolution;
-uniform float u_pixelRatio;
-uniform float u_originX;
-uniform float u_originY;
-uniform float u_worldWidth;
-uniform float u_worldHeight;
-uniform float u_fit;
-uniform float u_scale;
-uniform float u_rotation;
-uniform float u_offsetX;
-uniform float u_offsetY;
-out vec2 v_objectUV;
-vec3 getBoxSize(float boxRatio, vec2 givenBoxSize) {
-  vec2 box = vec2(0.);
-  box.x = boxRatio * min(givenBoxSize.x / boxRatio, givenBoxSize.y);
-  float noFitBoxWidth = box.x;
-  if (u_fit == 1.) { box.x = boxRatio * min(u_resolution.x / boxRatio, u_resolution.y); }
-  else if (u_fit == 2.) { box.x = boxRatio * max(u_resolution.x / boxRatio, u_resolution.y); }
-  box.y = box.x / boxRatio;
-  return vec3(box, noFitBoxWidth);
-}
-void main() {
-  gl_Position = a_position;
-  vec2 uv = gl_Position.xy * .5;
-  vec2 boxOrigin = vec2(.5 - u_originX, u_originY - .5);
-  vec2 givenBoxSize = vec2(u_worldWidth, u_worldHeight);
-  givenBoxSize = max(givenBoxSize, vec2(1.)) * u_pixelRatio;
-  float r = u_rotation * 3.14159265358979323846 / 180.;
-  mat2 graphicRotation = mat2(cos(r), sin(r), -sin(r), cos(r));
-  vec2 graphicOffset = vec2(-u_offsetX, u_offsetY);
-  vec2 fixedRatioBoxGivenSize = vec2(
-    (u_worldWidth == 0.) ? u_resolution.x : givenBoxSize.x,
-    (u_worldHeight == 0.) ? u_resolution.y : givenBoxSize.y
-  );
-  vec2 objectBoxSize = getBoxSize(1., fixedRatioBoxGivenSize).xy;
-  vec2 objectWorldScale = u_resolution.xy / objectBoxSize;
-  v_objectUV = uv;
-  v_objectUV *= objectWorldScale;
-  v_objectUV += boxOrigin * (objectWorldScale - 1.);
-  v_objectUV += graphicOffset;
-  v_objectUV /= u_scale;
-  v_objectUV = graphicRotation * v_objectUV;
-}`;
-
-var MB_FRAG = `#version 300 es
-precision mediump float;
-uniform vec2 u_resolution;
-uniform float u_time;
-uniform vec4 u_colorBack;
-uniform vec4 u_colorTint;
-uniform float u_softness;
-uniform float u_repetition;
-uniform float u_shiftRed;
-uniform float u_shiftBlue;
-uniform float u_distortion;
-uniform float u_contour;
-uniform float u_angle;
-in vec2 v_objectUV;
-out vec4 fragColor;
-#define PI 3.14159265358979323846
-vec2 rotate(vec2 uv, float th) { return mat2(cos(th), sin(th), -sin(th), cos(th)) * uv; }
-vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
-float snoise(vec2 v) {
-  const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
-  vec2 i = floor(v + dot(v, C.yy));
-  vec2 x0 = v - i + dot(i, C.xx);
-  vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-  vec4 x12 = x0.xyxy + C.xxzz;
-  x12.xy -= i1;
-  i = mod(i, 289.0);
-  vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
-  vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
-  m = m * m; m = m * m;
-  vec3 x = 2.0 * fract(p * C.www) - 1.0;
-  vec3 h = abs(x) - 0.5;
-  vec3 ox = floor(x + 0.5);
-  vec3 a0 = x - ox;
-  m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
-  vec3 g;
-  g.x = a0.x * x0.x + h.x * x0.y;
-  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-  return 130.0 * dot(m, g);
-}
-float getColorChanges(float c1, float c2, float stripe_p, vec3 w, float blur, float bump, float tint) {
-  float ch = mix(c2, c1, smoothstep(.0, 2. * blur, stripe_p));
-  float border = w[0];
-  ch = mix(ch, c2, smoothstep(border, border + 2. * blur, stripe_p));
-  border = w[0] + .4 * (1. - bump) * w[1];
-  ch = mix(ch, c1, smoothstep(border, border + 2. * blur, stripe_p));
-  border = w[0] + .5 * (1. - bump) * w[1];
-  ch = mix(ch, c2, smoothstep(border, border + 2. * blur, stripe_p));
-  border = w[0] + w[1];
-  ch = mix(ch, c1, smoothstep(border, border + 2. * blur, stripe_p));
-  float gradient_t = (stripe_p - w[0] - w[1]) / w[2];
-  float gradient = mix(c1, c2, smoothstep(0., 1., gradient_t));
-  ch = mix(ch, gradient, smoothstep(border, border + .5 * blur, stripe_p));
-  ch = mix(ch, 1. - min(1., (1. - ch) / max(tint, 0.0001)), u_colorTint.a);
-  return ch;
-}
-void main() {
-  const float firstFrameOffset = 2.8;
-  float t = .3 * (u_time + firstFrameOffset);
-  vec2 uv = v_objectUV + .5;
-  uv.y = 1. - uv.y;
-  float cycleWidth = u_repetition;
-  float edge = 0.;
-  vec2 rotatedUV = uv - vec2(.5);
-  float angle = (-u_angle + 70.) * PI / 180.;
-  float cosA = cos(angle); float sinA = sin(angle);
-  rotatedUV = vec2(rotatedUV.x * cosA - rotatedUV.y * sinA, rotatedUV.x * sinA + rotatedUV.y * cosA) + vec2(.5);
-  vec2 shapeUV = uv - .5;
-  shapeUV *= .67;
-  edge = pow(clamp(3. * length(shapeUV), 0., 1.), 18.);
-  edge = mix(smoothstep(.9 - 2. * fwidth(edge), .9, edge), edge, smoothstep(0.0, 0.4, u_contour));
-  float opacity = 1. - smoothstep(.9 - 2. * fwidth(edge), .9, edge);
-  edge = 1.2 * edge;
-  float diagBLtoTR = rotatedUV.x - rotatedUV.y;
-  float diagTLtoBR = rotatedUV.x + rotatedUV.y;
-  vec3 color = vec3(0.);
-  vec3 color1 = vec3(.98, 0.98, 1.);
-  vec3 color2 = vec3(.1, .1, .1 + .1 * smoothstep(.7, 1.3, diagTLtoBR));
-  vec2 grad_uv = uv - .5;
-  float dist = length(grad_uv + vec2(0., .2 * diagBLtoTR));
-  grad_uv = rotate(grad_uv, (.25 - .2 * diagBLtoTR) * PI);
-  float direction = grad_uv.x;
-  float bump = pow(1.8 * dist, 1.2);
-  bump = 1. - bump;
-  bump *= pow(uv.y, .3);
-  float thin_strip_1_ratio = .12 / cycleWidth * (1. - .4 * bump);
-  float thin_strip_2_ratio = .07 / cycleWidth * (1. + .4 * bump);
-  float wide_strip_ratio = (1. - thin_strip_1_ratio - thin_strip_2_ratio);
-  float thin_strip_1_width = cycleWidth * thin_strip_1_ratio;
-  float thin_strip_2_width = cycleWidth * thin_strip_2_ratio;
-  float noise = snoise(uv - t);
-  edge += (1. - edge) * u_distortion * noise;
-  direction += diagBLtoTR;
-  float contour = 0.;
-  direction -= 2. * noise * diagBLtoTR * (smoothstep(0., 1., edge) * (1.0 - smoothstep(0., 1., edge)));
-  direction *= mix(1., 1. - edge, smoothstep(.5, 1., u_contour));
-  direction -= 1.7 * edge * smoothstep(.5, 1., u_contour);
-  direction += .2 * pow(u_contour, 4.) * (1.0 - smoothstep(0., 1., edge));
-  bump *= clamp(pow(uv.y, .1), .3, 1.);
-  direction *= (.1 + (1.1 - edge) * bump);
-  direction *= (.4 + .6 * (1.0 - smoothstep(.5, 1., edge)));
-  direction += .18 * (smoothstep(.1, .2, uv.y) * (1.0 - smoothstep(.2, .4, uv.y)));
-  direction += .03 * (smoothstep(.1, .2, 1. - uv.y) * (1.0 - smoothstep(.2, .4, 1. - uv.y)));
-  direction *= (.5 + .5 * pow(uv.y, 2.));
-  direction *= cycleWidth;
-  direction -= t;
-  float colorDispersion = clamp(1. - bump, 0., 1.);
-  float dispersionRed = colorDispersion;
-  dispersionRed += .03 * bump * noise;
-  dispersionRed += 5. * (smoothstep(-.1, .2, uv.y) * (1.0 - smoothstep(.1, .5, uv.y))) * (smoothstep(.4, .6, bump) * (1.0 - smoothstep(.4, 1., bump)));
-  dispersionRed -= diagBLtoTR;
-  float dispersionBlue = colorDispersion * 1.3;
-  dispersionBlue += (smoothstep(0., .4, uv.y) * (1.0 - smoothstep(.1, .8, uv.y))) * (smoothstep(.4, .6, bump) * (1.0 - smoothstep(.4, .8, bump)));
-  dispersionBlue -= .2 * edge;
-  dispersionRed *= (u_shiftRed / 20.);
-  dispersionBlue *= (u_shiftBlue / 20.);
-  float blur = u_softness / 15. + .3 * contour;
-  vec3 w = vec3(thin_strip_1_width, thin_strip_2_width, wide_strip_ratio);
-  w[1] -= .02 * smoothstep(.0, 1., edge + bump);
-  float stripe_r = fract(direction + dispersionRed);
-  float r = getColorChanges(color1.r, color2.r, stripe_r, w, blur + fwidth(stripe_r), bump, u_colorTint.r);
-  float stripe_g = fract(direction);
-  float g = getColorChanges(color1.g, color2.g, stripe_g, w, blur + fwidth(stripe_g), bump, u_colorTint.g);
-  float stripe_b = fract(direction - dispersionBlue);
-  float b = getColorChanges(color1.b, color2.b, stripe_b, w, blur + fwidth(stripe_b), bump, u_colorTint.b);
-  color = vec3(r, g, b);
-  color *= opacity;
-  vec3 bgColor = u_colorBack.rgb * u_colorBack.a;
-  color = color + bgColor * (1. - opacity);
-  opacity = opacity + u_colorBack.a * (1. - opacity);
-  color += 1. / 256. * (fract(sin(dot(.014 * gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453123) - .5);
-  fragColor = vec4(color, opacity);
-}`;
-
-function mbParseColor(value){
-  var fallback = [1,1,1,1];
-  if (typeof value !== "string") return fallback;
-  var hex = value.trim().replace("#","");
-  if (hex.length === 3) hex = hex.split("").map(function(c){ return c+c; }).join("");
-  if (hex.length === 6) hex += "ff";
-  if (hex.length !== 8) return fallback;
-  var n = parseInt(hex,16);
-  if (isNaN(n)) return fallback;
-  return [((n>>24)&255)/255, ((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255];
-}
-
-function mbCompile(gl, type, src){
-  var sh = gl.createShader(type);
-  if (!sh) return null;
-  gl.shaderSource(sh, src);
-  gl.compileShader(sh);
-  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
-    console.error("Shader compile error:", gl.getShaderInfoLog(sh));
-    gl.deleteShader(sh);
-    return null;
-  }
-  return sh;
-}
-
-var MB_UNIFORM_NAMES = ["u_time","u_resolution","u_pixelRatio","u_colorBack","u_colorTint","u_softness",
-  "u_repetition","u_shiftRed","u_shiftBlue","u_distortion","u_contour","u_angle","u_originX","u_originY",
-  "u_worldWidth","u_worldHeight","u_fit","u_scale","u_rotation","u_offsetX","u_offsetY"];
-
-function MetallicShader(){
-  this.canvas = document.createElement("canvas");
-  this.parent = null;
-  this.loc = {};
-  this.rafId = null;
-  this.last = 0;
-  this.frame = 0;
-  this.speed = 0;
-  this.renderScale = 1;
-  this.resChanged = true;
-  this.used = 0;
-  this.uniforms = null;
-  var self = this;
-
-  var gl = this.canvas.getContext("webgl2", { antialias:true, premultipliedAlpha:true, alpha:true });
-  if (!gl) { this.gl = null; return; }
-  var v = mbCompile(gl, gl.VERTEX_SHADER, MB_VERT);
-  var f = mbCompile(gl, gl.FRAGMENT_SHADER, MB_FRAG);
-  if (!v || !f) { this.gl = null; return; }
-  var prog = gl.createProgram();
-  gl.attachShader(prog, v); gl.attachShader(prog, f); gl.linkProgram(prog);
-  gl.deleteShader(v); gl.deleteShader(f);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)){
-    console.error("Program link error:", gl.getProgramInfoLog(prog));
-    gl.deleteProgram(prog); this.gl = null; return;
-  }
-  this.gl = gl; this.program = prog;
-
-  var buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
-  var pos = gl.getAttribLocation(prog, "a_position");
-  gl.enableVertexAttribArray(pos);
-  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-
-  for (var i=0;i<MB_UNIFORM_NAMES.length;i++) this.loc[MB_UNIFORM_NAMES[i]] = gl.getUniformLocation(prog, MB_UNIFORM_NAMES[i]);
-
-  this.ro = window.ResizeObserver ? new ResizeObserver(function(){ self.resize(); }) : null;
-  this.step = function(now){ self.render(now); };
-}
-
-MetallicShader.prototype.attach = function(parent, uniforms, speed){
-  if (!this.gl) return;
-  if (this.parent && this.parent !== parent) this.detach();
-  this.uniforms = uniforms;
-  this.speed = speed;
-  if (this.parent !== parent){
-    this.parent = parent;
-    parent.appendChild(this.canvas);
-    if (this.ro) this.ro.observe(parent);
-  }
-  this.resize(true);
-  this.render(performance.now());
-  if (speed !== 0) this.start();
-};
-
-MetallicShader.prototype.detach = function(){
-  this.stop();
-  if (this.parent){
-    if (this.ro) this.ro.unobserve(this.parent);
-    if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
-    this.parent = null;
-  }
-};
-
-MetallicShader.prototype.resize = function(force){
-  var gl = this.gl;
-  if (!gl || !this.parent) return;
-  var w = this.parent.clientWidth, h = this.parent.clientHeight;
-  if (!w || !h) return;
-  var dpr = Math.max(1, window.devicePixelRatio || 1);
-  var target = Math.max(dpr, 2);
-  var pw = Math.round(w) * target, ph = Math.round(h) * target;
-  var headroom = Math.sqrt(1920*1080*4) / Math.sqrt(pw * ph);
-  var k = Math.min(1, headroom);
-  var nw = Math.round(pw * k), nh = Math.round(ph * k);
-  if (!force && this.canvas.width === nw && this.canvas.height === nh) return;
-  this.canvas.width = nw; this.canvas.height = nh;
-  this.renderScale = nw / Math.round(w);
-  this.resChanged = true;
-  gl.viewport(0, 0, nw, nh);
-  this.render(performance.now());
-};
-
-MetallicShader.prototype.render = function(now){
-  var gl = this.gl;
-  if (!gl || !this.program || !this.parent || !this.uniforms) return;
-  var dt = now - this.last;
-  this.last = now;
-  if (this.speed !== 0) this.frame += dt * this.speed;
-
-  gl.clearColor(0,0,0,0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.useProgram(this.program);
-  gl.uniform1f(this.loc.u_time, this.frame * 1e-3);
-  if (this.resChanged){
-    gl.uniform2f(this.loc.u_resolution, this.canvas.width, this.canvas.height);
-    gl.uniform1f(this.loc.u_pixelRatio, this.renderScale);
-    this.resChanged = false;
-  }
-  var u = this.uniforms;
-  gl.uniform4fv(this.loc.u_colorBack, mbParseColor(u.colorBack));
-  gl.uniform4fv(this.loc.u_colorTint, mbParseColor(u.colorTint));
-  gl.uniform1f(this.loc.u_repetition, u.repetition);
-  gl.uniform1f(this.loc.u_softness, u.softness);
-  gl.uniform1f(this.loc.u_angle, u.angle);
-  gl.uniform1f(this.loc.u_distortion, u.distortion);
-  gl.uniform1f(this.loc.u_shiftRed, u.shiftRed);
-  gl.uniform1f(this.loc.u_shiftBlue, u.shiftBlue);
-  gl.uniform1f(this.loc.u_contour, 0);
-  gl.uniform1f(this.loc.u_scale, u.scale);
-  gl.uniform1f(this.loc.u_fit, 1);
-  gl.uniform1f(this.loc.u_rotation, 0);
-  gl.uniform1f(this.loc.u_offsetX, 0.1);
-  gl.uniform1f(this.loc.u_offsetY, -0.1);
-  gl.uniform1f(this.loc.u_originX, 0.5);
-  gl.uniform1f(this.loc.u_originY, 0.5);
-  gl.uniform1f(this.loc.u_worldWidth, 0);
-  gl.uniform1f(this.loc.u_worldHeight, 0);
-
-  gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-  if (this.speed !== 0 && this.parent) this.rafId = requestAnimationFrame(this.step);
-  else this.rafId = null;
-};
-
-MetallicShader.prototype.start = function(){
-  if (this.rafId !== null) cancelAnimationFrame(this.rafId);
-  this.last = performance.now();
-  this.rafId = requestAnimationFrame(this.step);
-};
-
-MetallicShader.prototype.stop = function(){
-  if (this.rafId !== null) cancelAnimationFrame(this.rafId);
-  this.rafId = null;
-};
-
-MetallicShader.prototype.setSpeed = function(speed){
-  if (!this.gl || !this.parent) return;
-  this.speed = speed;
-  if (speed === 0){ this.stop(); this.render(performance.now()); return; }
-  if (this.rafId === null) this.start();
-};
-
-/* WebGL contexts are a scarce resource, so a small pool is shared between buttons. */
-var MBPool = {
-  items: [], max: 4, failed: false,
-  find: function(surface){
-    for (var i=0;i<this.items.length;i++) if (this.items[i].parent === surface) return this.items[i];
-    return null;
-  },
-  gc: function(){
-    for (var i=0;i<this.items.length;i++){
-      var m = this.items[i];
-      if (m.parent && !m.parent.isConnected) m.detach();
-    }
-  },
-  acquire: function(surface, uniforms, speed){
-    if (this.failed) return null;
-    this.gc();
-    var m = this.find(surface), i;
-    if (!m){ for (i=0;i<this.items.length;i++) if (!this.items[i].parent){ m = this.items[i]; break; } }
-    if (!m && this.items.length < this.max){
-      var fresh = new MetallicShader();
-      if (!fresh.gl){ if (this.items.length === 0) this.failed = true; return null; }
-      this.items.push(fresh); m = fresh;
-    }
-    if (!m){
-      var lru = this.items[0];
-      for (i=1;i<this.items.length;i++) if (this.items[i].used < lru.used) lru = this.items[i];
-      lru.detach(); m = lru;
-    }
-    m.used = performance.now();
-    m.attach(surface, uniforms, speed);
-    return m;
-  },
-  release: function(surface){
-    var m = this.find(surface);
-    if (m) m.detach();
-  }
-};
-
-var MB_BASE = { colorBack:"#000000", repetition:4, softness:0.5, angle:45, scale:8, distortion:0, shiftRed:0.3, shiftBlue:0.3 };
-var MB_IDLE = 0.14, MB_HOVER = 0.5, MB_CLICK = 1.3;   // спокойнее: кайма еле движется в покое
-
-function mbUniforms(tone){
-  return {
-    colorBack: MB_BASE.colorBack,
-    colorTint: (tone === "gold" || tone === "gold-fill") ? "#b9842f" : "#dcdcdc",
-    repetition: MB_BASE.repetition, softness: MB_BASE.softness, angle: MB_BASE.angle,
-    scale: MB_BASE.scale, distortion: MB_BASE.distortion,
-    shiftRed: MB_BASE.shiftRed, shiftBlue: MB_BASE.shiftBlue
-  };
-}
-
 function mbHTML(label, tone, attrs, size){
   attrs = attrs || "";
   var isLink = attrs.indexOf("href=") >= 0;
@@ -1930,11 +1523,6 @@ function mbHTML(label, tone, attrs, size){
     '</span></span>';
 }
 
-function mbSetSpeed(mb, speed){
-  var m = MBPool.find(mb.querySelector(".mb-surface"));
-  if (m) m.setSpeed(speed);
-}
-
 function wireMB(root){
   var list = root.querySelectorAll(".mb");
   for (var i=0;i<list.length;i++){
@@ -1944,19 +1532,15 @@ function wireMB(root){
       var hit = mb.querySelector(".mb-hit");
       hit.addEventListener("pointerenter", function(){
         mb.dataset.state = "hover";
-        if (!reduced) mbSetSpeed(mb, MB_HOVER);
       });
       hit.addEventListener("pointerleave", function(){
         mb.dataset.state = "";
-        if (!reduced) mbSetSpeed(mb, MB_IDLE);
       });
       hit.addEventListener("pointerdown", function(){ mb.dataset.state = "press"; });
       hit.addEventListener("pointerup", function(){ mb.dataset.state = "hover"; });
       hit.addEventListener("pointercancel", function(){ mb.dataset.state = ""; });
       hit.addEventListener("click", function(e){
         if (reduced) return;
-        mbSetSpeed(mb, MB_CLICK);
-        setTimeout(function(){ mbSetSpeed(mb, mb.dataset.state === "hover" ? MB_HOVER : MB_IDLE); }, 300);
         var r = hit.getBoundingClientRect();
         var dot = document.createElement("span");
         dot.className = "mb-ripple";
@@ -1967,15 +1551,6 @@ function wireMB(root){
       });
     })(list[i]);
   }
-}
-
-function mbOn(scope){
-  /* Строгий стиль: WebGL-перелив канта отключён. Кант статичный (CSS), движение кнопки —
-     только M3-отклик на нажатие (data-state="press"), который навешивает wireMB. */
-}
-function mbOff(scope){
-  var list = scope.querySelectorAll(".mb");
-  for (var i=0;i<list.length;i++) MBPool.release(list[i].querySelector(".mb-surface"));
 }
 
 function renderBeats(){
@@ -2014,7 +1589,6 @@ function renderBeats(){
     html += '<article class="beat" data-b="'+i+'"><div class="beat-inner">'+
             '<img class="still" loading="lazy" alt="" src="'+still+'">'+inner+'</div></article>';
   }
-  mbOff(beatsEl);
   beatsEl.innerHTML = html;
   wireMB(beatsEl);
 
@@ -2115,18 +1689,16 @@ function renderChrome(){
   for (i=0;i<slots.length;i++){
     var slot = $(slots[i][0]);
     if (!slot) continue;
-    mbOff(slot);
     slot.innerHTML = mbHTML(slots[i][1], slots[i][3] || "gold", slots[i][2]);
     wireMB(slot);
   }
-  MBPool.gc();
 }
 
 function setLang(l){
   if (!I18N[l]) return;
   lang = l;
   try { localStorage.setItem("vissa.lang", l); } catch(e){}
-  renderChrome(); renderBeats(); cacheBeats(); onScroll(true); refreshSlots();
+  renderChrome(); renderBeats(); cacheBeats(); onScroll(true);
   syncPrivacyLinks();
   if (typeof renderVenueShots === "function") renderVenueShots();
   if (sheet && sheet.open) closeSheet();
@@ -2356,10 +1928,7 @@ function pumpFrames(){
   }
 }
 
-/* Фоновый прогрев всей сцены. Сначала опорные кадры каждого раздела услуг (чтобы
-   переход по навигации и длинный свайп попадали в уже скачанный кадр), затем вся
-   сцена с прореживанием, затем всё подряд. Картинки не сохраняем — после загрузки
-   файл остаётся в кеше браузера, а декодированный битмап освобождается. */
+/* Прогреваем опорные кадры. Соседние кадры загружает pumpFrames. */
 function buildWarmQueue(){
   if (warmBuilt) return;
   warmBuilt = true;
@@ -2370,15 +1939,8 @@ function buildWarmQueue(){
     push(frameAt(t0)); push(frameAt(t0 + (t1 - t0) * 0.5)); push(frameAt(t0 + (t1 - t0) * 0.85));
   }
   push(1); push(FRAMES);
-  /* Сначала грубая развёртка ВСЕЙ сцены (каждый 8-й кадр — это 0,32 с ролика),
-     потом сгущаем. Так через несколько секунд в любом месте сцены есть близкий
-     кадр, и длинная прокрутка не упирается в пустоту: видно движение, пусть и
-     через кадр. Раньше первым проходом шёл каждый 2-й — вся сцена закрывалась
-     вчетверо дольше, и дальняя её часть долго оставалась пустой. */
-  var ladder = NARROW ? [16, 8, 4, 2, 1] : [8, 4, 2, 1];
-  for (var L = 0; L < ladder.length; L++){
-    for (var s = 1; s <= FRAMES; s += ladder[L]) push(s);
-  }
+  var step = NARROW ? 16 : 8;
+  for (var s = 1; s <= FRAMES; s += step) push(s);
   warmQueue = q;
 }
 
@@ -2421,7 +1983,7 @@ function preload(){
   motionStarted = true;
   pumpFrames();                                 // первый экран: текущая позиция и соседи — без ожидания всей сцены
   buildWarmQueue();
-  setTimeout(pumpWarm, 400);                    // фоновый прогрев остальной сцены, не мешая первому экрану
+  setTimeout(pumpWarm, 400);                    // фоновый прогрев опорных кадров, не мешая первому экрану
 }
 
 /* ============================= scroll ============================= */
@@ -2554,7 +2116,6 @@ function applyProgress(y, force){
       if (el._live !== live){
         el._live = live;
         el.classList.toggle("live", live);
-        if (live) mbOn(el); else mbOff(el);
       }
       el._o = o;
     }
@@ -2680,7 +2241,6 @@ function showTab(id, scroll, opts){
   if (!opts.silent){
     try { if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id); } catch(e){}
   }
-  refreshSlots();
   if (scroll){
     var bar = document.querySelector(".tabsbar");
     if (bar) window.scrollTo({ top: bar.getBoundingClientRect().top + window.pageYOffset - 70,
@@ -3123,7 +2683,6 @@ function openSheet(svcIdx){
   document.body.classList.add("sheet-open");
   if (typeof sheet.showModal === "function") sheet.showModal(); else sheet.setAttribute("open", "");
   sheet.querySelector(".sheet-in").scrollTop = 0;
-  mbOn(sheet);
 }
 
 function closeSheet(){
@@ -3132,7 +2691,6 @@ function closeSheet(){
 
 sheet.addEventListener("close", function(){
   document.body.classList.remove("sheet-open");
-  mbOff(sheet);
   if (sheetOpenedBy && sheetOpenedBy.focus) sheetOpenedBy.focus();
   sheetOpenedBy = null;
 });
@@ -3159,24 +2717,6 @@ document.addEventListener("click", function(e){
   if (t.dataset.act === "book"){ e.preventDefault(); openSheet(null); }
   else if (t.dataset.act === "svc"){ e.preventDefault(); openSheet(parseInt(t.dataset.i, 10)); }
 });
-
-/* keep the two static-section buttons shaded only while they are near the viewport */
-var mbSlots = [], activeSlots = [];
-function watchSlot(sel){
-  var el = $(sel);
-  if (!el || !window.IntersectionObserver) return;
-  mbSlots.push(el);
-  new IntersectionObserver(function(entries){
-    for (var i=0;i<entries.length;i++){
-      var on = entries[i].isIntersecting;
-      var idx = activeSlots.indexOf(el);
-      if (on && idx < 0) activeSlots.push(el);
-      if (!on && idx >= 0) activeSlots.splice(idx, 1);
-      if (on) mbOn(el); else mbOff(el);
-    }
-  }, { rootMargin: "160px" }).observe(el);
-}
-function refreshSlots(){ for (var i=0;i<activeSlots.length;i++) mbOn(activeSlots[i]); }
 
 /* ===================== aurora field behind the closing sections ===================== */
 var GLOW_VERT = `attribute vec2 a_position;
@@ -3534,9 +3074,6 @@ renderBeats();
 cacheBeats();
 wireMB(document);
 layout();
-watchSlot("#whyCtaSlot");
-watchSlot("#formSubmitSlot");
-watchSlot("#rating");
 var bootTab = location.hash.slice(1);
 if (TAB_IDS.indexOf(bootTab) >= 0) showTab(bootTab, true, { instant: true });
 else showTab("about", false, { silent: true });
